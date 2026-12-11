@@ -1,5 +1,5 @@
 // Word Farm PWA: public application shell only; never cache auth, database or dictionary requests.
-const PREFIX='word-farm-shell-', CACHE=PREFIX+'v061-1';
+const PREFIX='word-farm-shell-', CACHE=PREFIX+'v062-1';
 const ROOT=new URL('./',self.location.href).href;
 const ASSETS=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll([ROOT,...ASSETS.map(x=>new URL(x,ROOT).href)]);await self.skipWaiting()})())});
