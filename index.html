@@ -208,11 +208,11 @@
  <div class="panel"><h2>🔬 科技研究</h2><div id="researchStatus" class="hero-task"></div><div id="researchList" class="subgrid"></div><details class="rules" id="researchHistory"><summary id="researchHistorySummary">已完成科技</summary><div id="researchDone" class="subgrid"></div></details>
   <details class="rules"><summary>研究规则</summary><p>每次研究一项。可把研究加入队列，前置科技会一起加入。自动研究保留管家设置中的能量，手动研究可动用这部分储备。</p></details>
  </div>
- <div class="panel" id="worldPanel"><h2>🌍 世界开拓</h2><div id="worldMain"></div><p id="worldMsg" class="toast" role="status"></p></div><div class="panel" id="trainingPanel"><h2>🌱 长期研修</h2><div id="trainingMain"></div><p id="trainingStatusMsg" role="status" class="toast"></p></div><div class="panel"><h2>🐾 伙伴与孵化</h2><div id="petStatus" class="hero-task"></div><div id="petCards" class="subgrid"></div>
+ <div class="panel" id="worldPanel"><h2>🌍 世界开拓</h2><div id="worldMain"></div><p id="worldMsg" class="toast" role="status"></p></div><div class="panel" id="trainingPanel"><h2>🌱 长期研修</h2><div id="trainingMain"></div><p id="trainingStatusMsg" role="status" class="toast"></p></div><div class="panel"><h2>🐾 伙伴与孵化</h2><div id="petStatus" class="hero-task"></div><div class="actions"><button class="secondary" id="hatchAuto" type="button">自动孵化</button></div><div id="petCards" class="subgrid"></div>
   <details class="rules"><summary>伙伴规则</summary><p>找到蛋后研究孵化技术。一次孵化一只，离线也继续。四只伙伴共享培养等级，并各有亲密度。伙伴孵化后可随行，每趟最多一只。培养可随时进行。</p></details>
  </div>
  <div class="panel"><h2>📜 庄园委托</h2><p id="commissionStatus"></p><div class="actions"><button class="secondary" id="commissionAuto" type="button">自动委托：关闭</button></div><div id="commissionCards" class="subgrid"></div>
-  <details class="rules"><summary>委托规则</summary><p>每项委托每天可完成一次，按北京时间刷新。声望永久累计，解锁探索额外奖励；自动委托仅在全部科技完成后提交超出储备的材料，优先保留新区开拓样本。</p></details>
+  <details class="rules"><summary>委托规则</summary><p>每项委托每天可完成一次，按北京时间刷新。声望永久累计，解锁探索额外奖励；自动委托按各任务的解锁条件执行，预留下一项科技、新区开拓、孵化和研修所需物资，不再等待全部科技完成。</p></details>
  </div>
 </section>
 <output id="frontierMsg" class="toast frontier-feedback" role="status"></output>
@@ -285,7 +285,7 @@ const WF = (() => {
  function stage(s){return stages.filter(x=>s.study>=x.n).at(-1).name}
  function mastery(s,id){return Math.min(20,1+Math.floor(Math.sqrt(s.xp[id]/40)))}
  function rateFactor(s,b){const town=(b.id==='field'||b.id==='orchard')?townLevel(s,'water'):(['mill','bakery','dairy'].includes(b.id)?townLevel(s,'workshop'):0);return (1+0.015*(mastery(s,b.id)-1))*(1+.015*town)}
- function reserve(s,k){let usage=0;for(const b of buildings)usage+=(b.input[k]||0)*s.levels[b.id];const construction=k==='wood'?Math.max(55,...buildings.filter(b=>(s.study>=b.need||s.levels[b.id]>0)&&s.levels[b.id]<b.max).map(b=>cost(b,s.levels[b.id],s).wood)):0;return Math.max(lakeReserve(s,k),construction,usage*5,k==='wheat'?8:k==='apple'&&Object.hasOwn(s.frontier.pets.owned,'fox')&&(s.frontier.pets.owned.fox<24||s.frontier.pets.xp<64)?4:0)}
+ function reserve(s,k){let usage=0;for(const b of buildings)usage+=(b.input[k]||0)*s.levels[b.id];const construction=k==='wood'?Math.max(55,...buildings.filter(b=>(s.study>=b.need||s.levels[b.id]>0)&&s.levels[b.id]<b.max).map(b=>cost(b,s.levels[b.id],s).wood)):0;return Math.max(lakeReserve(s,k),construction,usage*5,k==='wheat'?Math.max(8,hatchEnabled(s)&&s.frontier.pets.eggs.length?6+Math.max(2,usage*DT):0):k==='apple'&&Object.hasOwn(s.frontier.pets.owned,'fox')&&(s.frontier.pets.owned.fox<24||s.frontier.pets.xp<64)?4:0)}
  function upgrade(s,b,t){const l=s.levels[b.id],c=cost(b,l,s);if(!s.auto||(s.study<b.need&&!l)||l>=b.max||s.gold<c.gold+20||s.inventory.wood<c.wood)return false;s.gold-=c.gold;s.inventory.wood-=c.wood;s.levels[b.id]++;s.buildCount++;log(s,t,`${l?'升级':'建成'}${b.name} · Lv.${l+1}`);return true}
  function priority(s){const out=buildings.filter(b=>(s.study>=b.need||s.levels[b.id]>0)&&s.levels[b.id]<b.max); const mode=s.focus;return out.sort((a,b)=>{const al=s.levels[a.id],bl=s.levels[b.id];const ap=(mode==='raw'&&Object.keys(a.input).length===0?-0.35:mode==='craft'&&Object.keys(a.input).length>0?-0.35:0);const bp=(mode==='raw'&&Object.keys(b.input).length===0?-0.35:mode==='craft'&&Object.keys(b.input).length>0?-0.35:0);return al+ap-(bl+bp)||buildings.indexOf(a)-buildings.indexOf(b)})}
  function checkCollections(s,t){const goals=[['first','第一粒麦种',s.activeHours>=1],['study100','百词学者',s.study>=100],['study500','勤学之印',s.study>=500],['mill','磨坊的铜齿轮',s.levels.mill>=1],['bread','第一炉面包',s.xp.bakery>0],['rich','庄园商人',s.totalSales>=1000],['study2000','千页书卷',s.study>=2000],['all','产业全图鉴',ids.every(k=>s.levels[k]>0)],['max','完备庄园',buildings.every(b=>s.levels[b.id]===b.max)]];for(const [id,name,ok] of goals)if(ok&&!s.collections.includes(id)){s.collections.push(id);log(s,t,`获得收藏：${name}`)}}
@@ -347,11 +347,11 @@ const WF = (() => {
  const trainingRank=xp=>1+[8,20,38,64].filter(limit=>xp>=limit).length;
  const bondRank=xp=>1+[3,8,15,24].filter(limit=>xp>=limit).length;
  function petFresh(){
-  return {eggs:[],owned:{},equipped:null,hatch:null,xp:0,pity:{forest:0,ridge:0}};
+  return {eggs:[],owned:{},equipped:null,hatch:null,auto:null,xp:0,pity:{forest:0,ridge:0}};
  }
  function frontierFresh(){
   return {done:[],queue:[],research:null,autoResearch:false,reserve:20,autoExplore:false,
-    trail:'forest',trip:null,serial:0,loot:[],samples:0,invites:true,mode:'custom',goal:'growth',researchPlan:'manual',adaptiveTrail:false,autoClaim:false,wheatShare:100,herbShare:0,stock:Object.fromEntries(Object.keys(ecologyNames).map(k=>[k,0])),visits:{forest:0,ridge:0},seeds:{herb:false,tea:false},pets:petFresh(),commissions:{count:0,days:{},auto:false},world:{open:false,auto:null,end:0,start:0,trips:0,fish:0,pearls:0,camp:0,finds:{}},training:{auto:false,configured:false,reserveHours:48,priority:"balanced",end:0,start:0,kind:"nature",target:"",completed:0,counts:{pet:0,crop:0},breeding:{wheat:0,herb:0,tea:0}}};
+    trail:'forest',trip:null,serial:0,loot:[],samples:0,invites:true,mode:'custom',goal:'growth',researchPlan:'manual',adaptiveTrail:false,autoClaim:false,wheatShare:100,herbShare:0,stock:Object.fromEntries(Object.keys(ecologyNames).map(k=>[k,0])),visits:{forest:0,ridge:0},seeds:{herb:false,tea:false},pets:petFresh(),commissions:{count:0,days:{},auto:false,configured:false},world:{open:false,auto:null,end:0,start:0,trips:0,fish:0,pearls:0,camp:0,finds:{}},training:{auto:false,configured:false,reserveHours:48,priority:"balanced",end:0,start:0,kind:"nature",target:"",completed:0,counts:{pet:0,crop:0},breeding:{wheat:0,herb:0,tea:0}}};
  }
  function loadFrontier(s, raw, now){
   if(!raw || typeof raw!=='object')return;
@@ -382,6 +382,7 @@ const WF = (() => {
   const saved=raw.pets;
   if(saved&&typeof saved==='object'){
    const p=f.pets;
+   p.auto=typeof saved.auto==='boolean'?saved.auto:null;
    for(const pet of pets)if(Object.hasOwn(saved.owned||{},pet.id))p.owned[pet.id]=Math.min(24,Math.floor(nonneg(saved.owned[pet.id])));
    p.eggs=pets.filter(pet=>Array.isArray(saved.eggs)&&saved.eggs.includes(pet.id)&&!Object.hasOwn(p.owned,pet.id)).map(pet=>pet.id);
    p.xp=Math.min(64,Math.floor(nonneg(saved.xp)));
@@ -392,7 +393,7 @@ const WF = (() => {
     p.eggs=p.eggs.filter(id=>id!==p.hatch.id);
    }
   }
-  f.commissions.auto=raw.commissions?.auto===true;
+  f.commissions.configured=raw.commissions?.configured===true;f.commissions.auto=raw.commissions?.auto===true;
   const w=raw.world||{},world=f.world;world.open=w.open===true;world.auto=typeof w.auto==='boolean'?w.auto:null;for(const k of ['trips','fish','pearls'])world[k]=Math.floor(nonneg(w[k]));world.camp=clamp(Math.floor(nonneg(w.camp)),0,5);for(const k of Object.keys(lakeFinds))if(w.finds?.[k]===true)world.finds[k]=true;if(world.open&&Number.isSafeInteger(w.start)&&Number.isSafeInteger(w.end)&&w.start>=s.created&&w.end-w.start===6*3600000&&w.end<=now+6*3600000){world.start=w.start;world.end=w.end;}
   const training=raw.training||{}, tr=f.training;
   tr.configured=training.configured===true;
@@ -548,14 +549,15 @@ const WF = (() => {
  function trainingDecision(s){const f=s.frontier,t=f.training,opts=trainingOptions(s),extra=Math.max(0,s.energy-trainingReserve(s));
   if(t.end)return {reason:'进行中：'+trainingName(t.kind,t.target),extra};
   if(!opts.length)return {reason:'等待野外勘探科技',extra};
-  const partner=opts.filter(o=>o.kind==='pet').sort((a,b)=>Number(b.target===f.pets.equipped)-Number(a.target===f.pets.equipped)||f.pets.owned[a.target]-f.pets.owned[b.target])[0];
-  const crop=opts.filter(o=>o.kind==='crop').sort((a,b)=>t.breeding[a.target]-t.breeding[b.target])[0];
-  const nature=opts[0];
-  const item=t.priority==='nature'?nature:t.priority==='pet'?partner||crop||nature:t.priority==='crop'?crop||partner||nature:partner&&crop?(f.pets.owned[partner.target]/24<=t.breeding[crop.target]/5?partner:crop):partner||crop||nature;
-  const cost=trainingCatalog[item.kind].energy;
-  return {item,extra,ready:extra>=cost-1e-8,reason:extra>=cost-1e-8?'计划：'+trainingName(item.kind,item.target):slowReady(s,item.kind,item.target)?'计划：'+trainingName(item.kind,item.target)+'（样本培养）':'等待能量或样本 · '+trainingName(item.kind,item.target)+' 还缺 '+Math.ceil(cost-extra)};
+  const partners=opts.filter(o=>o.kind==='pet').sort((a,b)=>Number(b.target===f.pets.equipped)-Number(a.target===f.pets.equipped)||f.pets.owned[a.target]-f.pets.owned[b.target]);
+  const crops=opts.filter(o=>o.kind==='crop').sort((a,b)=>t.breeding[a.target]-t.breeding[b.target]);
+  const p=partners[0],c=crops[0],nature=opts[0];
+  const preferred=t.priority==='nature'?[nature,...partners,...crops]:t.priority==='pet'?[...partners,...crops,nature]:t.priority==='crop'?[...crops,...partners,nature]:p&&c&&f.pets.owned[p.target]/24>t.breeding[c.target]/5?[...crops,...partners,nature]:[...partners,...crops,nature];
+  const item=preferred.find(o=>trainingReady(s,o.kind,o.target)||slowReady(s,o.kind,o.target))||preferred[0];
+  const ready=trainingReady(s,item.kind,item.target),slow=!ready&&slowReady(s,item.kind,item.target);
+  return {item,extra,ready,slow,reason:ready||slow?(item!==preferred[0]?'候补：':'计划：')+trainingName(item.kind,item.target)+(slow?'（样本培养）':''):'等待资源 · '+trainingName(item.kind,item.target)+' 缺 '+Math.max(0,Math.ceil(trainingCatalog[item.kind].energy-extra))+' 能量'+(item.kind!=='nature'?'；也可积累样本培养':'')};
  }
- function slowReady(s,kind,target){const f=s.frontier,next=researchDecision(s).item;return kind!=='nature'&&!f.training.end&&trainingOptions(s).some(o=>o.kind===kind&&o.target===target)&&f.samples>=30+lakeReserve(s,'samples')+(next?.cost.samples||0)+20}
+ function slowReady(s,kind,target){const f=s.frontier,next=nextReservedResearch(s);return kind!=='nature'&&!f.training.end&&trainingOptions(s).some(o=>o.kind===kind&&o.target===target)&&f.samples>=30+lakeReserve(s,'samples')+(next?.cost.samples||0)+20+(hatchEnabled(s)&&f.pets.eggs.length?12:0)}
  function startTraining(s,t,kind='nature',target='',slow=false){if(slow?!slowReady(s,kind,target):!trainingReady(s,kind,target))return false;const job=s.frontier.training;if(slow)s.frontier.samples-=30;else s.energy-=trainingCatalog[kind].energy;Object.assign(job,{kind,target,slow,start:t,end:t+(slow?(kind==='pet'?24:48):trainingCatalog[kind].hours)*3600000});log(s,t,'开始'+trainingName(kind,target)+(slow?'（样本培养）':''));return true}
  function finishTraining(s,t){const f=s.frontier,j=f.training,kind=j.kind,target=j.target;if(!j.end||j.end>t)return;const end=j.end;j.start=0;j.end=0;
   if(kind==='nature'){j.completed++;f.samples+=8;for(const k of ['essence','crystal'])if(k==='essence'||f.done.includes('camp'))f.stock[k]+=Math.min(1,Math.max(0,120-f.stock[k]));}
@@ -563,7 +565,14 @@ const WF = (() => {
   if(kind==='crop'){j.counts.crop++;j.breeding[target]=Math.min(5,j.breeding[target]+1);}
   log(s,end,trainingName(kind,target)+'完成');j.kind='nature';j.target='';j.slow=false;
  }
- function autoCommission(s,t){const f=s.frontier;if(!f.commissions.auto||f.done.length<tech.length||f.research)return;const d=day(t);for(const order of orders){if(f.commissions.days[order.id]>=d||!unlocked(f,order))continue;if(!Object.entries(order.cost).every(([k,v])=>stockAmount(s,k)>=v+(k==='samples'?100+lakeReserve(s,k):20)))continue;if(payFrontier(s,order.cost,false)){f.commissions.days[order.id]=d;f.commissions.count++;log(s,t,'自动委托：'+order.name+' · 声望 +1')}}}
+ function hatchEnabled(s){const f=s.frontier;return f.pets.auto??f.mode==='smart'}
+ function commissionEnabled(s){const f=s.frontier;return f.commissions.configured?f.commissions.auto:f.commissions.auto||f.mode==='smart'}
+ function nextReservedResearch(s){const f=s.frontier;return f.autoResearch||f.queue.length?researchDecision(s).item:null}
+ function hatchDecision(s){const f=s.frontier,p=f.pets,pet=pets.find(x=>p.eggs.includes(x.id));if(p.hatch)return {reason:'孵化中：'+byId(pets,p.hatch.id).name};if(!hatchEnabled(s))return {reason:'自动孵化已关闭'};if(!pet)return {reason:'等待探索发现伙伴蛋'};if(!f.done.includes('hatchery'))return {reason:'等待孵化技术'};const next=nextReservedResearch(s),wheat=Math.max(2,buildings.reduce((sum,b)=>sum+(b.input.wheat||0)*s.levels[b.id],0)*DT);const required={wheat:6+wheat,samples:12+(next?.cost.samples||0)+lakeReserve(s,'samples')};const missing=shortage(s,required);return {pet,missing,reason:missing.length?'等待 '+missing.map(([k,v])=>(k==='wheat'?'小麦':'样本')+' '+Math.ceil(v-stockAmount(s,k))).join('、')+'（含储备）':'计划孵化 '+pet.name}}
+ function startHatch(s,pet,t){const f=s.frontier,p=f.pets;if(!pet||!f.done.includes('hatchery')||p.hatch||!p.eggs.includes(pet.id)||Object.hasOwn(p.owned,pet.id)||!payFrontier(s,{wheat:6,samples:12},false))return false;p.eggs=p.eggs.filter(id=>id!==pet.id);p.hatch={id:pet.id,start:t,end:t+6*3600000};log(s,t,'开始孵化：'+pet.name);return true}
+ function autoHatch(s,t){const d=hatchDecision(s);if(d.pet&&!d.missing.length)startHatch(s,d.pet,t)}
+ function commissionDecision(s,order,t=Date.now()){const f=s.frontier;if(!unlocked(f,order))return {ready:false,reason:'等待前置科技'};if(f.commissions.days[order.id]>=day(t))return {ready:false,reason:'今日已完成'};if(!commissionEnabled(s))return {ready:false,reason:'自动委托已关闭'};const next=nextReservedResearch(s);const needed=Object.fromEntries(Object.entries(order.cost).map(([k,v])=>[k,v+(next?.cost[k]||0)+(k==='samples'?20+lakeReserve(s,k)+(hatchEnabled(s)&&f.pets.eggs.length?12:0)+(f.training.auto&&trainingOptions(s).some(o=>o.kind!=='nature')?30:0):8)]));const missing=shortage(s,needed);return {ready:!missing.length,reason:missing.length?'等待 '+missing.map(([k,v])=>(ecologyNames[k]||'样本')+' '+Math.ceil(v-stockAmount(s,k))).join('、')+'（含储备）':'可自动提交'}}
+ function autoCommission(s,t){const f=s.frontier;if(!commissionEnabled(s))return;const d=day(t);for(const order of orders){if(!commissionDecision(s,order,t).ready)continue;if(payFrontier(s,order.cost,false)){f.commissions.days[order.id]=d;f.commissions.count++;log(s,t,'自动委托：'+order.name+' · 声望 +1')}}}
  function settleFrontier(s,t){
   const f=s.frontier;
   if(f.pets.hatch&&f.pets.hatch.end<=t){
@@ -590,9 +599,10 @@ const WF = (() => {
    const {item,missing,prerequisite}=researchDecision(s);
    if(item&&!missing.length&&!prerequisite.length)startResearch(s,item,t,true);
   }
+  autoHatch(s,t);
   if(f.autoExplore&&!f.trip)startTrip(s,explorationDecision(s).route,t,true);
   finishTraining(s,t);
-  if(f.training.auto&&!f.training.end){const d=trainingDecision(s);if(d.ready)startTraining(s,t,d.item.kind,d.item.target);else if(d.item&&slowReady(s,d.item.kind,d.item.target))startTraining(s,t,d.item.kind,d.item.target,true);}
+  if(f.training.auto&&!f.training.end){const d=trainingDecision(s);if(d.ready)startTraining(s,t,d.item.kind,d.item.target);else if(d.item&&d.slow)startTraining(s,t,d.item.kind,d.item.target,true);}
   settleLake(s,t);
   autoCommission(s,t);
  }
@@ -644,9 +654,10 @@ const WF = (() => {
   if(op.kind==='lakeOpen'){if(!lakeOpen(s,now))throw Error('开拓条件或物资不足');return '静水湖畔已开放';}
   if(op.kind==='lakeTrip'){if(!lakeTrip(s,now))throw Error('调查条件或物资不足');return '湖畔调查已出发';}
   if(op.kind==='lakeUpgrade'){if(!lakeUpgrade(s,now))throw Error('营地升级材料不足或已满级');return '湖畔营地已升级';}
-  if(op.kind==='trainingAuto'){f.training.auto=op.enabled===true;f.training.configured=true;return '自动研修设置已保存';}
+  if(op.kind==='trainingAuto'){f.training.auto=op.enabled===true;f.training.configured=true;if(f.training.auto&&!f.training.end){const d=trainingDecision(s);if(d.item&&(d.ready||d.slow))startTraining(s,now,d.item.kind,d.item.target,d.slow)}return '自动研修设置已保存';}
   if(op.kind==='trainingStart'){const kind=op.activity||'nature',target=op.target||'';if(!startTraining(s,now,kind,target,op.slow===true))throw Error('研修不可开始：检查解锁、剩余能量及任务栏');return trainingName(kind,target)+'已开始';}
-  if(op.kind==='commissionAuto'){f.commissions.auto=op.enabled===true;return '自动委托设置已保存';}
+  if(op.kind==='commissionAuto'){f.commissions.auto=op.enabled===true;f.commissions.configured=true;autoCommission(s,now);return '自动委托设置已保存';}
+  if(op.kind==='hatchAuto'){f.pets.auto=op.enabled===true;autoHatch(s,now);return '自动孵化设置已保存';}
   if(op.kind==='randomOffer'){const c=s.challenge;if(c.randomPending||now<c.randomAfter)return '已有挑战或冷却中';c.randomPending=++c.randomSerial;return '随机挑战已存入首页';}
   if(op.kind==='randomSkip'){const c=s.challenge;if(c.randomPending===op.serial&&c.randomPending){c.randomPending=0;c.randomAfter=now+Math.max(15,Math.min(60,Number(op.interval)||30))*60000;}return '随机挑战已跳过';}
   if(op.kind==='commission'){
@@ -664,9 +675,7 @@ const WF = (() => {
    if(!pet)throw Error('伙伴无效');
    if(op.kind==='petHatch'){
     if(!f.done.includes('hatchery')||p.hatch||!p.eggs.includes(pet.id))throw Error('请检查孵化技术、孵化巢和宠物蛋');
-    if(!payFrontier(s,{wheat:6,samples:12},false))throw Error('孵化物资不足');
-    p.eggs=p.eggs.filter(id=>id!==pet.id);
-    p.hatch={id:pet.id,start:now,end:now+6*3600000};
+    if(!startHatch(s,pet,now))throw Error('孵化物资不足');
     return pet.name+'开始孵化';
    }
    if(!Object.hasOwn(p.owned,pet.id))throw Error('伙伴尚未孵化');
@@ -753,7 +762,7 @@ const WF = (() => {
   }
   throw Error('未知的探索操作');
  }
- const frontierOps=['lakeAuto','lakeOpen','lakeTrip','lakeUpgrade','randomOffer','randomSkip','trainingAuto','trainingStart','commissionAuto','commission','petHatch','petEquip','petTrain','steward','ecoCraft','frontierSettings','researchQueue','researchStart','researchRemove','exploreStart','exploreClaim','exploreSkip','exploreChallenge'];
+ const frontierOps=['lakeAuto','lakeOpen','lakeTrip','lakeUpgrade','randomOffer','randomSkip','trainingAuto','trainingStart','commissionAuto','commission','hatchAuto','petHatch','petEquip','petTrain','steward','ecoCraft','frontierSettings','researchQueue','researchStart','researchRemove','exploreStart','exploreClaim','exploreSkip','exploreChallenge'];
  function settle(s,now=Date.now()){
   // Fixed 15-min steps; no simulation per frame. A long gap uses exact steps until
   // ordinary absences; very large gaps use coarse daily batches.
@@ -828,7 +837,7 @@ const WF = (() => {
   return count;
  }
  function rewardAction(s,op,now=Date.now()){if(frontierOps.includes(op.kind))return frontierAction(s,op,now);const r=s.rewards;rewardsCheck(s,now);if(op.kind==='challenge'){const d=op.date,score=op.score,count=op.count??10;if(!Number.isInteger(count)||count<1||count>10||!validDate(d)||d>day(now)||Date.parse(d)<Date.parse(day(now))-31*86400000||!Number.isInteger(score)||score<0||score>count)throw Error('挑战记录无效或已过期');const c=s.challenge,random=op.mode==='random';if(random){if(!c.randomPending||c.randomPending!==op.serial)throw Error('该随机挑战已处理');c.randomPending=0;c.randomAfter=now+Math.max(15,Math.min(60,Number(op.interval)||30))*60000;}c.rounds++;c.correct+=score;c.days[d]=(c.days[d]||0)+1;c.reviewDaily[d]=(c.reviewDaily[d]||0)+count;const learned=(Array.isArray(op.words)?op.words.slice(0,count):[]).reduce((n,e)=>n+classifyWord(s,d,e),0);s.reviewWords+=count-learned;s.study+=count+learned;for(const k of Object.keys(c.days).sort().slice(0,-32))delete c.days[k];let energy=Math.floor((random?15:5)*count/10)+(random?2:1)*score;let gems=0;if(random){gems=count===10&&score>=8?3:0;if(count===10&&score===10)r.chests++}else if(count===10&&score>=8&&(c.gemDays[d]||0)<3){gems=1;c.gemDays[d]=(c.gemDays[d]||0)+1}grantEnergy(s,count+energy+learned);r.gems+=gems;checkCollections(s,now);const msg=`${random?'随机':'主动'}挑战 ${score}/${count} · 新学 +${learned} · 复习 +${count-learned} · 能量 +${count+energy+learned}${gems?' · 宝石 +'+gems:''}${random&&count===10&&score===10?' · 宝箱 +1':''}`;log(s,now,msg);return msg}if(op.kind==='gemSettings'){if(!Number.isInteger(op.reserve)||op.reserve<0||op.reserve>1000000)throw Error('保留宝石数量无效');s.gemAuto={enabled:op.enabled===true,reserve:op.reserve};return '宝石管家设置已保存'}if(op.kind==='townAuto'){s.town.auto=op.enabled===true;return s.town.auto?'城镇自动建设已开启':'城镇自动建设已关闭'}if(op.kind==='townUpgrade'){const b=townBuildings.find(x=>x.id===op.item);if(!b||!upgradeTown(s,b,now))throw Error('金币不足或建筑已满级');return '城镇已升级：'+b.name+' Lv.'+townLevel(s,b.id)}if(op.kind==='buyGold'){if(!Object.hasOwn(goldShop,op.item)||s.gold<goldShop[op.item])throw Error('金币不足或道具无效');s.gold-=goldShop[op.item];r.bag[op.item]++;return '购买 '+shop[op.item].name+' ×1'}if(op.kind==='buy'){const it=shop[op.item];if(!Object.hasOwn(shop,op.item)||r.gems<it.cost)throw Error('宝石不足或道具无效');r.gems-=it.cost;r.bag[op.item]++;return '兑换 '+it.name+' ×1'}if(op.kind==='use'){if(!Object.hasOwn(shop,op.item)||r.bag[op.item]<1)throw Error('道具不足');if(op.item==='harvest'||op.item==='mastery')activateBuff(s,op.item,op.item==='harvest'?4:8,now);else if(op.item==='materials'){s.inventory.wood+=20;s.inventory.wheat+=30}else grantEnergy(s,op.item==='energy'?30:100);r.bag[op.item]--;return '使用 '+shop[op.item].name+' ×1'}if(op.kind==='open'){const count=Math.min(r.chests,op.count==='all'?r.chests:1,500);if(!count)throw Error('没有可开启的宝箱');let gold=0,materials=0,energy=0,gems=0,big=0;for(let i=0;i<count;i++){const roll=hash(s.created+':box:'+r.opened++)%100;if(roll<30)gold+=100;else if(roll<55)materials++;else if(roll<80)energy++;else if(roll<95)gems+=10;else big++}r.chests-=count;s.gold+=gold;r.gems+=gems;r.bag.materials+=materials;r.bag.energy+=energy;r.bag.bigEnergy+=big;return '开启 '+count+' 个宝箱：'+[gold?'金币 +'+gold:'',materials?'建材礼包 ×'+materials:'',energy?'能量药剂 ×'+energy:'',gems?'宝石 +'+gems:'',big?'大型药剂 ×'+big:''].filter(Boolean).join('、')}throw Error('未知奖励操作')}
- return {lakeFinds,lakeCost,lakeFragments,lakeEligible,lakeAuto,lakeCanOpen,lakeTripReady,lakeUpgradeCost,slowReady,trainingCatalog,cropNames,cropYield,petTier,petEffect,trainingName,trainingOptions,trainingDecision,trainingResearchReserve,applyContinuous,manorLevel,manorBonus,reputationBonus,trainingReserve,trainingReady,tech,trails,pets,orders,stockAmount,recipeOffers,recipeReady,cropPlan,researchDecision,explorationDecision,gemDecision,trainingRank,bondRank,tripOffer,ecologyNames,frontierOps,dayStudy,gemManager,shop,goldShop,townBuildings,TOWN_RESERVE,townLevel,townCost,townNext,townPriority,energyRate,efficiency,buffActive,tasks,rewardsCheck,rewardAction,VERSION,STEP,ENERGY_RATE,BASE,BOOST,resources,price,buildings,stages,day,fresh,settle,addStudy,load,cost,stage,mastery,reserve,rateFactor,preview,priority};
+ return {hatchEnabled,hatchDecision,commissionEnabled,commissionDecision,lakeFinds,lakeCost,lakeFragments,lakeEligible,lakeAuto,lakeCanOpen,lakeTripReady,lakeUpgradeCost,slowReady,trainingCatalog,cropNames,cropYield,petTier,petEffect,trainingName,trainingOptions,trainingDecision,trainingResearchReserve,applyContinuous,manorLevel,manorBonus,reputationBonus,trainingReserve,trainingReady,tech,trails,pets,orders,stockAmount,recipeOffers,recipeReady,cropPlan,researchDecision,explorationDecision,gemDecision,trainingRank,bondRank,tripOffer,ecologyNames,frontierOps,dayStudy,gemManager,shop,goldShop,townBuildings,TOWN_RESERVE,townLevel,townCost,townNext,townPriority,energyRate,efficiency,buffActive,tasks,rewardsCheck,rewardAction,VERSION,STEP,ENERGY_RATE,BASE,BOOST,resources,price,buildings,stages,day,fresh,settle,addStudy,load,cost,stage,mastery,reserve,rateFactor,preview,priority};
 })();
 // Display-only statistics and construction hints. No new save fields.
 const WFView = (()=>{
@@ -1254,7 +1263,7 @@ let inviteReceipt=null;
    return resourceNames[recipe.id]+' '+state;
   }).join(' · ');
   const entries=[['建设',build],['城镇',townStatus],['研究',researchSummary()],['探索',explorationSummary()],['采购',buy],['补给制作',craft],
-   ['自动领奖',f.autoClaim?'开启 · 已完成的行程自动结算':'手动领取'],['长期研修',f.training.auto?F.trainingDecision(s).reason:'手动安排'],['种植',crops.map(k=>resourceNames[k]+' '+mix[k]+'%').join(' · ')]];
+   ['自动领奖',f.autoClaim?'开启 · 已完成的行程自动结算':'手动领取'],['长期研修',f.training.auto?F.trainingDecision(s).reason:'手动安排'],['自动孵化',F.hatchDecision(s).reason],['自动委托',F.commissionEnabled(s)?F.orders.map(o=>o.name+'：'+F.commissionDecision(s,o).reason).join(' · '):'已关闭'],['种植',crops.map(k=>resourceNames[k]+' '+mix[k]+'%').join(' · ')]];
   return '<dl class="decision-list">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
  }
  function renderSteward(){
@@ -1360,6 +1369,7 @@ let inviteReceipt=null;
   const name=id=>F.pets.find(pet=>pet.id===id)?.name;
   $('petStatus').innerHTML=(p.hatch?timedCard(name(p.hatch.id)+'蛋孵化中',p.hatch):'<strong>孵化巢空闲</strong>')+
    '<p>图鉴 <strong>'+Object.keys(p.owned).length+' / 4</strong> · 共享培养 <strong>Lv.'+F.trainingRank(p.xp)+'</strong> · 随行 '+(name(p.equipped)||'无')+'</p>';
+  $('petStatus').insertAdjacentHTML('beforeend','<p class="muted">'+F.hatchDecision(s).reason+'</p>');$('hatchAuto').textContent='自动孵化：'+(F.hatchEnabled(s)?'开启':'关闭');$('hatchAuto').onclick=()=>enqueue({kind:'hatchAuto',enabled:!F.hatchEnabled(s)});
   $('petCards').innerHTML=F.pets.map(pet=>{
    const owned=Object.hasOwn(p.owned,pet.id),hasEgg=p.eggs.includes(pet.id),active=p.equipped===pet.id;
    const location=F.trails.find(t=>t.id===pet.route).name;
@@ -1378,14 +1388,14 @@ let inviteReceipt=null;
    }else if(p.hatch?.id===pet.id)state='孵化中';
    return '<article class="facility"><h3>'+pet.icon+' '+pet.name+'</h3><p>'+F.petEffect(s,pet.id)+'</p><small>亲密度 Lv.3 / Lv.5 强化随行能力</small><p><strong>'+state+'</strong></p>'+content+'</article>';
   }).join('');
-  const count=f.commissions.count,titles=[[1,'庄园帮手'],[5,'熟练调查员（样本 +1）'],[12,'生态向导（区域材料 +1）'],[25,'资深调查员（样本 +2）'],[50,'庄园名誉向导（区域材料 +2）']];$('commissionAuto').textContent='自动委托：'+(f.commissions.auto?'开启':'关闭');$('commissionAuto').onclick=()=>enqueue({kind:'commissionAuto',enabled:!f.commissions.auto});
+  const count=f.commissions.count,titles=[[1,'庄园帮手'],[5,'熟练调查员（样本 +1）'],[12,'生态向导（区域材料 +1）'],[25,'资深调查员（样本 +2）'],[50,'庄园名誉向导（区域材料 +2）']];$('commissionAuto').textContent='自动委托：'+(F.commissionEnabled(s)?'开启':'关闭');$('commissionAuto').onclick=()=>enqueue({kind:'commissionAuto',enabled:!F.commissionEnabled(s)});
   $('commissionStatus').innerHTML='庄园声望 <strong class="money-value">'+f1(count)+'</strong> · '+
    titles.map(([needed,title])=>count>=needed?'✓ '+title:title+'（'+needed+'）').join(' · ');
   $('commissionCards').innerHTML=F.orders.map(order=>{
    const open=f.done.includes(order.need),done=f.commissions.days[order.id]===F.day(),enough=F.recipeReady(s,order.cost);
    return '<article class="facility"><h3>'+order.name+'</h3>'+resourceRow('上交物资',order.cost)+
     '<p>奖励 <strong>庄园声望 +1</strong></p><div class="actions"><button type="button" data-frontier="commission" data-item="'+order.id+'" '+
-    (open&&!done&&enough?'':'disabled')+'>上交</button><small>'+(!open?'需研究 '+F.tech.find(t=>t.id===order.need).name:done?'今日已完成':enough?'可上交':'物资不足')+'</small></div></article>';
+    (open&&!done&&enough?'':'disabled')+'>上交</button><small>'+(!open?'需研究 '+F.tech.find(t=>t.id===order.need).name:done?'今日已完成':enough?'可上交':'物资不足')+'</small></div><small class="muted">'+F.commissionDecision(s,order).reason+'</small></article>';
   }).join('');
  }
  function showExpeditionInvite(serial){
