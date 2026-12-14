@@ -1,6 +1,6 @@
 # 词野｜路线图
 
-2026-12-14 核对 `main` 至 v0.10.4（`3f32c11`）。v0.10.5 与其后续 v0.11.0 分开审核，按版本顺序合入。当前玩法见 [游戏设计](GAME_DESIGN.md)，任务状态见 [开发任务](TODO.md)，实际合并和测试情况见 [更新记录](CHANGELOG.md)。
+2026-12-14 核对 `main` 至 v0.10.4（`3f32c11`）。[v0.10.5 #7](https://github.com/Cacpln3580/word-farm/pull/7) 与其后续 [v0.11.0 #10](https://github.com/Cacpln3580/word-farm/pull/10) 分开审核，按版本顺序合入。当前玩法见 [游戏设计](GAME_DESIGN.md)，任务状态见 [开发任务](TODO.md)，实际合并和测试情况见 [更新记录](CHANGELOG.md)。
 
 ## P0 · 同步速度与存档可靠性
 
