@@ -1,0 +1,292 @@
+// Run with Node and Playwright from repo root. No real accounts or network.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {readFileSync,existsSync}=require('node:fs');
+const {execFileSync}=require('node:child_process');
+const vm=require('node:vm');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const origin='http://localhost:3050/';
+const prefix='word-farm.words.v1.demo.';
+const baseline=process.argv[2];
+const html=baseline?execFileSync('git',['show',baseline+':index.html'],{encoding:'utf8'}):readFileSync('index.html','utf8');
+const engine=html.split('<script>')[1].split('</script>')[0];
+const F=vm.runInNewContext(engine+'\nWF',{structuredClone});
+function fixture(size){
+ const entries=Array.from({length:size},(_,i)=>({en:'term'+i,zh:'释义'+i}));
+ const books=[{id:'test',name:'测试',entries}];
+ const progress=entries.map(e=>[e.en,2,Date.now()-5000]);
+ const state=F.fresh();
+ state.version=12;state.tutorialSeen=true;state.gold=1234;
+ state.challenge.seenWords=Object.fromEntries(entries.map((_,i)=>[i.toString(16).padStart(16,'0'),1]));
+ F.rewardsCheck(state);
+ return {farm:{revision:3,state},words:{books,progress,wrong:[]},log:[],delay:40,conflicts:0};
+}
+async function mock(route,d){
+ const req=route.request(),url=new URL(req.url()),q=url.searchParams,method=req.method();
+ if(method==='OPTIONS')return route.fulfill({status:204});
+ if(url.pathname==='/auth/v1/token'){
+  d.refreshes=(d.refreshes||0)+1;
+  await sleep(d.delay);
+  if(d.invalid)return route.fulfill({status:400,json:{message:'Invalid Refresh Token: Already Used'}});
+  return route.fulfill({json:{user:{id:'demo'},access_token:'fake',refresh_token:'fresh',expires_in:3600}})
+ }
+ const body=req.postDataJSON(),kind=q.get('kind')?.slice(3)||body?.kind;
+ const farm=url.pathname.endsWith('/farm_saves');
+ assert(farm||url.pathname.endsWith('/farm_word_data'));
+ assert.equal(req.headers().authorization,'Bearer fake');
+ const start=Date.now();
+ await sleep(d.delay);
+ if(d.offline)return route.abort('failed');
+ const rows=farm?(d.farm?[d.farm]:[]):Object.entries(d.words).map(([k,data])=>({kind:k,data,revision:d[k]??1}))
+  .filter(r=>q.get('kind')?.startsWith('in.')?q.get('kind').slice(4,-1).split(',').includes(r.kind):r.kind===kind);
+ let result=rows;
+ if(method==='POST'){
+  if(farm){assert(!d.farm);d.farm=body}
+  else{assert(!d.words[kind]);d.words[kind]=body.data;d[kind]=body.revision}
+  result=[body];
+ }else if(method==='PATCH'){
+  if(q.get('revision')!=='eq.'+rows[0].revision){result=[];d.conflicts++}
+  else if(farm)d.farm=body;
+  else {d.words[kind]=body.data;d[kind]=body.revision}
+  if(result.length)result=[body];
+ }else assert.equal(method,'GET');
+ if(q.has('select'))result=result.map(row=>Object.fromEntries(q.get('select').split(',').map(k=>[k,row[k]])));
+ const json=JSON.stringify(result);
+ d.log.push({target:farm?'farm':'words',method,select:q.get('select'),sent:Buffer.byteLength(req.postData()||''),received:Buffer.byteLength(json),ms:Date.now()-start});
+ if(farm&&d.drop===method){d.drop=null;return route.abort('failed')}
+ return route.fulfill({contentType:'application/json',body:json});
+}
+async function pageFor(browser,d,width=390,legacy=false){
+ const p=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:width<700,hasTouch:true,serviceWorkers:'block'});
+ p.setDefaultTimeout(6000);
+ p.on('pageerror',e=>{throw e});
+ // Expose only in this isolated test copy. Time the browser's JSON serialization.
+ const instrumented=html.replace('wordInit();cloudUI();pendingUI();render();',`
+ window.t={sync,advSync,wordCloudSync,flushContinuous,advResolve,advSwitch,makeQuiz,loadWordData,
+  expire:()=>{session.expires_at=0},status:()=>({authNeedsLogin,busy,advSyncBusy,wordCloudBusy,continuousFlushing,adv,advMeta,s,count:continuousEntries().length})};
+ wordInit();cloudUI();pendingUI();render();`);
+ await p.route('**/*',route=>{
+  if(route.request().url()===origin)return route.fulfill({body:instrumented,contentType:'text/html; charset=UTF-8'});
+  if(route.request().url().startsWith(origin))return route.fulfill({status:204});
+  return mock(route,d);
+ });
+ await p.addInitScript(({prefix,words,legacy})=>{
+  window.setInterval=()=>0;
+  const stringify=JSON.stringify;
+  window.jsonMs=0;
+  JSON.stringify=(...a)=>{const start=performance.now();const v=stringify(...a);window.jsonMs+=performance.now()-start;return v};
+  if(localStorage.getItem('word-farm.auth.v2'))return;
+  const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  save('word-farm.auth.v2',{user:{id:'demo',user_metadata:{wf_registered:true}},access_token:'fake',refresh_token:'dummy',expires_at:Date.now()/1000+3600});
+  save(prefix+'prefs',{enabled:true,source:'test',strategy:'smart',cloudBooks:true,cloudWrong:true});
+  save(prefix+'books',{books:words.books,wrong:[]});
+  save(prefix+'progress',words.progress);
+  if(legacy)save(prefix+'adventure.v1',{gear:8,xp:100,loot:90,words:5});
+ },{prefix,words:d.words,legacy});
+ await p.goto(origin);
+ await idle(p);
+ return p;
+}
+async function idle(p){
+ await p.waitForFunction(()=>{const x=t.status();return !x.busy&&!x.advSyncBusy&&!x.wordCloudBusy&&!x.continuousFlushing});
+}
+async function answer(p,n=1){
+ await p.evaluate(n=>{
+  for(let i=0;i<n;i++){
+   document.querySelector('#quizNext').click();
+   if(!document.querySelector('#quizFeedback').textContent.includes('已查看答案'))throw Error('Missing feedback');
+   document.querySelector('#quizNext').click();
+  }
+ },n);
+}
+async function benchmark(browser,size){
+ const d=fixture(size),p=await pageFor(browser,d);
+ await p.evaluate(()=>t.wordCloudSync(true));
+ await p.tap('#homeChallengeStart');await idle(p);
+ d.log=[];d.conflicts=0;await p.evaluate(()=>window.jsonMs=0);
+ const start=Date.now();
+ await answer(p,10);await idle(p);
+ const elapsed=Date.now()-start;
+ const stats={size,elapsed,jsonMs:await p.evaluate(()=>Math.round(window.jsonMs)),conflicts:d.conflicts};
+ for(const key of ['farm','words']){
+  const sub=d.log.filter(r=>r.target===key);
+  stats[key]={requests:sub.length};
+  for(const field of ['sent','received','ms'])stats[key][field]=sub.reduce((a,r)=>a+r[field],0);
+ }
+ console.log(JSON.stringify(stats));
+ assert.equal(d.farm.state.reviewWords,10);
+ assert.equal(d.farm.state.adventure.state.words,10);
+ assert.equal(d.words.wrong.length,10);
+ assert.equal(d.words.progress.length,size);
+ if(!baseline){
+  assert.equal(d.conflicts,0);assert.equal(stats.farm.requests,2);assert.equal(stats.words.requests,4);
+  assert(d.log.every(r=>r.method!=='PATCH'||r.select==='revision'));
+  d.log=[];
+  await p.evaluate(()=>Promise.all([t.sync(),t.advSync(true),t.wordCloudSync(true)]));
+  assert.deepEqual(d.log.map(r=>r.select).sort(),['kind,revision','revision']);
+ }
+ await p.close();
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
+ try{
+  for(const size of [12,5000])await benchmark(browser,size);
+  if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser)}
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
+
+async function regression(browser){
+ const d=fixture(12);
+ const p=await pageFor(browser,d,320,true);
+ const status=page=>page.evaluate(()=>t.status());
+ const flush=async page=>{await page.evaluate(()=>t.flushContinuous(true));await idle(page)};
+ assert.equal(d.farm.state.version,13);
+ assert.equal(d.farm.state.gold,1234);
+ assert.equal(d.farm.state.adventure.state.gear,8);
+ assert.equal(d.farm.state.adventure.state.words,5);
+ assert(await p.evaluate(prefix=>!!localStorage.getItem(prefix+'adventure.v1'),prefix));
+ await p.tap('#homeChallengeStart');await idle(p);
+ const question=await p.textContent('#quizWord');
+ await p.tap('#advView');assert.equal(await p.textContent('#quizWord'),question);
+ await p.tap('#advView');
+ await p.tap('#quizNext');await p.tap('#quizNext');
+ assert.equal((await status(p)).adv.words,6);
+ // Lose a successful response. The next attempt must confirm the same event.
+ d.drop='PATCH';await flush(p);
+ assert.equal((await status(p)).count,1);
+ assert.equal(d.farm.state.reviewWords,1);
+ await flush(p);
+ assert.equal(d.farm.state.reviewWords,1);
+ assert.equal((await status(p)).count,0);
+ assert.equal(d.farm.state.adventure.state.words,6);
+ // Submit more answers and manual requests while a slow save is in flight.
+ d.delay=180;await answer(p);
+ await p.tap('#quizSyncNow');
+ await p.waitForFunction(()=>t.status().busy);
+ await answer(p,2);
+ assert.equal((await status(p)).adv.words,9);
+ assert((await status(p)).busy);
+ await p.evaluate(()=>{void t.flushContinuous(true);void t.advSync(true);void t.wordCloudSync(true,true)});
+ await idle(p);
+ assert.equal(d.farm.state.adventure.state.words,9);
+ assert.equal(d.farm.state.reviewWords,4);
+ assert.equal(d.words.wrong.length,4);
+ assert.equal(d.conflicts,0);
+ // A failed read leaves both queues durable across restart.
+ d.delay=40;d.offline=true;await answer(p);await flush(p);d.offline=false;
+ assert.equal((await status(p)).count,1);
+ await p.reload();await idle(p);
+ assert.equal(d.farm.state.reviewWords,5);
+ assert.equal(d.farm.state.adventure.state.words,10);
+ assert.equal((await status(p)).count,0);
+ // Two clients write the same old revision. Both sets of study records must
+ // survive. Diverging adventures require explicit resolution and backups.
+ const xp=d.farm.state.adventure.state.xp;
+ const desktop=await pageFor(browser,d,1366);
+ assert.equal((await status(desktop)).adv.xp,xp,'no duplicate offline training');
+ assert.equal((await status(desktop)).adv.words,10);
+ const clients=[p,desktop];
+ await Promise.all(clients.map(async page=>{await page.tap('#homeChallengeStart');await idle(page)}));
+ await p.tap('#advPause');
+ await answer(p);await desktop.keyboard.press('Enter');
+ assert.equal((await status(desktop)).adv.words,11);
+ d.delay=120;
+ await Promise.all(clients.map(flush));
+ assert(d.conflicts>=1);
+ assert.equal(d.farm.state.reviewWords,7);
+ const loser=(await status(p)).advMeta.conflict?p:desktop;
+ assert((await status(loser)).advMeta.conflict);
+ for(const key of ['local','cloud'])assert(await loser.evaluate(k=>!!localStorage.getItem(k),prefix+'adventure.v3.backup.'+key));
+ await loser.bringToFront();
+ loser.once('dialog',dialog=>dialog.accept());
+ await loser.evaluate(()=>t.advResolve(false));await flush(loser);
+ assert.equal((await status(loser)).advMeta.conflict,null);
+ assert.equal((await status(loser)).adv.paused,d.farm.state.adventure.state.paused);
+ assert.equal(d.farm.state.reviewWords,7);
+ await Promise.all(clients.map(page=>page.close()));
+ console.log('PASS migration, touch/keyboard, queued sync, slow network, retry, restart, concurrent clients, backups');
+}
+
+async function invitations(browser){
+ const d=fixture(12),s=d.farm.state;
+ s.frontier.serial=1;s.frontier.loot=[{id:'forest',serial:1,state:'invite'}];
+ s.challenge.randomPending=s.challenge.randomSerial=1;
+ const p=await pageFor(browser,d);
+ const before=await p.evaluate(key=>localStorage.getItem(key),prefix+'prefs');
+ const gems=d.farm.state.rewards.gems,chests=d.farm.state.rewards.chests;
+ const samples=s.frontier.samples,material=s.frontier.stock.essence;
+ for(const mode of ['expedition','random']){
+  if(mode==='expedition'){
+   await p.tap('#homePending [data-frontier=invite]');await p.tap('#expeditionAccept');
+  }else await p.tap('#homeRandomStart');
+  const words=new Set();
+  for(let i=0;i<10;i++){
+   const en=await p.textContent('#quizWord');words.add(en);
+   const options=await p.locator('#quizOptions button').allTextContents();
+   assert.equal(options.length,4);
+   const ix=options.findIndex(x=>x.slice(3)===en.replace('term','释义'));
+   assert(ix>=0);
+   await p.locator('#quizOptions button').nth(ix).tap();
+   assert.match(await p.textContent('#quizFeedback'),/回答正确/);
+   await p.tap('#quizNext');
+  }
+  assert.equal(words.size,10);
+  await p.waitForSelector('#challengeDialog[data-phase=result]');
+  await idle(p);
+  await p.tap('#quizNext');await idle(p);
+ }
+ await p.reload();await idle(p);
+ const state=d.farm.state;
+ assert.equal(state.challenge.randomPending,0);assert.equal(state.frontier.loot.length,0);
+ assert.equal(state.frontier.samples,samples+5);assert.equal(state.frontier.stock.essence,material+5);
+ assert.equal(state.rewards.gems,gems+4);assert(state.rewards.chests>=chests+1);
+ assert.equal(state.challenge.rounds,2);assert.equal(state.challenge.correct,20);
+ assert.equal(state.reviewWords,20);assert.equal(state.newWords,0);
+ assert.equal(state.adventure.state.words,20);
+ assert.equal(await p.evaluate(key=>localStorage.getItem(key),prefix+'prefs'),before);
+ await p.close();
+ console.log('PASS both invitations, smart fallback, 20 correct, rewards and preferences');
+}
+
+async function vocabulary(browser){
+ const fresh=fixture(12);fresh.farm=null;
+ const first=await pageFor(browser,fresh);
+ assert.equal(fresh.farm.state.version,13);
+ assert.equal(fresh.farm.state.adventure.state.words,0);
+ await first.close();
+ const d=fixture(12);
+ for(const item of d.words.progress.slice(0,2))item[2]-=4*86400000;
+ const p=await pageFor(browser,d);
+ const cases=await p.evaluate(()=>{
+  const data=t.loadWordData();
+  const select=(src,strategy)=>t.makeQuiz(data,src,strategy).map(x=>x.en);
+  const all=select('test','smart');
+  data.books.push({id:'empty',entries:[]},{id:'tiny',entries:data.books[0].entries.slice(0,3)});
+  return [all,select('empty','smart').length,select('tiny','smart').length,select('wrong','smart').length];
+ });
+ assert.equal(new Set(cases[0]).size,10);
+ assert(cases[0].includes('term0')&&cases[0].includes('term1'));
+ assert.deepEqual(cases.slice(1),[10,3,10]);
+ await p.tap('#homeChallengeStart');await idle(p);await answer(p);
+ const wrong=await p.evaluate(()=>t.makeQuiz(t.loadWordData(),'test','wrong'));
+ assert.equal(wrong.length,1);
+ // A missing word row must be inserted, concurrent refreshes share one token.
+ delete d.words.wrong;
+ await p.evaluate(()=>{t.expire();return t.flushContinuous(true)});await idle(p);
+ assert.equal(d.refreshes,1);assert.equal(d.words.wrong.length,1);
+ // Rejected token stops retries without dropping local answers.
+ d.invalid=true;
+ await answer(p);
+ await p.evaluate(()=>{t.expire();return t.flushContinuous(true)});await idle(p);
+ await p.evaluate(()=>t.flushContinuous(true));await idle(p);
+ assert.equal(d.refreshes,2);
+ assert(await p.evaluate(()=>t.status().authNeedsLogin&&t.status().count===1));
+ await p.evaluate(()=>{
+  const key='word-farm.auth.v2',auth=JSON.parse(localStorage.getItem(key));
+  auth.refresh_token='updated';localStorage.setItem(key,JSON.stringify(auth));
+  return t.sync();
+ });
+ await idle(p);assert.equal(d.farm.state.reviewWords,2);
+ await p.close();
+ console.log('PASS smart pool, wrong-only strategy, initial vocabulary upload, refresh coalescing and recovery');
+}
