@@ -131,7 +131,7 @@ async function benchmark(browser,size){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
   for(const size of [12,5000])await benchmark(browser,size);
-  if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser)}
+  if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser);await productionSync(browser)}
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 
@@ -140,7 +140,7 @@ async function regression(browser){
  const p=await pageFor(browser,d,320,true);
  const status=page=>page.evaluate(()=>t.status());
  const flush=async page=>{await page.evaluate(()=>t.flushContinuous(true));await idle(page)};
- assert.equal(d.farm.state.version,13);
+ assert.equal(d.farm.state.version,F.VERSION);
  assert.equal(d.farm.state.gold,1234);
  assert.equal(d.farm.state.adventure.state.gear,8);
  assert.equal(d.farm.state.adventure.state.words,5);
@@ -251,7 +251,7 @@ async function invitations(browser){
 async function vocabulary(browser){
  const fresh=fixture(12);fresh.farm=null;
  const first=await pageFor(browser,fresh);
- assert.equal(fresh.farm.state.version,13);
+ assert.equal(fresh.farm.state.version,F.VERSION);
  assert.equal(fresh.farm.state.adventure.state.words,0);
  await first.close();
  const d=fixture(12);
@@ -289,4 +289,42 @@ async function vocabulary(browser){
  await idle(p);assert.equal(d.farm.state.reviewWords,2);
  await p.close();
  console.log('PASS smart pool, wrong-only strategy, initial vocabulary upload, refresh coalescing and recovery');
+}
+
+async function productionSync(browser){
+ const d=fixture(12),s=d.farm.state;
+ s.version=13;s.auto=false;s.daily[F.day()]={n:5000,r:0};
+ for(const b of F.buildings)s.levels[b.id]=b.max;
+ Object.assign(s.frontier.world,{open:true,camp:5,fish:80,auto:false});
+ s.inventory.wood=55;s.inventory.flour=60;s.inventory.eggs=20;
+ // Two clients have the same farm before a tick. Lose the acknowledgement for the first write.
+ const a=await pageFor(browser,d,320),b=await pageFor(browser,d,1366);
+ assert.equal(d.farm.state.version,F.VERSION);
+ d.farm.revision++;
+ d.farm.state.last=Date.now()-F.STEP-1000;
+ d.farm.state.created=d.farm.state.last;
+ const expected=F.load(d.farm.state);
+ F.settle(expected);
+ assert(expected.xp.fishery>0&&expected.xp.patisserie>0);
+ d.drop='PATCH';
+ const sync=async p=>{await p.evaluate(()=>t.sync());await idle(p)};
+ await Promise.all([sync(a),sync(b)]);
+ assert.equal(d.drop,null);
+ await sync(a);await sync(b);
+ const check=state=>{
+  assert.equal(state.last,expected.last);
+  assert.equal(state.totalSales,expected.totalSales);
+  assert.equal(state.frontier.world.fish,expected.frontier.world.fish);
+  assert.equal(state.xp.patisserie,expected.xp.patisserie);
+ };
+ check(d.farm.state);
+ await a.tap('nav:first-of-type [data-tab="industry"]');
+ d.drop='PATCH';await a.tap('[data-process="fishery"]');await idle(a);
+ assert.equal(d.drop,null);
+ await sync(a);await sync(b);
+ const restored=await b.evaluate(()=>t.status().s);
+ assert.deepEqual(restored.processing.paused,['fishery']);
+ check(restored);
+ await a.close();await b.close();
+ console.log('PASS production shared tick, lost replies, deduplicated sales, fish and pause across two clients');
 }
