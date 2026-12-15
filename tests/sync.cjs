@@ -159,6 +159,8 @@ async function regression(browser){
  assert.equal(d.farm.state.reviewWords,1);
  assert.equal((await status(p)).count,0);
  assert.equal(d.farm.state.adventure.state.words,6);
+ assert.equal(d.farm.state.payout.words,1);
+ assert.equal(d.farm.state.gold,1236);
  // Submit more answers and manual requests while a slow save is in flight.
  d.delay=180;await answer(p);
  await p.tap('#quizSyncNow');
@@ -169,6 +171,8 @@ async function regression(browser){
  await p.evaluate(()=>{void t.flushContinuous(true);void t.advSync(true);void t.wordCloudSync(true,true)});
  await idle(p);
  assert.equal(d.farm.state.adventure.state.words,9);
+ assert.equal(d.farm.state.payout.words,4);
+ assert.equal(d.farm.state.gold,1242);
  assert.equal(d.farm.state.reviewWords,4);
  assert.equal(d.words.wrong.length,4);
  assert.equal(d.conflicts,0);

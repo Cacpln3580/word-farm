@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 function load(s){return vm.runInNewContext(s.split('<script>')[1].split('</script>')[0]+'\nWF',{structuredClone})}
 const cur=load(fs.readFileSync('index.html','utf8'));
-for(const rev of ['8716366','6d67863','dc24c86','e6e6755','d82e5c0','ec1b886','333fa4a','be251e7','d07f3a0','3832943','0cb20b1','010f3db','3edafe9','0a77e19','f1a9a94','d11fd9d']){
+for(const rev of ['8716366','6d67863','dc24c86','e6e6755','d82e5c0','ec1b886','333fa4a','be251e7','d07f3a0','3832943','0cb20b1','010f3db','3edafe9','0a77e19','f1a9a94','d11fd9d','21cdb63']){
  const old=load(execFileSync('git',['show',rev+':index.html'],{encoding:'utf8'}));
  const s=old.fresh();s.gold=902;s.inventory.wheat=73;
  const day=cur.day();s.daily[day]={n:16,r:7};
