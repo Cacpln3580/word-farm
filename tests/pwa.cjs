@@ -1,12 +1,12 @@
 const {chromium}=require('playwright');
 const http=require('node:http'),fs=require('node:fs'),assert=require('node:assert/strict');
-// Run at the repository root with the v0.11.1 commit available locally.
+// Run at the repository root with the v0.11.2 commit available locally.
 const {execFileSync}=require('node:child_process');
 let legacy=true;
 const srv=http.createServer((req,res)=>{
  const name=req.url.slice(1)||'index.html';
  if(!['index.html','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'].includes(name))return res.writeHead(404).end();
- res.writeHead(200,{'content-type':name==='sw.js'?'text/javascript':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('png')?'image/png':'application/manifest+json','cache-control':'no-cache'});res.end(legacy?execFileSync('git',['show','d11fd9d:'+name]):fs.readFileSync(name));
+ res.writeHead(200,{'content-type':name==='sw.js'?'text/javascript':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('png')?'image/png':'application/manifest+json','cache-control':'no-cache'});res.end(legacy?execFileSync('git',['show','21cdb63:'+name]):fs.readFileSync(name));
 });
 (async()=>{
  await new Promise(r=>srv.listen(0,'127.0.0.1',r));
@@ -23,21 +23,21 @@ const srv=http.createServer((req,res)=>{
  await page.tap('#homeChallengeStart');await page.tap('#quizNext');
  const word=await page.textContent('#quizWord');
  const keys=()=>page.evaluate(()=>caches.keys());
- assert.deepEqual(await keys(),['word-farm-shell-v0111-1']);
+ assert.deepEqual(await keys(),['word-farm-shell-v0112-1']);
  legacy=false;
  await page.evaluate(async()=>{let r=await navigator.serviceWorker.ready;await r.update()});
- await page.waitForFunction(async()=> (await caches.keys()).join()==='word-farm-shell-v0112-1');
+ await page.waitForFunction(async()=> (await caches.keys()).join()==='word-farm-shell-v0113-1');
  assert.equal(await page.textContent('#quizWord'),word);
  await page.tap('#quizExit');
  const old=await page.evaluate(()=>JSON.parse(localStorage['word-farm.save.v1']));
  assert.equal(old.newWords,1);
  await page.context().setOffline(true);
  await page.reload();
- assert.match(await page.textContent('header'),/v0\.11\.2/);
+ assert.match(await page.textContent('header'),/v0\.11\.3/);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage['word-farm.save.v1']).newWords),1);
  await page.tap('#homeChallengeStart');await page.tap('#quizNext');await page.tap('#quizExit');
- const paths=await page.evaluate(async()=>Promise.all((await (await caches.open('word-farm-shell-v0112-1')).keys()).map(r=>new URL(r.url).pathname)));
- console.log('PASS v0.11.1→v0.11.2, active answer preserved, offline reopen & study, cache:',paths);
+ const paths=await page.evaluate(async()=>Promise.all((await (await caches.open('word-farm-shell-v0113-1')).keys()).map(r=>new URL(r.url).pathname)));
+ console.log('PASS v0.11.2→v0.11.3, active answer preserved, offline reopen & study, cache:',paths);
  assert.deepEqual(paths.sort(),['/','/icon-192.png','/icon-512.png','/icon-maskable.png','/manifest.webmanifest']);
  }finally{await b.close();srv.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
