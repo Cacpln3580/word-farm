@@ -38,3 +38,110 @@ const start=Date.UTC(2026,0,1),hour=3600000;
  assert(!F.commissionDecision(s,F.orders[0],start+48*hour).ready);
 }
 console.log('PASS training fallback, consecutive hatch, reserves, opt-out and daily commissions');
+
+const day=24*hour;
+const strategy={kind:'steward',mode:'smart',goal:'growth',trail:'forest',reserve:20,wheat:100,herb:0,invites:true};
+function careFarm(){
+ const s=F.fresh(start),f=s.frontier;
+ s.auto=false;s.inventory.wheat=8;
+ f.done=['survey','hatchery'];f.pets.owned.rabbit=0;
+ f.care.auto=true;f.stock.essence=60;
+ return s;
+}
+{
+ const s=careFarm(),f=s.frontier;
+ f.samples=27;
+ assert.match(F.feedDecision(s,start).reason,/用 8 留 20，缺 1/);
+ F.settle(s,start+F.STEP);assert.equal(f.pets.xp,0);
+ f.samples=28;
+ F.settle(s,start+2*F.STEP);
+ assert.equal(f.samples,20);assert.equal(f.pets.xp,4);assert.equal(f.pets.owned.rabbit,2);
+ f.samples=100;
+ const next=F.load(s,s.last);
+ F.settle(next,s.last+day-F.STEP);assert.equal(next.frontier.pets.xp,4);
+ F.settle(next,s.last+day);assert.equal(next.frontier.pets.xp,8);
+ assert.equal(next.frontier.samples,92);
+ F.rewardAction(next,{kind:'petTrain',item:'rabbit'},next.last);
+ assert.equal(next.frontier.samples,84);
+}
+{
+ const s=careFarm(),f=s.frontier;
+ f.samples=120;f.pets.owned.fox=2;f.pets.equipped='fox';
+ assert.equal(F.feedDecision(s,start).pet.id,'rabbit','missing apples must not block another pet');
+ f.care.target='fox';
+ assert.match(F.feedDecision(s,start).reason,/苹果.*缺 2/);
+ f.care.target='owl';assert.match(F.feedDecision(s,start).reason,/等待孵化/);
+ f.care.target='rabbit';f.pets.owned.rabbit=24;f.pets.xp=64;
+ assert.match(F.feedDecision(s,start).reason,/已满/);
+ F.settle(s,start+F.STEP);assert.equal(f.samples,120);
+ assert.throws(()=>F.rewardAction(s,{...strategy,sampleReserve:-1},s.last));
+ assert.throws(()=>F.rewardAction(s,{...strategy,feedTarget:'invalid'},s.last));
+}
+{
+ const s=careFarm(),f=s.frontier;
+ f.commissions.auto=true;f.training.auto=true;
+ f.samples=56;f.care.auto=false;
+ // With 36 spendable, a 30-sample job and a 36-sample commission are both
+ // eligible but cannot both run. Restore the save between rounds.
+ let next=s;
+ for(let i=0;i<6;i++){
+  const now=start+F.STEP+i*day;
+  next.frontier.samples=56;
+  F.settle(next,now);
+  assert.equal(next.frontier.commissions.count,Math.floor((i+1)/2));
+  assert.equal(next.frontier.samples,i%2===0?26:20);
+  assert.equal(F.settle(next,now).hours,0);
+  next=F.load(next,now);
+ }
+ assert.equal(next.frontier.training.counts.pet,3);
+}
+{
+ const s=careFarm(),f=s.frontier;
+ f.commissions.auto=true;f.samples=56;
+ F.settle(s,start+F.STEP);
+ assert.equal(f.pets.xp,4);assert.equal(f.commissions.count,0);
+ f.samples=56;F.settle(s,s.last+F.STEP);
+ assert.equal(f.commissions.count,1);
+ // No hold for locked hatchery or active/finished training, no charging the same order twice.
+ f.done=['survey'];f.pets.eggs=['fox'];f.pets.auto=true;
+ assert.equal(F.careBudget(s).samples,20);
+ f.done.push('hatchery');assert.equal(F.careBudget(s).samples,32);
+ f.queue=['camp'];assert.equal(F.careBudget(s).samples,44);
+ f.done.push('camp','routes');f.queue=[];s.study=2000;
+ assert.equal(F.careBudget(s).samples,182);
+ assert.match(F.commissionDecision(s,F.orders[0],s.last).reason,/今日已完成/);
+ assert.match(F.commissionDecision(s,F.orders[2],s.last).reason,/精细加工/);
+}
+{
+ const old=careFarm(),f=old.frontier;
+ old.version=14;delete f.care;
+ f.mode='smart';f.pets.auto=false;
+ f.training.configured=f.commissions.configured=true;
+ f.training.auto=f.commissions.auto=false;
+ const s=F.load(old,start);
+ assert(!s.frontier.training.auto&&!F.commissionEnabled(s)&&!F.hatchEnabled(s));
+ assert(F.feedEnabled(s));assert.equal(s.frontier.care.reserve,20);
+ F.rewardAction(s,{...strategy,feedAuto:false,feedTarget:'rabbit',sampleReserve:0,trainingHours:6},start);
+ const next=F.load(s,start);
+ assert(!F.feedEnabled(next)&&!next.frontier.training.auto&&!F.commissionEnabled(next));
+ assert.equal(next.frontier.care.reserve,0);assert.equal(next.frontier.training.reserveHours,6);
+ next.frontier.samples=30;
+ assert(!F.slowReady(next,'pet','rabbit')); // smart research still protects 12 for camp
+ next.frontier.samples+=12;
+ assert(F.slowReady(next,'pet','rabbit'));
+ F.rewardAction(next,{kind:'trainingStart',activity:'pet',target:'rabbit',slow:true},start);
+ F.settle(next,start+day);assert.equal(next.frontier.pets.xp,4);
+}
+{
+ const s=careFarm(),f=s.frontier;
+ f.samples=5000;f.commissions.auto=true;f.training.auto=true;
+ const copy=structuredClone(s);
+ F.settle(s,start+60*day);
+ for(let i=1;i<=60;i++)F.settle(copy,start+i*day);
+ assert.equal(JSON.stringify(s),JSON.stringify(copy));
+ assert.equal(f.pets.xp,64);assert.equal(f.pets.owned.rabbit,24);
+ assert.equal(f.commissions.count,13); // essence 60 total, 8 kept, 4 per order
+ const samples=f.samples;
+ F.settle(s,s.last+day);assert.equal(f.samples,samples);
+}
+console.log('PASS budgets, shortages, rotation, manual actions, migration, cooldown, offline caps and one daily payment');

@@ -1,6 +1,6 @@
 # 词野｜路线图
 
-2026-12-14 核对 [main 的 v0.10.5](https://github.com/Cacpln3580/word-farm/commit/2ccffa7)。[#7](https://github.com/Cacpln3580/word-farm/pull/7) 已合入主线。[v0.11.0 #10](https://github.com/Cacpln3580/word-farm/pull/10) 已合入开发分支，待合入 main。当前玩法见 [游戏设计](GAME_DESIGN.md)，任务状态见 [开发任务](TODO.md)，实际合并和测试情况见 [更新记录](CHANGELOG.md)。
+2026-12-14 核对 [main 的 v0.11.0](https://github.com/Cacpln3580/word-farm/commit/f1a9a94)，已合入 [#11](https://github.com/Cacpln3580/word-farm/pull/11)。v0.11.1 按 [#12](https://github.com/Cacpln3580/word-farm/pull/12) 开发，待审核，未发布。实际验收见 [更新记录](CHANGELOG.md)。
 
 ## P0 · 同步速度与存档可靠性
 
@@ -19,7 +19,8 @@ v0.10.1 原型、v0.10.2 的 WF-005/009/010 核心代码和 v0.10.3 登录与大
 | 版本 | 本批重点 |
 | --- | --- |
 | v0.10.5 | [WF-013](TODO.md#wf-013) 手机答题、WF-017 管家自动化，回归 WF-012 同步 |
-| v0.11 | [WF-014](TODO.md#wf-014) 四座深加工工坊已完成模拟验证，待审核与真机复测 |
+| v0.11 | [WF-014](TODO.md#wf-014) 四座深加工工坊已合入 main（#11），待真机与上线复测 |
+| v0.11.1 | WF-013 纯净大按钮和战斗紧凑布局，WF-017 自动喂养、样本轮换与预算。候选版通过模拟，待审核与真机验收 |
 | v0.12 | [WF-015](TODO.md#wf-015) 多部位装备、掉落、自动穿戴，保留原强化 |
 | v0.13 | WF-015 天赋树、自动加点和免费调整，永久天赋最终均可点满 |
 | v0.14 | 城镇订单、高级配方和生产专精，保留已有庄园委托 |
