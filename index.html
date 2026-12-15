@@ -726,7 +726,7 @@ const WF = (() => {
  function hatchEnabled(s){const f=s.frontier;return f.pets.auto??f.mode==='smart'}
  function commissionEnabled(s){const f=s.frontier;return f.commissions.configured?f.commissions.auto:f.commissions.auto||f.mode==='smart'}
  function nextReservedResearch(s){const f=s.frontier;return f.autoResearch||f.queue.length?researchDecision(s).item:null}
- function hatchDecision(s){const f=s.frontier,p=f.pets,pet=pets.find(x=>p.eggs.includes(x.id));if(p.hatch)return {reason:'孵化中：'+byId(pets,p.hatch.id).name};if(!hatchEnabled(s))return {reason:'自动孵化已关闭'};if(!pet)return {reason:'等待探索发现伙伴蛋'};if(!f.done.includes('hatchery'))return {reason:'等待孵化技术'};const next=nextReservedResearch(s),wheat=Math.max(2,buildings.reduce((sum,b)=>sum+(b.input.wheat||0)*s.levels[b.id],0)*DT);const required={wheat:6+wheat,samples:12+(next?.cost.samples||0)+lakeReserve(s,'samples')};const missing=shortage(s,required);return {pet,missing,reason:missing.length?'等待 '+missing.map(([k,v])=>(k==='wheat'?'小麦':'样本')+' '+Math.ceil(v-stockAmount(s,k))).join('、')+'（含储备）':'计划孵化 '+pet.name}}
+ function hatchDecision(s){const f=s.frontier,p=f.pets,pet=pets.find(x=>p.eggs.includes(x.id));if(p.hatch)return {reason:'孵化中：'+byId(pets,p.hatch.id).name};if(!hatchEnabled(s))return {reason:'自动孵化已关闭'};if(!pet)return {reason:'等待探索发现伙伴蛋'};if(!f.done.includes('hatchery'))return {reason:'等待孵化技术'};const next=nextReservedResearch(s),wheat=Math.max(2,buildings.reduce((sum,b)=>sum+(b.input.wheat||0)*s.levels[b.id],0)*DT);const required={wheat:6+wheat,samples:12+(next?.cost.samples||0)};const missing=shortage(s,required);return {pet,missing,reason:missing.length?'等待 '+missing.map(([k,v])=>(k==='wheat'?'小麦':'样本')+' '+Math.ceil(v-stockAmount(s,k))).join('、')+'（含储备）':'计划孵化 '+pet.name}}
  function startHatch(s,pet,t){const f=s.frontier,p=f.pets;if(!pet||!f.done.includes('hatchery')||p.hatch||!p.eggs.includes(pet.id)||Object.hasOwn(p.owned,pet.id)||!payFrontier(s,{wheat:6,samples:12},false))return false;p.eggs=p.eggs.filter(id=>id!==pet.id);p.hatch={id:pet.id,start:t,end:t+6*3600000};log(s,t,'开始孵化：'+pet.name);return true}
  function autoHatch(s,t){const d=hatchDecision(s);if(d.pet&&!d.missing.length)startHatch(s,d.pet,t)}
  // Sample consumers share one floor. Only queued, unlocked research and a free
@@ -735,8 +735,14 @@ const WF = (() => {
   const f=s.frontier,p=f.pets,next=nextReservedResearch(s);
   const research=next&&unlocked(f,next)?next.cost:{};
   const hatch=hatchEnabled(s)&&!p.hatch&&p.eggs.length&&f.done.includes('hatchery')?12:0;
-  const lake=lakeReserve(s,'samples');
-  return {samples:f.care.reserve+(research.samples||0)+lake+hatch,research,hatch,lake};
+  // Eggs are finite. Let them hatch even while saving for the lake.
+  // Never hold 150 samples on top of every other reserve, or wait on a
+  // closed supply line when the other construction materials are missing.
+  const base=f.care.reserve+(research.samples||0)+hatch;
+  const saving=s.gold>=lakeCost.gold&&s.inventory.wood>=lakeCost.wood&&
+   (f.samples>=lakeCost.samples||f.autoExplore&&f.autoClaim&&f.done.includes('survey'));
+  const lake=saving?Math.max(0,lakeReserve(s,'samples')-base):0;
+  return {samples:base+lake,research,hatch,lake};
  }
  const careNames={...resources,...ecologyNames,samples:'样本',energy:'能量'};
  function budgetText(s,cost,floors){
@@ -856,7 +862,7 @@ const WF = (() => {
    '为'+trainingName(d.item.kind,d.item.target)+'积攒能量 · 现有 '+Math.floor(s.energy)+' / '+Math.ceil(d.goal)+
    '（生产 '+Math.ceil(t.reserveHours*energyRate(s))+'、科研 '+trainingResearchReserve(s)+'、费用 '+trainingCatalog[d.item.kind].energy+'）'+
    (s.energy<d.goal?' · 还差 '+Math.ceil(d.goal-s.energy)+'，基础生产继续，加速只花余量':' · 能量已够');
-  const samples=g?'下一项 · '+g.name+'，样本 '+f.samples+' / '+(g.cost+b.samples)+'（费用 '+g.cost+'，另留 '+b.samples+'），缺 '+Math.max(0,g.cost+b.samples-f.samples):'当前无可积攒的样本任务';
+  const samples=b.lake?'正在为静水湖畔积攒样本 '+f.samples+' / '+lakeCost.samples+'，优先孵化，开拓后释放储备':g?'下一项 · '+g.name+'，样本 '+f.samples+' / '+(g.cost+b.samples)+'（费用 '+g.cost+'，另留 '+b.samples+'），缺 '+Math.max(0,g.cost+b.samples-f.samples):'当前无可积攒的样本任务';
   return {energy,samples};
  }
  function settleFrontier(s,t){

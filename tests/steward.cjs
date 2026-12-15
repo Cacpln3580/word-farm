@@ -111,7 +111,9 @@ function careFarm(){
  assert.equal(F.careBudget(s).samples,32); // no map or automation
  f.visits.forest=18;f.world.auto=false;assert.equal(F.careBudget(s).samples,32);
  f.world.auto=true;
- assert.equal(F.careBudget(s).samples,182);
+ assert.equal(F.careBudget(s).samples,32);
+ s.gold=1600;s.inventory.wood=35;f.autoExplore=f.autoClaim=true;
+ assert.equal(F.careBudget(s).samples,150);
  assert.match(F.commissionDecision(s,F.orders[0],s.last).reason,/今日已完成/);
  assert.match(F.commissionDecision(s,F.orders[2],s.last).reason,/精细加工/);
 }
@@ -179,3 +181,24 @@ console.log('PASS budgets, shortages, rotation, manual actions, migration, coold
  assert(!F.sampleGoal(s,s.last));
 }
 console.log('PASS fractional daily energy, active commissioning savings and release');
+{
+ // Midgame with all eggs but no pets, full map, partial energy and no bread.
+ const s=F.fresh(start),f=s.frontier;
+ s.study=2200;s.energy=377.8;s.gold=11000;s.town.levels.library=5;
+ s.inventory.wheat=260;s.inventory.wood=55;
+ f.done=F.tech.map(x=>x.id);f.samples=72;f.visits.forest=18;
+ f.pets.eggs=F.pets.map(x=>x.id);f.seeds.herb=f.seeds.tea=true;
+ Object.assign(f.stock,{essence:32,crystal:47,herb:80,tea:80,pack:3,drink:2});
+ f.training.breeding.wheat=1;
+ F.rewardAction(s,{...strategy,trainingAuto:true},start);
+ F.settle(s,start+F.STEP);
+ assert(f.pets.hatch);assert.equal(f.samples,60);
+ assert.equal(F.trainingReserve(s),456);assert.equal(s.energy,377.8);
+ assert.match(F.careStatus(s).samples,/湖畔/);
+ // Allow timber to replenish while the automatic expeditions continue.
+ s.levels.forest=4;s.levels.field=5;
+ F.settle(s,start+10*day);
+ assert.equal(Object.keys(f.pets.owned).length,4);
+ assert(f.world.open&&f.commissions.count>0&&f.training.counts.pet>0);
+ console.log('PASS full map, four eggs and limited samples',f.commissions.count,f.training.counts.pet);
+}
