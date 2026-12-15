@@ -4,7 +4,7 @@
 
 ## 2026-12-14 · v0.11.1 体验优化候选版 · WF-013 与 WF-017
 
-基于 [v0.11.0 主线](https://github.com/Cacpln3580/word-farm/commit/f1a9a94)，包含 [策划 PR #12](https://github.com/Cacpln3580/word-farm/pull/12)。本次直接向 main 提交审核，尚未部署。详见 [设计与操作说明](GAME_DESIGN.md)。
+基于 [v0.11.0 主线](https://github.com/Cacpln3580/word-farm/commit/f1a9a94)，包含 [策划 PR #12](https://github.com/Cacpln3580/word-farm/pull/12)。[v0.11.1 PR #13](https://github.com/Cacpln3580/word-farm/pull/13) 直接向 main 提交审核，尚未部署。详见 [设计与操作说明](GAME_DESIGN.md)。
 
 ### 双模式答题
 
