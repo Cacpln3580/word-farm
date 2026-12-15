@@ -63,7 +63,7 @@ async function pageFor(browser,d,width=390,legacy=false){
  // Expose only in this isolated test copy. Time the browser's JSON serialization.
  const instrumented=html.replace('wordInit();cloudUI();pendingUI();render();',`
  window.t={sync,advSync,wordCloudSync,flushContinuous,advResolve,advSwitch,makeQuiz,loadWordData,
-  expire:()=>{session.expires_at=0},status:()=>({authNeedsLogin,busy,advSyncBusy,wordCloudBusy,continuousFlushing,adv,advMeta,s,count:continuousEntries().length})};
+  finish:()=>{adv.wave=4;adv.hp=1;advResult(AE.hit(adv,1),1)},expire:()=>{session.expires_at=0},status:()=>({authNeedsLogin,busy,advSyncBusy,wordCloudBusy,continuousFlushing,adv,advMeta,s,count:continuousEntries().length})};
  wordInit();cloudUI();pendingUI();render();`);
  await p.route('**/*',route=>{
   if(route.request().url()===origin)return route.fulfill({body:instrumented,contentType:'text/html; charset=UTF-8'});
@@ -131,7 +131,7 @@ async function benchmark(browser,size){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
   for(const size of [12,5000])await benchmark(browser,size);
-  if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser);await productionSync(browser);await careSync(browser)}
+  if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser);await productionSync(browser);await careSync(browser);await linksSync(browser)}
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 
@@ -379,6 +379,7 @@ async function careSync(browser){
  await desktop.reload();await idle(desktop);
  await desktop.tap('nav:first-of-type [data-tab="industry"]');
  await desktop.tap('#businessNav [data-tab="frontier"]');
+ await desktop.tap('[data-area-link="pet"]');
  assert.match(await desktop.innerText('#petStatus'),/自动喂养已关闭/);
  await desktop.tap('#feedSettings');
  assert(!await desktop.isChecked(field('feedAuto')));
@@ -386,4 +387,54 @@ async function careSync(browser){
  check(d.farm.state.frontier);
  await phone.close();await desktop.close();
  console.log('PASS two-device feeding and commission retry, mobile settings, explicit opt-out and desktop restore');
+}
+
+async function linksSync(browser){
+ const d=fixture(12),s=d.farm.state;
+ s.version=15;s.energy=77;s.auto=false;
+ Object.assign(s.frontier.world,{open:true,auto:false,camp:5,fish:45});
+ delete s.pond;delete s.energyAuto;delete s.payout;
+ const a=await pageFor(browser,d,320),b=await pageFor(browser,d,1366);
+ const sync=async p=>{await p.evaluate(()=>t.sync());await idle(p)};
+ const state=p=>p.evaluate(()=>t.status().s);
+ assert(!(await state(a)).energyAuto.enabled);
+ await a.tap('nav:first-of-type [data-tab="industry"]');
+ await a.tap('#businessNav [data-tab="rewards"]');
+ d.drop='PATCH';await a.tap('#energyShop [data-item=harvest]');await idle(a);
+ assert.equal(d.drop,null);
+ await sync(a);await sync(b);
+ assert.equal((await state(b)).energy,67);
+ assert.equal((await state(b)).rewards.bag.harvest,1);
+ await a.tap('#exchangePlan summary');
+ await a.tap('#exchangeForm [name=enabled]');
+ await a.fill('#exchangeForm [name=reserve]','68');
+ await a.tap('#exchangeForm button');await idle(a);
+ await a.tap('#businessNav [data-tab="frontier"]');
+ for(const area of ['trip','tech','pet','train','order','lake']){
+  await a.tap('[data-area-link='+area+']');
+  assert(await a.isVisible('[data-area='+area+']'));
+  assert(!await a.isVisible('[data-area]:not([data-area='+area+'])'));
+  assert(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ await a.tap('[data-pond=keep][data-value="36"]');await idle(a);
+ await a.tap('[data-pond=paused]');await idle(a);
+ await sync(b);
+ const updated=await state(b);
+ assert.equal(updated.pond.keep,36);assert(updated.pond.paused);
+ assert.equal(updated.energyAuto.reserve,68);assert(updated.energyAuto.enabled);
+ // Both players clear the same stage. One acknowledgement is lost,
+ // then the competing device explicitly selects its own conflicting snapshot.
+ await a.evaluate(()=>t.finish());await b.evaluate(()=>t.finish());
+ d.drop='PATCH';await sync(a);assert.equal(d.drop,null);
+ await sync(a);await sync(b);
+ assert(await b.evaluate(()=>!!t.status().advMeta.conflict));
+ b.once('dialog',d=>d.accept());await b.evaluate(()=>t.advResolve(true));await idle(b);
+ await sync(a);await sync(b);
+ for(const x of [d.farm.state,await state(a),await state(b)]){
+  assert.equal(x.gold,1264);assert.equal(x.inventory.wood,2);
+  assert.equal(x.payout.story,1);assert.equal(x.adventure.state.storyProgress,1);
+  assert.equal(x.rewards.bag.harvest,1);
+ }
+ await a.close();await b.close();
+ console.log('PASS mobile navigation, shop and pond settings, lost receipts and conflicting first clear');
 }

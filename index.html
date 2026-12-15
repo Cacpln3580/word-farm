@@ -164,7 +164,19 @@
 @media(max-height:620px){
  #challengeDialog:not(.battle-visible) .quiz-options button{font-size:1.0625rem;padding:8px 12px}
 }
-</style></head><body><main><header><div><h1>🌿 词野</h1><div class="muted">自动庄园 · WORD FARM v0.11.1</div></div><div class="account-head"><button type="button" class="secondary account-name" id="accountName" title="账户设置">本地玩家</button><div class="pill" id="status">管家托管中</div></div></header>
+
+#frontierDesk{padding:14px;background:linear-gradient(140deg,#fffef9 25%,#edf3e6)}
+#frontierDesk h2{margin:0;font-size:1rem}
+#frontierNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+#frontierNav button{padding:9px 2px;font-size:14px;color:var(--green);border:1px solid #d4dfcd;background:var(--paper);font-weight:650}
+#frontierNav button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+#frontierNav small{display:block;font-weight:400;font-size:12px;color:inherit;opacity:.9;margin-top:3px}
+#frontierNav button:focus-visible{outline:3px solid #b88a35;outline-offset:1px}
+#frontierNext{font-size:13px;color:var(--green);overflow-wrap:anywhere}
+#frontierNext:before{content:'下一步';color:var(--muted);margin-right:9px}
+#worldMain .facility+.facility{margin-top:12px}
+@media(max-width:750px){#frontierNav{grid-template-columns:repeat(3,minmax(0,1fr))}#frontierDesk{padding:11px}#frontierNav button{font-size:13px}}
+</style></head><body><main><header><div><h1>🌿 词野</h1><div class="muted">自动庄园 · WORD FARM v0.11.2</div></div><div class="account-head"><button type="button" class="secondary account-name" id="accountName" title="账户设置">本地玩家</button><div class="pill" id="status">管家托管中</div></div></header>
 <section class="hero"><div class="line"><h2 id="stage">庄园发展</h2><span class="muted" id="dayCount"></span></div><p id="desc">你的庄园不需要你亲自播种。</p><div class="bar"><i id="progress"></i></div><small id="milestone"></small><p id="buildGoal" class="build-goal"></p></section>
 <div class="stats"><div class="stat"><span>🪙 庄园金币</span><strong id="gold">—</strong><small>自动出售剩余物资</small></div><div class="stat"><span>⚡ 学习能量</span><strong id="energy">—</strong><small id="boostTime">—</small></div><div class="stat"><span id="studyLabel">今日学识</span><strong id="study">—</strong><small id="totalWords">—</small></div><div class="stat"><span>🏡 已建设施</span><strong id="facilityCount">—</strong><small id="nextTick">—</small></div></div>
 <nav class="tabs" aria-label="庄园导航"><button class="active" data-tab="home">总览</button><button data-tab="industry">经营</button><button data-tab="words" id="wordTab" class="hidden">学习</button><button data-tab="collection">成就</button><button data-tab="settings">设置</button></nav><nav id="businessNav" class="tabs hidden" aria-label="经营子导航"><button data-tab="industry" class="active">产业</button><button data-tab="town">城镇</button><button data-tab="frontier">科技与探索</button><button data-tab="rewards">商店 <span id="rewardDot"></span></button></nav>
@@ -176,6 +188,7 @@
   <label>托管方式<select name="mode"><option value="custom">自定义</option><option value="smart">智能托管</option></select></label>
   <label id="stewardGoal">智能目标<select name="goal"><option value="growth">均衡发展</option><option value="forest">优先森林收集</option><option value="ridge">优先山地收集</option></select></label>
   <label>建设发展偏好<select name="focus"><option value="balanced">均衡发展</option><option value="raw">优先原材料</option><option value="craft">优先加工产业</option></select></label>
+  <p id="carePlan" class="hero-task"></p>
   <div id="stewardDecision" class="steward-decision"></div>
  </fieldset>
  <div id="stewardCustom" class="steward-custom">
@@ -205,7 +218,7 @@
  <label><input name="trainingAuto" type="checkbox">自动安排长期研修</label>
  <label>最低生产储备<select name="trainingHours"><option value="6">6 小时</option><option value="12">12 小时</option><option value="24">24 小时</option><option value="48">48 小时</option><option value="72">72 小时</option></select></label>
  <label>研修偏好<select name="trainingPriority"><option value="balanced">均衡养成</option><option value="pet">伙伴优先</option><option value="crop">育种优先</option><option value="nature">自然研修优先</option></select></label>
- <small>自动预留生产与下一科技的能量，余额足够才启动；不会中断正在进行的研修。</small>
+ <small>开启后会为下一次研修积攒能量。基础生产照常进行，加速只使用余量。关闭托管不影响已开始的研修。</small>
  </fieldset>
  <fieldset class="steward-group"><legend>伙伴与样本</legend>
   <label><input name="feedAuto" type="checkbox">自动喂养伙伴</label>
@@ -230,22 +243,34 @@
  <div role="status" id="processingMsg"></div>
 </div><div class="subgrid" id="facilities" style="margin-top:12px"></div></div><div class="panel"><h2>仓库</h2><p class="muted">优先储备下游加工所需原料，余量自动出售；不用手动收获。</p><div class="resource-grid" id="inventory" style="margin-top:10px"></div></div></section>
 <section id="frontier" class="tab hidden">
- <div class="panel">
+ <div class="panel" id="frontierDesk">
+  <div class="line"><h2>探索进度</h2><small id="frontierBalance"></small></div>
+  <nav id="frontierNav" aria-label="探索分区">
+   <button type="button" data-area-link="trip" aria-pressed="true">探索补给<small></small></button>
+   <button type="button" data-area-link="tech" aria-pressed="false">科技研究<small></small></button>
+   <button type="button" data-area-link="pet" aria-pressed="false">伙伴孵化<small></small></button>
+   <button type="button" data-area-link="train" aria-pressed="false">长期研修<small></small></button>
+   <button type="button" data-area-link="order" aria-pressed="false">庄园委托<small></small></button>
+   <button type="button" data-area-link="lake" aria-pressed="false">静水湖畔<small></small></button>
+  </nav>
+  <div id="frontierNext"></div>
+ </div>
+ <div data-area="trip" class="panel">
   <h2>🧭 庄园探索</h2>
   <div id="expeditionStatus" class="hero-task"></div>
   <div id="trailList" class="subgrid"></div>
   <div id="expeditionLoot"></div>
   <details class="rules"><summary>探索与奇遇规则</summary><p>基础奖励最多积累五笔。待处理奇遇达到五笔后，探索和基础领奖照常进行。奇遇答对每题加 0.5 样本及 0.5 区域材料。</p></details>
  </div>
- <div class="panel"><h2>🧺 生态仓库</h2><div id="ecoStock" class="resource-grid"></div></div>
- <div class="panel"><h2>🎒 补给制作</h2><div id="ecoRecipes" class="subgrid"></div></div>
- <div class="panel"><h2>🔬 科技研究</h2><div id="researchStatus" class="hero-task"></div><div id="researchList" class="subgrid"></div><details class="rules" id="researchHistory"><summary id="researchHistorySummary">已完成科技</summary><div id="researchDone" class="subgrid"></div></details>
+ <div data-area="trip" class="panel"><details class="rules"><summary>🧺 生态仓库</summary><div id="ecoStock" class="resource-grid"></div></details></div>
+ <div data-area="trip" class="panel"><h2>🎒 补给制作</h2><div id="ecoRecipes" class="subgrid"></div></div>
+ <div data-area="tech" hidden class="panel"><h2>🔬 科技研究</h2><div id="researchStatus" class="hero-task"></div><div id="researchList" class="subgrid"></div><details class="rules" id="researchHistory"><summary id="researchHistorySummary">已完成科技</summary><div id="researchDone" class="subgrid"></div></details>
   <details class="rules"><summary>研究规则</summary><p>每次研究一项。可把研究加入队列，前置科技会一起加入。自动研究保留管家设置中的能量，手动研究可动用这部分储备。</p></details>
  </div>
- <div class="panel" id="worldPanel"><h2>🌍 世界开拓</h2><div id="worldMain"></div><p id="worldMsg" class="toast" role="status"></p></div><div class="panel" id="trainingPanel"><h2>🌱 长期研修</h2><div id="trainingMain"></div><p id="trainingStatusMsg" role="status" class="toast"></p></div><div class="panel"><h2>🐾 伙伴与孵化</h2><div id="petStatus" class="hero-task"></div><div class="actions"><button class="secondary" id="hatchAuto" type="button">自动孵化</button><button class="secondary" id="feedSettings" type="button">喂养设置</button></div><div id="petCards" class="subgrid"></div>
+ <div data-area="lake" hidden class="panel" id="worldPanel"><h2>🌍 世界开拓</h2><div id="worldMain"></div><p id="worldMsg" class="toast" role="status"></p></div><div data-area="train" hidden class="panel" id="trainingPanel"><h2>🌱 长期研修</h2><div id="trainingMain"></div><p id="trainingStatusMsg" role="status" class="toast"></p></div><div data-area="pet" hidden class="panel"><h2>🐾 伙伴与孵化</h2><div id="petStatus" class="hero-task"></div><div class="actions"><button class="secondary" id="hatchAuto" type="button">自动孵化</button><button class="secondary" id="feedSettings" type="button">喂养设置</button></div><div id="petCards" class="subgrid"></div>
   <details class="rules"><summary>伙伴规则</summary><p>找到蛋后研究孵化技术。一次孵化一只，离线也继续。四只伙伴共享培养等级，并各有亲密度。伙伴孵化后可随行，每趟最多一只。培养可随时进行。</p></details>
  </div>
- <div class="panel"><h2>📜 庄园委托</h2><p id="commissionStatus"></p><div class="actions"><button class="secondary" id="commissionAuto" type="button">自动委托：关闭</button></div><div id="commissionCards" class="subgrid"></div>
+ <div data-area="order" hidden class="panel"><h2>📜 庄园委托</h2><p id="commissionStatus"></p><div class="actions"><button class="secondary" id="commissionAuto" type="button">自动委托：关闭</button></div><div id="commissionCards" class="subgrid"></div>
   <details class="rules"><summary>委托规则</summary><p>每项委托每天可完成一次，按北京时间刷新。声望永久累计，解锁探索额外奖励；自动委托按各任务的解锁条件执行，预留下一项科技、新区开拓、孵化和研修所需物资，不再等待全部科技完成。</p></details>
  </div>
 </section>
@@ -257,7 +282,18 @@
  <div class="actions"><button type="button" id="expeditionAccept">接受挑战</button><button type="button" id="expeditionSkip" class="secondary">跳过</button></div>
 </dialog>
 <section id="collection" class="tab hidden"><div class="panel"><h2>📊 累计统计</h2><p class="muted">从现有存档累计，学习量随历史记录修正而更新。</p><div id="lifetimeStats" class="lifetime-grid"></div></div><div class="panel"><h2>庄园收藏</h2><p class="muted">永久成就，不要求连续签到。</p><div id="collections"></div></div><div class="panel"><h2>设施解锁路线</h2><div id="roadmap"></div><p class="note">科技与探索可在经营页查看。</p></div></section>
-<section id="rewards" class="tab hidden"><div class="panel"><h2>💎 庄园奖励</h2><div class="reward-grid"><div class="stat"><span>宝石</span><strong id="gemCount">0</strong><small id="loginReward">每日首次进入自动 +5</small></div><div class="stat"><span>未开启宝箱</span><strong id="chestCount">0</strong><small>永久保留</small></div></div><p class="note">每天两项可选任务，按北京时间刷新，不用签到、不罚断签。任务达成即自动获得宝箱；补录历史学习记录仍有正常学习奖励，但不补发过期任务宝箱。</p><h2>📜 今日委托</h2><div id="rewardTasks"></div><div class="toast" id="rewardMsg" role="status"></div></div><div class="panel"><h2>🎁 宝箱</h2><div class="actions"><button data-reward="open" data-count="1">开启一个普通宝箱</button><button class="secondary" data-reward="open" data-count="all">全部开启</button></div><p class="muted">金币30% · 建材25% · 能量药剂25% · 宝石15% · 大能量药剂5%。仅游戏内获得，不支持充值。</p></div><div class="panel"><h2>🪙 金币商店</h2><p class="muted">可用金币：<strong id="shopGold"></strong> · 手动购买，不影响自动学习奖励。</p><div class="reward-grid" id="goldShop"></div></div><div class="panel"><h2>🏪 宝石商店</h2><div class="reward-grid" id="rewardShop"></div></div><div class="panel"><h2>🎒 道具背包</h2><div class="reward-grid" id="rewardBag"></div><small>使用能量道具不会增加单词数量或累计学识；先抵扣欠额。增益道具从下一完整生产批次开始生效，同类仅延长时长、不叠加倍率。</small><p class="note" id="buffStatus"></p></div></section><section id="town" class="tab hidden"><div class="panel"><h2>🏘️ 城镇建设</h2><p class="muted">用庄园金币建设城镇，获得永久基础加成。城镇不直接产生金币；不需要新的后台程序。</p><div class="reward-grid"><div class="stat"><span>城镇总等级</span><strong id="townLevel">0</strong><small>各建筑等级之和</small></div><div class="stat"><span>城镇累计投入</span><strong id="townSpent">0 G</strong><small>永久建设支出</small></div></div><p class="note" id="townSummary"></p><p class="muted">自动建设策略在首页管家设置中调整。</p><div class="toast" id="townMsg" role="status"></div></div><div class="panel"><h2>城镇建筑</h2><div class="reward-grid" id="townBuildings"></div></div></section><section id="words" class="tab hidden">
+<section id="rewards" class="tab hidden"><div class="panel"><h2>💎 庄园奖励</h2><div class="reward-grid"><div class="stat"><span>宝石</span><strong id="gemCount">0</strong><small id="loginReward">每日首次进入自动 +5</small></div><div class="stat"><span>未开启宝箱</span><strong id="chestCount">0</strong><small>永久保留</small></div></div><p class="note">每天两项可选任务，按北京时间刷新，不用签到、不罚断签。任务达成即自动获得宝箱；补录历史学习记录仍有正常学习奖励，但不补发过期任务宝箱。</p><h2>📜 今日委托</h2><div id="rewardTasks"></div><div class="toast" id="rewardMsg" role="status"></div></div><div class="panel"><h2>🎁 宝箱</h2><div class="actions"><button data-reward="open" data-count="1">开启一个普通宝箱</button><button class="secondary" data-reward="open" data-count="all">全部开启</button></div><p class="muted">金币30% · 建材25% · 能量药剂25% · 宝石15% · 大能量药剂5%。仅游戏内获得，不支持充值。</p></div><div class="panel"><h2>⚡ 能量商店</h2>
+ <p id="exchangeBalance"></p><div class="reward-grid" id="energyShop"></div>
+ <details id="exchangePlan"><summary>管家自动兑换与使用</summary>
+ <form id="exchangeForm" class="steward-group">
+ <label><input name="enabled" type="checkbox">优先用背包，缺货再用能量兑换</label>
+ <label>自动使用<select name="target"><option value="both">两种药剂</option><option value="harvest">丰收药剂</option><option value="mastery">熟练药剂</option></select></label>
+ <label>最低保留能量<input name="reserve" type="number" min="0" max="1000000" required></label>
+ <label>每日自动兑换预算<input name="budget" type="number" min="0" max="1000000" required></label>
+ <small>自动兑换先保障科研、生产和研修。预算为 0 时仅使用库存。关闭此项不影响原有宝石管家。</small>
+ <button type="submit">保存兑换设置</button></form></details>
+ <p id="exchangeMsg" role="status" class="toast"></p>
+</div><div class="panel"><h2>🪙 金币商店</h2><p class="muted">可用金币：<strong id="shopGold"></strong> · 手动购买，不影响自动学习奖励。</p><div class="reward-grid" id="goldShop"></div></div><div class="panel"><h2>🏪 宝石商店</h2><div class="reward-grid" id="rewardShop"></div></div><div class="panel"><h2>🎒 道具背包</h2><div class="reward-grid" id="rewardBag"></div><small>使用能量道具不会增加单词数量或累计学识；先抵扣欠额。增益道具从下一完整生产批次开始生效，同类仅延长时长、不叠加倍率。</small><p class="note" id="buffStatus"></p></div></section><section id="town" class="tab hidden"><div class="panel"><h2>🏘️ 城镇建设</h2><p class="muted">用庄园金币建设城镇，获得永久基础加成。城镇不直接产生金币；不需要新的后台程序。</p><div class="reward-grid"><div class="stat"><span>城镇总等级</span><strong id="townLevel">0</strong><small>各建筑等级之和</small></div><div class="stat"><span>城镇累计投入</span><strong id="townSpent">0 G</strong><small>永久建设支出</small></div></div><p class="note" id="townSummary"></p><p class="muted">自动建设策略在首页管家设置中调整。</p><div class="toast" id="townMsg" role="status"></div></div><div class="panel"><h2>城镇建筑</h2><div class="reward-grid" id="townBuildings"></div></div></section><section id="words" class="tab hidden">
 <nav class="tabs study-subnav" aria-label="学习子导航"><button class="active" data-study-pane="challenge">速刷挑战</button><button data-study-pane="books">我的词书</button><button data-study-pane="wrong">生词本</button></nav>
 <div id="studyChallenge" class="panel"><h2>📚 速刷挑战</h2><p class="muted" id="wordsStats"></p><label>挑战词书<select id="challengeSource"></select></label><label>抽词策略<select id="challengeStrategy"><option value="smart">智能速刷（推荐）</option><option value="wrong">生词专项</option><option value="random">随机复习</option></select></label><div id="challengeProgress" class="word-progress"></div><div class="actions"><button id="wordsStart" type="button">开始速刷</button><button id="wordsSettings" class="secondary" type="button">挑战设置</button></div><p class="toast" id="challengeMsg" role="status"></p><details><summary>学习规则与奖励</summary><p>每组最多10题，不足按实际题数结算。答错或看答案进入生词本；不同组连续答对两次标为熟词，原词书仍保留。智能速刷优先覆盖未学习词和待复习生词，熟词3天后再次安排复习。指定普通词书只考本书；选择生词本并使用智能模式时，不足可从其他词书补足。生词专项不补其他词。</p><p>完成一组后，每道题计1次复习及1学识、1基础能量。10题满组主动额外5+正确数能量，随机额外15+2×正确数能量；满组宝石、宝箱规则不变。短组基础奖励按实际题数、额外完成奖励按比例折算，不发宝石或宝箱。1–4答题，空格或Enter继续。</p></details><div id="wordSettings" class="hidden"><details id="challengeDetails"><summary>挑战与发音设置</summary><label style="margin-top:10px">随机挑战弹窗<select id="challengeInterval"><option value="0">关闭，仅手动挑战</option><option value="15">约每15分钟</option><option value="30">约每30分钟</option><option value="60">约每60分钟</option></select></label><p class="note">启用后默认约30分钟邀请一次；只在网页可见且没有输入、没有其他弹窗时出现邀请；可以跳过。关闭模块不会删除词书。设置仅保存在本设备。</p><label>英文发音<select id="wordSpeech"><option value="off">关闭</option><option value="manual">手动播放</option><option value="auto">自动朗读</option></select></label><label>发音来源<select id="wordAudioSource"><option value="system">系统语音（离线时也可用，取决于设备）</option><option value="dictionary">在线词典录音优先（网络可用时）</option></select></label><p class="muted">在线模式仅向 Free Dictionary API 查询当前英文词条，按需播放录音；词组、无录音或网络失败时使用系统发音。不会发送账号或学习记录。</p><label>口音<select id="wordAccent"><option value="en-US">美音</option><option value="en-GB">英音</option></select></label><label>语速<select id="wordRate"><option value="0.8">慢速</option><option value="1">正常</option><option value="1.2">快速</option></select></label><label>系统备用音色<select id="wordVoice"><option value="">自动匹配英语音色</option></select></label><div class="actions"><button type="button" class="secondary" id="voicePreview">试听 pronunciation</button></div><p class="muted" id="voiceStatus" role="status"></p><a id="voiceCredit" class="muted hidden" target="_blank" rel="noopener noreferrer">录音来源</a></details></div></div>
 <div id="studyBooks" class="hidden"><div class="panel"><h2 id="bookHeading">我的词书</h2><p class="muted" id="bookDescription">选择词书查看掌握进度、编辑词条或导出备份。</p><label id="bookViewLabel">查看词书<select id="bookView"></select></label><div id="bookProgress" class="word-progress"></div><div class="actions"><button type="button" id="newBook" class="secondary">新建词书</button><button type="button" id="exportBook" class="secondary">导出 TXT</button><button type="button" id="deleteBook" class="secondary">删除自定义词书</button></div><p id="bookCount" class="muted"></p><label>筛选单词（每次展示30条）<input id="bookSearch" placeholder="输入英文或释义"></label><label>掌握状态<select id="bookFilter"><option value="all">全部</option><option value="new">未学习</option><option value="wrong">生词</option><option value="learning">学习中</option><option value="mastered">熟词</option></select></label><div id="bookEntries"></div><div class="actions"><button id="bookPrev" class="secondary" type="button">上一页</button><small id="bookPageInfo"></small><button id="bookNext" class="secondary" type="button">下一页</button></div></div>
@@ -271,7 +307,7 @@
 <dialog id="challengeDialog" aria-labelledby="quizTitle"><div class="quiz-top"><div class="quiz-topline"><button class="secondary" id="quizExit" type="button" aria-label="退出速刷" title="退出速刷">‹</button><div class="quiz-heading"><h2 id="quizTitle">十词挑战</h2><div id="quizSessionStats" hidden></div></div><small id="quizProgress"></small></div><div id="quizSyncRow" hidden><small id="quizSyncStatus" role="status">本地保存</small><button id="quizSyncNow" type="button" class="secondary">立即同步</button></div><progress id="quizBar" max="10" value="0" style="width:100%;accent-color:var(--green)"></progress><div class="adv-switch"><button type="button" class="secondary" id="advView" title="只控制战斗画面，不改变背词奖励或攻击开关">隐藏战斗</button><button type="button" class="secondary" id="advLink" title="开启时每次背词推进冒险；关闭后只背词">背词攻击：开</button><small id="advQuizSync"></small></div></div><div id="quizBody"><section id="advPanel" hidden><div class="advline"><strong id="advStage"></strong><span id="advStats"></span></div><canvas id="advCanvas" width="320" height="106" aria-label="勇者冒险战斗"></canvas><progress id="advHP" value="100" max="100"></progress><div class="advline"><span id="advStory"></span><span id="advBuff"></span></div><div id="advChoices" class="advcontrols" hidden></div><div class="advcontrols"><button id="advMode" type="button">随机远征</button><button id="advPause" type="button">暂停</button><button id="advTrain" type="button">强化</button></div></section><div class="quiz-wordline"><h3 id="quizWord" class="quiz-word"></h3><button id="quizSpeak" class="secondary hidden" type="button" title="朗读英文" aria-label="朗读英文">🔊</button></div><small id="quizAudioStatus" class="muted" aria-live="polite"></small><a id="quizAudioCredit" class="muted hidden" target="_blank" rel="noopener noreferrer">录音来源</a><small id="quizKeys" style="display:block">1–4 选择 · 空格 / Enter 下一题</small><div id="quizOptions" class="quiz-options"></div><p id="quizFeedback" class="toast" aria-live="polite"></p></div><div class="quiz-bottom"><button id="quizNext" type="button" class="reveal">看答案</button></div></dialog>
 <dialog id="reauthDialog"><h2>重新验证账号</h2><p id="reauthEmail"></p><p class="muted" id="reauthHint">只更新当前账号的登录凭据，不清除本机冒险、学习或庄园记录。</p><form id="reauthForm" class="cloudform"><label>游戏密码<input id="reauthPassword" type="password" autocomplete="current-password" required></label><p id="reauthMsg" role="status"></p><div class="actions"><button id="reauthSubmit" type="submit">验证并同步</button><button id="reauthCancel" type="button" class="secondary">取消</button></div></form></dialog><dialog id="advLobby"><div class="line"><h2>⚔ 冒险大厅</h2><button id="advLobbyClose" class="secondary" type="button">返回</button></div><p id="advLobbyStats"></p><p id="advLobbySync" class="muted" role="status"></p><button id="advReauth" type="button" class="secondary hidden">重新验证登录 · 保留进度</button><div class="actions"><button id="advLobbyStart" type="button">开始冒险学习</button><button id="advSyncNow" type="button" class="secondary">同步冒险</button></div><div id="advConflict" class="panel" hidden><strong>两台设备的冒险进度有冲突</strong><p class="muted">两份进度均已保留在本机备份。选择继续使用哪份，不会自动合并资源。</p><div class="actions"><button id="advUseCloud" type="button">使用云端</button><button id="advUseLocal" type="button" class="secondary">保留本机</button></div></div><h3>主线地图</h3><div class="adv-map" id="advMap"></div><div class="actions"><button id="advLobbyStory" class="secondary" type="button">继续主线</button><button id="advLobbyRun" class="secondary" type="button">随机远征</button></div><h3>装备与托管</h3><p id="advGearInfo"></p><button id="advLobbyTrain" type="button">装备强化</button><label><input id="advAutoTrain" type="checkbox">自动强化</label><label>保留材料 <input id="advReserve" type="number" min="0" max="1000000" step="1"></label><label><input id="advAutoSkill" type="checkbox">自动选择技能</label><label><input id="advAutoRound" type="checkbox">自动开启下一轮</label><button id="advNewRound" type="button" class="secondary">结束本轮 / 开始下一轮</button><h3>待选技能</h3><div class="actions" id="advLobbyChoices"></div><h3>最近战报</h3><div id="advReports"></div></dialog><script>/* Word Farm 0.5 — deterministic, data-driven engine. No browser dependencies. */
 const WF = (() => {
- const VERSION=15, STEP=15*60*1000, DT=.25, ENERGY_RATE=10, BASE=.6, BOOST=1.6;
+ const VERSION=16, STEP=15*60*1000, DT=.25, ENERGY_RATE=10, BASE=.6, BOOST=1.6;
  const resources={wheat:'小麦',wood:'木材',flour:'面粉',eggs:'鸡蛋',bread:'面包',milk:'牛奶',cheese:'奶酪',apple:'苹果',jam:'果酱',plank:'木板',driedFish:'鱼干',dessert:'甜品'};
  const price={wheat:1.4,wood:2,flour:3.2,eggs:5,bread:9,milk:5,cheese:14,apple:4,jam:10,plank:5,driedFish:4,dessert:17};
  // Topological order: raw materials before processors; limited capacity, no exponential growth.
@@ -317,11 +353,11 @@ const WF = (() => {
  function activateBuff(s,id,h,now){const b=s.buffs[id],start=s.last+STEP;if(b.end>=start&&b.start>0){if(b.end+h*3600000>b.start+72*3600000)throw Error('单次连续同类增益最多72小时');b.end+=h*3600000;}else{s.buffs[id]={start,end:start+h*3600000};}}
  function manorLevel(s){return 1+Math.floor(Math.sqrt(Math.max(0,s.study)/100))}
  function manorBonus(s){return Math.min(.10,(manorLevel(s)-1)*.01)}
- function efficiency(s,now=Date.now()){return ((s.energy>researchBudget(s)?BOOST:BASE)+manorBonus(s))*(buffActive(s,'harvest',now)?1.2:1)}
+ function efficiency(s,now=Date.now()){return ((s.energy>productionBudget(s)?BOOST:BASE)+manorBonus(s))*(buffActive(s,'harvest',now)?1.2:1)}
  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
  const nonneg=v=>Number.isFinite(v)&&v>=0&&v<=1e15?v:0;
  const day=(time=Date.now())=>{return new Date(time+8*3600000).toISOString().slice(0,10)};
- function fresh(now=Date.now()){return {version:VERSION,created:now,last:now,gold:65,energy:0,debt:0,study:0,newWords:0,reviewWords:0,inventory:Object.fromEntries(keys.map(k=>[k,0])),levels:Object.fromEntries(ids.map(k=>[k,k==='field'?1:0])),xp:Object.fromEntries(ids.map(k=>[k,0])),processing:{keep:2,paused:[]},auto:true,focus:'balanced',daily:{},events:[],totalSales:0,activeHours:0,boostHours:0,buildCount:0,collections:[],lastReport:null,tutorialSeen:false,rewards:{gems:0,chests:0,day:"",claimed:[],bag:{energy:0,bigEnergy:0,materials:0,harvest:0,mastery:0},opened:0},town:townFresh(),buffs:buffFresh(),challenge:{rounds:0,correct:0,days:{},reviewDaily:{},newDaily:{},seenWords:{},gemDays:{},randomSerial:0,randomPending:0,randomAfter:0},gemAuto:{enabled:false,reserve:50},frontier:frontierFresh(),ops:[]};}
+ function fresh(now=Date.now()){return {version:VERSION,created:now,last:now,gold:65,energy:0,debt:0,study:0,newWords:0,reviewWords:0,inventory:Object.fromEntries(keys.map(k=>[k,0])),levels:Object.fromEntries(ids.map(k=>[k,k==='field'?1:0])),xp:Object.fromEntries(ids.map(k=>[k,0])),processing:{keep:2,paused:[]},auto:true,focus:'balanced',daily:{},events:[],totalSales:0,activeHours:0,boostHours:0,buildCount:0,collections:[],lastReport:null,tutorialSeen:false,rewards:{gems:0,chests:0,day:"",claimed:[],bag:{energy:0,bigEnergy:0,materials:0,harvest:0,mastery:0},opened:0},town:townFresh(),buffs:buffFresh(),challenge:{rounds:0,correct:0,days:{},reviewDaily:{},newDaily:{},seenWords:{},gemDays:{},randomSerial:0,randomPending:0,randomAfter:0},pond:{level:1,paused:false,auto:true,keep:0,choice:'auto',stock:'carp',hours:0},payout:{story:0,runs:0},energyAuto:{enabled:false,reserve:100,budget:48,target:'both',date:'',spent:0},gemAuto:{enabled:false,reserve:50},frontier:frontierFresh(),ops:[]};}
  function log(s,t,msg){s.events.unshift({t,msg});s.events=s.events.slice(0,35)}
  function cost(b,l,s){return {gold:Math.round(b.base*(1+.65*l)*(1-.01*townLevel(s||{},'guild'))),wood:Math.round(b.wood*(1+.35*l))}}
  function stage(s){return stages.filter(x=>s.study>=x.n).at(-1).name}
@@ -352,7 +388,7 @@ const WF = (() => {
  }
  function canPlan(s,b){return s.levels[b.id]<b.max&&!lockReason(s,b)&&!paused(s,b)}
  function reserve(s,k){
-  if(k==='fish')return s.frontier.world.camp<5?lakeUpgradeCost(s).fish:0;
+  if(k==='fish')return Math.max(s.pond.keep,s.frontier.world.camp<5?lakeUpgradeCost(s).fish:0);
   if(k==='jam'){
    const dessert=byId(processors,'patisserie');
    return s.processing.keep+(paused(s,dessert)?0:5*dessert.input.jam*s.levels.patisserie);
@@ -386,7 +422,7 @@ const WF = (() => {
   return buildings.filter(b=>canPlan(s,b)).sort((a,b)=>Number(!!a.requires)-Number(!!b.requires)||rank(a)-rank(b));
  }
  function checkCollections(s,t){const goals=[['first','第一粒麦种',s.activeHours>=1],['study100','百词学者',s.study>=100],['study500','勤学之印',s.study>=500],['mill','磨坊的铜齿轮',s.levels.mill>=1],['bread','第一炉面包',s.xp.bakery>0],['rich','庄园商人',s.totalSales>=1000],['study2000','千页书卷',s.study>=2000],['all','产业全图鉴',basicBuildings.every(b=>s.levels[b.id]>0)],['max','完备庄园',basicBuildings.every(b=>s.levels[b.id]===b.max)]];for(const [id,name,ok] of goals)if(ok&&!s.collections.includes(id)){s.collections.push(id);log(s,t,`获得收藏：${name}`)}}
- function tick(s,h,t,report){gemManager(s,t-h*3600000,h);const rate=energyRate(s),bonusH=Math.min(h,Math.max(0,s.energy-researchBudget(s))/rate);s.energy=Math.max(0,s.energy-bonusH*rate);const start=t-h*3600000,boostWork=h*(BASE+manorBonus(s))+bonusH*(BOOST-BASE),work=boostWork+.2*((BASE+manorBonus(s))*h*buffFraction(s,'harvest',start,t)+(BOOST-BASE)*bonusH*buffFraction(s,'harvest',start,start+bonusH*3600000));const xpBoost=(1+.02*townLevel(s,'school'))*(1+.3*buffFraction(s,'mastery',start,t));s.activeHours+=h;s.boostHours+=bonusH;report.boost+=bonusH;
+ function tick(s,h,t,report){energyManager(s,t-h*3600000);gemManager(s,t-h*3600000,h);const rate=energyRate(s),bonusH=Math.min(h,Math.max(0,s.energy-productionBudget(s))/rate);s.energy=Math.max(0,s.energy-bonusH*rate);const start=t-h*3600000,boostWork=h*(BASE+manorBonus(s))+bonusH*(BOOST-BASE),work=boostWork+.2*((BASE+manorBonus(s))*h*buffFraction(s,'harvest',start,t)+(BOOST-BASE)*bonusH*buffFraction(s,'harvest',start,start+bonusH*3600000));const xpBoost=(1+.02*townLevel(s,'school'))*(1+.3*buffFraction(s,'mastery',start,t));s.activeHours+=h;s.boostHours+=bonusH;report.boost+=bonusH;
   function produce(b){
    if(!s.levels[b.id]||paused(s,b)||(b.lake&&!s.frontier.world.open))return;
    let q=work*s.levels[b.id]*rateFactor(s,b);
@@ -419,10 +455,12 @@ const WF = (() => {
    craftEcology(s,'pack',true);
    craftEcology(s,'drink');
   }
+  growPond(s,h,t,report);
   for(const b of processors)produce(b);
   // Keep inventory for processing and construction, sell only the surplus.
   for(const k of keys){const excess=Math.max(0,s.inventory[k]-reserve(s,k));if(excess>0){s.inventory[k]-=excess;s.gold+=excess*price[k];s.totalSales+=excess*price[k];report.sold+=excess*price[k]}}
   if(s.auto){for(const b of priority(s)){if(upgrade(s,b,t)){report.builds++;break;}}const town=townNext(s);if(town&&upgradeTown(s,town,t,true))report.builds++;}
+  if(s.auto&&s.pond.auto&&!s.pond.paused&&lakeAuto(s))upgradePond(s,t,true);
   checkCollections(s,t);
  }
  const tech = [
@@ -643,9 +681,43 @@ const WF = (() => {
  const lakeFinds={shell:'月纹贝壳',feather:'翠鸟羽毛',lotus:'湖心莲种',pearl:'虹彩珍珠',tablet:'沉水石碑',map:'湿地古地图'};
  const lakeCost={samples:150,wood:30,gold:1500};
  function lakeFragments(s){return Math.min(6,Math.floor((s.frontier.visits.forest+s.frontier.visits.ridge)/3))}
+ const fishTypes=[
+  {id:'carp',name:'鲫鱼',level:1,hours:4,yield:1},
+  {id:'commonCarp',name:'鲤鱼',level:2,hours:6,yield:2},
+  {id:'grassCarp',name:'草鱼',level:3,hours:8,yield:3}
+ ];
+ function pondFish(p){return byId(fishTypes,p.stock)}
+ function restock(p){p.stock=p.choice==='auto'?fishTypes[p.level-1].id:p.choice}
+ function pondCost(s){const l=s.pond.level;return l<3?{camp:l*2,gold:l*800,wood:l*10}:null}
+ function upgradePond(s,t,auto){
+  const c=pondCost(s),w=s.frontier.world;
+  if(!c||!w.open||w.camp<c.camp)return false;
+  const tech=nextReservedResearch(s)?.cost;
+  const gold=auto?TOWN_RESERVE+(w.camp<5?lakeUpgradeCost(s).gold:0)+(tech?.gold||0):20;
+  const wood=auto?30+(tech?.wood||0):0;
+  if(s.gold<c.gold+gold||s.inventory.wood<c.wood+wood)return false;
+  s.gold-=c.gold;s.inventory.wood-=c.wood;s.pond.level++;
+  log(s,t,'升级鱼塘 Lv.'+s.pond.level);
+  return true;
+ }
+ function growPond(s,h,t,r){
+  const p=s.pond,w=s.frontier.world;
+  if(!w.open||p.paused)return;
+  p.hours+=h;
+  let count=0;
+  while(p.hours>=pondFish(p).hours){
+   const fish=pondFish(p);
+   p.hours-=fish.hours;count+=fish.yield;
+   restock(p);
+  }
+  if(count){
+   w.fish+=count;r.produced.fish=(r.produced.fish||0)+count;
+   log(s,t,'鱼塘收获 · 鱼类 +'+count);
+  }
+ }
  function lakeEligible(s){return manorLevel(s)>=5&&s.frontier.done.includes('routes')&&lakeFragments(s)>=6}
  function lakeAuto(s){return s.frontier.world.auto??s.frontier.mode==='smart'}
- function lakeReserve(s,k){return !s.frontier.world.open&&manorLevel(s)>=5&&s.frontier.done.includes('routes')?(lakeCost[k]||0):0}
+ function lakeReserve(s,k){return !s.frontier.world.open&&lakeAuto(s)&&lakeEligible(s)?(lakeCost[k]||0):0}
  function lakeCanOpen(s){return !s.frontier.world.open&&lakeEligible(s)&&recipeReady(s,lakeCost)}
  function lakeOpen(s,t){if(!lakeCanOpen(s)||!payFrontier(s,lakeCost,false))return false;s.frontier.world.open=true;log(s,t,'开拓成功：静水湖畔');return true}
  function lakeTripReady(s){return s.frontier.world.open&&!s.frontier.world.end&&s.gold>=100+20&&s.inventory.wheat>=6}
@@ -668,7 +740,8 @@ const WF = (() => {
  function trainingReserve(s){return s.frontier.training.reserveHours*energyRate(s)+trainingResearchReserve(s)}
  function trainingReady(s,kind='nature',target=''){return !s.frontier.training.end&&trainingOptions(s).some(o=>o.kind===kind&&o.target===target)&&s.energy>=trainingReserve(s)+trainingCatalog[kind].energy-1e-8}
  function trainingName(kind,target=''){return trainingCatalog[kind].name+(kind==='pet'?' · '+byId(pets,target).name:kind==='crop'?' · '+cropNames[target]:'')}
- function trainingDecision(s,describe=true){const f=s.frontier,t=f.training,opts=trainingOptions(s),extra=Math.max(0,s.energy-trainingReserve(s));
+ function trainingDecision(s,describe=true,save=s.frontier.training.auto){
+  const f=s.frontier,t=f.training,opts=trainingOptions(s),extra=Math.max(0,s.energy-trainingReserve(s));
   if(t.end)return {reason:'进行中：'+trainingName(t.kind,t.target),extra};
   if(!opts.length)return {reason:'等待野外勘探科技',extra};
   const partners=opts.filter(o=>o.kind==='pet').sort((a,b)=>Number(b.target===f.pets.equipped)-Number(a.target===f.pets.equipped)||f.pets.owned[a.target]-f.pets.owned[b.target]);
@@ -678,9 +751,13 @@ const WF = (() => {
   const budget=careBudget(s);
   const fast=o=>extra+1e-8>=trainingCatalog[o.kind].energy;
   const sample=o=>o.kind!=='nature'&&f.samples>=30+budget.samples;
-  const item=preferred.find(o=>fast(o)||sample(o))||preferred[0];
+  // Repeated cheap fallback jobs would consume the savings for a preferred job.
+  // With a mixed plan, occasionally use saved energy for nature instead of
+  // perpetually restarting a sample-funded crop or pet job.
+  const natureDue=t.priority==='balanced'&&t.completed*3<=t.counts.pet+t.counts.crop&&fast(nature);
+  const item=save?(natureDue?nature:preferred[0]):preferred.find(o=>fast(o)||sample(o))||preferred[0];
   const ready=fast(item),slow=!ready&&sample(item);
-  const result={item,extra,ready,slow};
+  const result={item,extra,ready,slow,goal:trainingReserve(s)+trainingCatalog[item.kind].energy};
   if(describe){
    const energy=budgetText(s,{energy:trainingCatalog[item.kind].energy},{energy:trainingReserve(s)});
    const samples=budgetText(s,{samples:30},budget);
@@ -688,6 +765,12 @@ const WF = (() => {
     (slow?'样本培养 · '+samples:energy+(!ready&&item.kind!=='nature'?' 或 '+samples:''));
   }
   return result;
+ }
+ function productionBudget(s){
+  const f=s.frontier;
+  if(!f.training.auto||!f.done.includes('survey'))return researchBudget(s);
+  if(f.training.end)return f.training.slow?trainingReserve(s)+trainingCatalog.nature.energy:researchBudget(s);
+  return Math.max(researchBudget(s),trainingDecision(s,false).goal||0);
  }
  function slowReady(s,kind,target){
   const f=s.frontier;
@@ -703,7 +786,7 @@ const WF = (() => {
  function hatchEnabled(s){const f=s.frontier;return f.pets.auto??f.mode==='smart'}
  function commissionEnabled(s){const f=s.frontier;return f.commissions.configured?f.commissions.auto:f.commissions.auto||f.mode==='smart'}
  function nextReservedResearch(s){const f=s.frontier;return f.autoResearch||f.queue.length?researchDecision(s).item:null}
- function hatchDecision(s){const f=s.frontier,p=f.pets,pet=pets.find(x=>p.eggs.includes(x.id));if(p.hatch)return {reason:'孵化中：'+byId(pets,p.hatch.id).name};if(!hatchEnabled(s))return {reason:'自动孵化已关闭'};if(!pet)return {reason:'等待探索发现伙伴蛋'};if(!f.done.includes('hatchery'))return {reason:'等待孵化技术'};const next=nextReservedResearch(s),wheat=Math.max(2,buildings.reduce((sum,b)=>sum+(b.input.wheat||0)*s.levels[b.id],0)*DT);const required={wheat:6+wheat,samples:12+(next?.cost.samples||0)+lakeReserve(s,'samples')};const missing=shortage(s,required);return {pet,missing,reason:missing.length?'等待 '+missing.map(([k,v])=>(k==='wheat'?'小麦':'样本')+' '+Math.ceil(v-stockAmount(s,k))).join('、')+'（含储备）':'计划孵化 '+pet.name}}
+ function hatchDecision(s){const f=s.frontier,p=f.pets,pet=pets.find(x=>p.eggs.includes(x.id));if(p.hatch)return {reason:'孵化中：'+byId(pets,p.hatch.id).name};if(!hatchEnabled(s))return {reason:'自动孵化已关闭'};if(!pet)return {reason:'等待探索发现伙伴蛋'};if(!f.done.includes('hatchery'))return {reason:'等待孵化技术'};const next=nextReservedResearch(s),wheat=Math.max(2,buildings.reduce((sum,b)=>sum+(b.input.wheat||0)*s.levels[b.id],0)*DT);const required={wheat:6+wheat,samples:12+(next?.cost.samples||0)};const missing=shortage(s,required);return {pet,missing,reason:missing.length?'等待 '+missing.map(([k,v])=>(k==='wheat'?'小麦':'样本')+' '+Math.ceil(v-stockAmount(s,k))).join('、')+'（含储备）':'计划孵化 '+pet.name}}
  function startHatch(s,pet,t){const f=s.frontier,p=f.pets;if(!pet||!f.done.includes('hatchery')||p.hatch||!p.eggs.includes(pet.id)||Object.hasOwn(p.owned,pet.id)||!payFrontier(s,{wheat:6,samples:12},false))return false;p.eggs=p.eggs.filter(id=>id!==pet.id);p.hatch={id:pet.id,start:t,end:t+6*3600000};log(s,t,'开始孵化：'+pet.name);return true}
  function autoHatch(s,t){const d=hatchDecision(s);if(d.pet&&!d.missing.length)startHatch(s,d.pet,t)}
  // Sample consumers share one floor. Only queued, unlocked research and a free
@@ -712,8 +795,14 @@ const WF = (() => {
   const f=s.frontier,p=f.pets,next=nextReservedResearch(s);
   const research=next&&unlocked(f,next)?next.cost:{};
   const hatch=hatchEnabled(s)&&!p.hatch&&p.eggs.length&&f.done.includes('hatchery')?12:0;
-  const lake=lakeReserve(s,'samples');
-  return {samples:f.care.reserve+(research.samples||0)+lake+hatch,research,hatch,lake};
+  // Eggs are finite. Let them hatch even while saving for the lake.
+  // Never hold 150 samples on top of every other reserve, or wait on a
+  // closed supply line when the other construction materials are missing.
+  const base=f.care.reserve+(research.samples||0)+hatch;
+  const saving=s.gold>=lakeCost.gold&&s.inventory.wood>=lakeCost.wood&&
+   (f.samples>=lakeCost.samples||f.autoExplore&&f.autoClaim&&f.done.includes('survey'));
+  const lake=saving?Math.max(0,lakeReserve(s,'samples')-base):0;
+  return {samples:base+lake,research,hatch,lake};
  }
  const careNames={...resources,...ecologyNames,samples:'样本',energy:'能量'};
  function budgetText(s,cost,floors){
@@ -757,7 +846,7 @@ const WF = (() => {
   const floors={samples:budget.samples,tea:8,herb:8,wheat};
   const pet=targets.find(x=>affordable(s,x.feed,floors))||targets[0];
   const cost={samples:8,...pet.feed},ready=affordable(s,cost,floors);
-  return {pet,ready,reason:describe?(ready?'计划喂养':'等待喂养')+pet.name+' · '+budgetText(s,cost,floors):''};
+  return {pet,ready,hasFood:affordable(s,pet.feed,floors),reason:describe?(ready?'计划喂养':'等待喂养')+pet.name+' · '+budgetText(s,cost,floors):''};
  }
  function commissionDecision(s,order,t=Date.now(),describe=true){
   const f=s.frontier;
@@ -767,7 +856,7 @@ const WF = (() => {
   const budget=careBudget(s),floors={samples:budget.samples};
   for(const k of Object.keys(order.cost))if(k!=='samples')floors[k]=8+(budget.research[k]||0);
   const ready=affordable(s,order.cost,floors);
-  return {ready,reason:describe?(ready?'可自动提交':'等待物资')+' · '+budgetText(s,order.cost,floors):''};
+  return {ready,materials:Object.entries(order.cost).every(([k,v])=>k==='samples'||stockAmount(s,k)>=v+floors[k]),reason:describe?(ready?'可自动提交':'等待物资')+' · '+budgetText(s,order.cost,floors):''};
  }
  function submitCommission(s,order,t){
   const f=s.frontier,today=day(t);
@@ -776,39 +865,65 @@ const WF = (() => {
   f.commissions.count++;
   return true;
  }
- function autoCommission(s,t){
-  if(!commissionEnabled(s))return false;
-  const care=s.frontier.care,first=care.order;
-  let paid=false;
-  for(let i=0;i<orders.length;i++){
-   const index=(first+i)%orders.length,order=orders[index];
-   if(!commissionDecision(s,order,t,false).ready||!submitCommission(s,order,t))continue;
-   log(s,t,'自动委托：'+order.name+' · 声望 +1');
-   care.order=(index+1)%orders.length;
-   paid=true;
+ // Derive the next payable target from the saved rotation. Missing food, locked
+ // recipes and cooldowns skip their slot instead of tying up the shared pool.
+ function sampleGoal(s,t){
+  const f=s.frontier,c=f.care;
+  for(let offset=0;offset<3;offset++){
+   const slot=(c.turn+offset)%3;
+   if(slot===0&&feedEnabled(s)&&c.next<=t){
+    const d=feedDecision(s,t,false);
+    if(d.hasFood)return {slot,name:'喂养'+d.pet.name,cost:8,pet:d.pet};
+   }
+   if(slot===1&&f.training.auto&&!f.training.end){
+    const d=trainingDecision(s,false);
+    if(d.item&&d.item.kind!=='nature'&&!d.ready)return {slot,name:trainingName(d.item.kind,d.item.target),cost:30,item:d.item};
+   }
+   if(slot===2&&commissionEnabled(s)){
+    for(let j=0;j<orders.length;j++){
+     const index=(c.order+j)%orders.length,order=orders[index];
+     if(commissionDecision(s,order,t,false).materials)return {slot,name:order.name,cost:order.cost.samples,order,index};
+    }
+   }
   }
-  return paid;
+  return null;
+ }
+ function reconsiderTraining(s,t){
+  const f=s.frontier;
+  if(!f.training.auto||f.training.end||!f.done.includes('survey'))return;
+  const d=trainingDecision(s,false);
+  if(d.ready)startTraining(s,t,d.item.kind,d.item.target);
  }
  function autoCare(s,t){
-  const f=s.frontier,c=f.care,first=c.turn;
-  // Recheck after each payment. Rotate only after a sample expense, never on a UI refresh.
-  for(let i=0;i<3;i++){
-   const slot=(first+i)%3;
-   if(slot===0){
-    if(!feedEnabled(s)||c.next>t)continue;
-    const d=feedDecision(s,t,false);
-    if(!d.ready||!feedPet(s,d.pet))continue;
+  const f=s.frontier,c=f.care;
+  // Energy and samples are independent. A pending commission must not stop energy training.
+  reconsiderTraining(s,t);
+  // At most one feed, one training and one of each daily order. Recompute after every payment.
+  for(let i=0;i<orders.length+2;i++){
+   const g=sampleGoal(s,t);
+   if(!g||f.samples<careBudget(s).samples+g.cost)break;
+   if(g.pet){
+    if(!feedPet(s,g.pet))break;
     c.next=t+feedInterval;
-    log(s,t,'自动喂养：'+d.pet.name);
-   }else if(slot===1){
-    if(!f.training.auto||f.training.end)continue;
-    const d=trainingDecision(s,false);
-    if(!d.ready&&!d.slow)continue;
-    const started=startTraining(s,t,d.item.kind,d.item.target,d.slow);
-    if(!started||!d.slow)continue;
-   }else if(!autoCommission(s,t))continue;
-   c.turn=(slot+1)%3;
+    log(s,t,'自动喂养：'+g.pet.name);
+   }else if(g.item){
+    if(!startTraining(s,t,g.item.kind,g.item.target,true))break;
+   }else{
+    if(!submitCommission(s,g.order,t))break;
+    log(s,t,'自动委托：'+g.name+' · 声望 +1');
+    c.order=(g.index+1)%orders.length;
+   }
+   c.turn=(g.slot+1)%3;
   }
+ }
+ function careStatus(s){
+  const f=s.frontier,t=f.training,d=trainingDecision(s),b=careBudget(s),g=sampleGoal(s,Date.now());
+  const energy=!t.auto?'自动研修关闭':!d.item?d.reason+(t.end&&t.slow?' · 并行积攒下次研修能量 '+Math.floor(s.energy)+' / '+Math.ceil(productionBudget(s)):''):
+   '为'+trainingName(d.item.kind,d.item.target)+'积攒能量 · 现有 '+Math.floor(s.energy)+' / '+Math.ceil(d.goal)+
+   '（生产 '+Math.ceil(t.reserveHours*energyRate(s))+'、科研 '+trainingResearchReserve(s)+'、费用 '+trainingCatalog[d.item.kind].energy+'）'+
+   (s.energy<d.goal?' · 还差 '+Math.ceil(d.goal-s.energy)+'，基础生产继续，加速只花余量':' · 能量已够');
+  const samples=b.lake?'正在为静水湖畔积攒样本 '+f.samples+' / '+lakeCost.samples+'，优先孵化，开拓后释放储备':g?'下一项 · '+g.name+'，样本 '+f.samples+' / '+(g.cost+b.samples)+'（费用 '+g.cost+'，另留 '+b.samples+'），缺 '+Math.max(0,g.cost+b.samples-f.samples):'当前无可积攒的样本任务';
+  return {energy,samples};
  }
  function settleFrontier(s,t){
   const f=s.frontier;
@@ -875,14 +990,13 @@ const WF = (() => {
   if(automatic&&useAlternate&&f.stock.pack<3){
    // Spend bread instead of scarce samples when there is a pending use for them.
    const budget=careBudget(s);
-   const pressure=commissionEnabled(s)&&orders.some(o=>{
+   const target=sampleGoal(s,s.last);
+   const reserveSamples=budget.samples+(target?.cost||0);
+   const blocked=commissionEnabled(s)&&orders.some(o=>{
     if(!unlocked(f,o)||f.commissions.days[o.id]>=day(s.last))return false;
-    return Object.entries(alternate).some(([k,n])=>{
-     const floor=k==='samples'?budget.samples:8+(budget.research[k]||0);
-     return o.cost[k]&&stockAmount(s,k)<floor+o.cost[k]+n;
-    });
+    return ['essence','crystal'].some(k=>o.cost[k]&&f.stock[k]<8+(budget.research[k]||0)+o.cost[k]+alternate[k]);
    });
-   if(f.samples<budget.samples+alternate.samples||(pressure&&recipeReady(s,pack)))useAlternate=false;
+   if(blocked||f.samples<reserveSamples+alternate.samples)useAlternate=false;
   }
   return [
    {id:'pack',limit:3,cost:useAlternate?alternate:pack,
@@ -899,6 +1013,19 @@ const WF = (() => {
  }
  function frontierAction(s,op,now){
   const f=s.frontier;
+  if(op.kind==='pond'){
+   if(!f.world.open)throw Error('请先开拓湖畔');
+   const p=s.pond;
+   if(op.action==='upgrade'){
+    if(op.level!==p.level||!upgradePond(s,now,false))throw Error('请检查鱼塘等级、营地与物资');
+    return '鱼塘已升级';
+   }
+   if(['paused','auto'].includes(op.action)&&typeof op.value==='boolean')p[op.action]=op.value;
+   else if(op.action==='keep'&&[0,12,36].includes(op.value))p.keep=op.value;
+   else if(op.action==='choice'&&(op.value==='auto'||fishTypes.some(x=>x.id===op.value&&x.level<=p.level)))p.choice=op.value;
+   else throw Error('养殖设置无效');
+   return '养殖设置已保存';
+  }
   if(op.kind==='processing'){
    const prefs=s.processing;
    if([0,2,10].includes(op.keep))prefs.keep=op.keep;
@@ -912,9 +1039,9 @@ const WF = (() => {
   if(op.kind==='lakeOpen'){if(!lakeOpen(s,now))throw Error('开拓条件或物资不足');return '静水湖畔已开放';}
   if(op.kind==='lakeTrip'){if(!lakeTrip(s,now))throw Error('调查条件或物资不足');return '湖畔调查已出发';}
   if(op.kind==='lakeUpgrade'){if(!lakeUpgrade(s,now))throw Error('营地升级材料不足或已满级');return '湖畔营地已升级';}
-  if(op.kind==='trainingAuto'){f.training.auto=op.enabled===true;f.training.configured=true;if(f.training.auto&&!f.training.end){const d=trainingDecision(s);if(d.item&&(d.ready||d.slow))startTraining(s,now,d.item.kind,d.item.target,d.slow)}return '自动研修设置已保存';}
+  if(op.kind==='trainingAuto'){f.training.auto=op.enabled===true;f.training.configured=true;if(f.training.auto&&!f.training.end){const d=trainingDecision(s,false,false);if(d.item&&(d.ready||d.slow))startTraining(s,now,d.item.kind,d.item.target,d.slow)}return '自动研修设置已保存';}
   if(op.kind==='trainingStart'){const kind=op.activity||'nature',target=op.target||'';if(!startTraining(s,now,kind,target,op.slow===true))throw Error('研修不可开始：检查解锁、剩余能量及任务栏');return trainingName(kind,target)+'已开始';}
-  if(op.kind==='commissionAuto'){f.commissions.auto=op.enabled===true;f.commissions.configured=true;autoCommission(s,now);return '自动委托设置已保存';}
+  if(op.kind==='commissionAuto'){f.commissions.auto=op.enabled===true;f.commissions.configured=true;if(f.commissions.auto)autoCare(s,now);return '自动委托设置已保存';}
   if(op.kind==='hatchAuto'){f.pets.auto=op.enabled===true;autoHatch(s,now);return '自动孵化设置已保存';}
   if(op.kind==='randomOffer'){const c=s.challenge;if(c.randomPending||now<c.randomAfter)return '已有挑战或冷却中';c.randomPending=++c.randomSerial;return '随机挑战已存入首页';}
   if(op.kind==='randomSkip'){const c=s.challenge;if(c.randomPending===op.serial&&c.randomPending){c.randomPending=0;c.randomAfter=now+Math.max(15,Math.min(60,Number(op.interval)||30))*60000;}return '随机挑战已跳过';}
@@ -1021,7 +1148,7 @@ const WF = (() => {
   }
   throw Error('未知的探索操作');
  }
- const frontierOps=['processing','lakeAuto','lakeOpen','lakeTrip','lakeUpgrade','randomOffer','randomSkip','trainingAuto','trainingStart','commissionAuto','commission','hatchAuto','petHatch','petEquip','petTrain','steward','ecoCraft','frontierSettings','researchQueue','researchStart','researchRemove','exploreStart','exploreClaim','exploreSkip','exploreChallenge'];
+ const frontierOps=['pond','processing','lakeAuto','lakeOpen','lakeTrip','lakeUpgrade','randomOffer','randomSkip','trainingAuto','trainingStart','commissionAuto','commission','hatchAuto','petHatch','petEquip','petTrain','steward','ecoCraft','frontierSettings','researchQueue','researchStart','researchRemove','exploreStart','exploreClaim','exploreSkip','exploreChallenge'];
  function settle(s,now=Date.now()){
   // Fixed 15-min steps; no simulation per frame. A long gap uses exact steps until
   // ordinary absences; very large gaps use coarse daily batches.
@@ -1038,11 +1165,11 @@ const WF = (() => {
   settle(s,now);const old=s.daily[date]||{n:0,r:0};const dn=n-old.n,dr=r-old.r,p=2*dn+dr;if(!dn&&!dr)return 0;
   if(n||r)s.daily[date]={n,r};else delete s.daily[date];s.newWords+=dn;s.reviewWords+=dr;s.study+=p;
   if(p>=0){const pay=Math.min(s.debt,p);s.debt-=pay;s.energy+=p-pay;}else{const take=Math.min(s.energy,-p);s.energy-=take;s.debt+=-p-take;}
-  log(s,now,`${date} 学习记录更新：${n} 新词 / ${r} 复习 · 学识 ${p>=0?'+':''}${p}`);checkCollections(s,now);return p;
+  log(s,now,`${date} 学习记录更新：${n} 新词 / ${r} 复习 · 学识 ${p>=0?'+':''}${p}`);checkCollections(s,now);if(p>0)reconsiderTraining(s,now);return p;
  }
- function preview(s){const copy={...s,frontier:{...s.frontier,stock:{...s.frontier.stock},world:{...s.frontier.world}},rewards:{...s.rewards,bag:{...s.rewards.bag}},inventory:{...s.inventory},levels:{...s.levels},xp:{...s.xp},events:[...s.events],collections:[...s.collections],town:{...s.town,levels:{...s.town.levels}},buffs:{harvest:{...s.buffs.harvest},mastery:{...s.buffs.mastery}}},r={produced:{},sold:0,builds:0,boost:0};tick(copy,DT,copy.last+STEP,r);return r.produced;}
+ function preview(s){const copy={...s,pond:{...s.pond},energyAuto:{...s.energyAuto},frontier:{...s.frontier,stock:{...s.frontier.stock},world:{...s.frontier.world}},rewards:{...s.rewards,bag:{...s.rewards.bag}},inventory:{...s.inventory},levels:{...s.levels},xp:{...s.xp},events:[...s.events],collections:[...s.collections],town:{...s.town,levels:{...s.town.levels}},buffs:{harvest:{...s.buffs.harvest},mastery:{...s.buffs.mastery}}},r={produced:{},sold:0,builds:0,boost:0};tick(copy,DT,copy.last+STEP,r);return r.produced;}
  function load(raw,now=Date.now()){
-  if(!raw||typeof raw!=='object'||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,VERSION].includes(raw.version))throw Error('存档版本不兼容');
+  if(!raw||typeof raw!=='object'||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,VERSION].includes(raw.version))throw Error('存档版本不兼容');
   const s=fresh(now);for(const k of ['gold','energy','debt','study','newWords','reviewWords','totalSales','activeHours','boostHours','buildCount'])s[k]=nonneg(raw[k]);
   if(!Number.isFinite(raw.created)||!Number.isFinite(raw.last)||raw.created>raw.last||raw.created<0||raw.last>now+86400000)throw Error('存档时间异常');s.created=raw.created;s.last=raw.last;
   for(const k of keys)s.inventory[k]=nonneg(raw.inventory?.[k]);for(const b of buildings){s.levels[b.id]=clamp(Math.floor(nonneg(raw.levels?.[b.id])),b.id==='field'?1:0,b.max);s.xp[b.id]=clamp(nonneg(raw.xp?.[b.id]),0,16000)}
@@ -1063,7 +1190,69 @@ const WF = (() => {
   s.challenge.correct=Math.min(s.challenge.correct,Object.values(s.challenge.reviewDaily).reduce((a,b)=>a+b,0));
   s.challenge.continuousStreams={};for(const [id,n] of Object.entries(ch.continuousStreams||{}))if(/^[a-z0-9-]{8,80}$/.test(id)&&Number.isSafeInteger(n)&&n>0)s.challenge.continuousStreams[id]=n;
   s.challenge.continuousCarry={};for(const [d,v] of Object.entries(ch.continuousCarry||{}))if(validDate(d)&&d<=day(now)&&Number.isInteger(v?.n)&&v.n>=0&&v.n<10&&Number.isInteger(v?.correct)&&v.correct>=0&&v.correct<=v.n)s.challenge.continuousCarry[d]={n:v.n,correct:v.correct};
+  const pond=raw.pond;
+  if(pond){
+   const p=s.pond;
+   p.level=clamp(Math.floor(nonneg(pond.level)),1,3);
+   p.paused=pond.paused===true;p.auto=pond.auto!==false;
+   if([0,12,36].includes(pond.keep))p.keep=pond.keep;
+   if(fishTypes.some(x=>x.id===pond.choice&&x.level<=p.level))p.choice=pond.choice;
+   if(fishTypes.some(x=>x.id===pond.stock&&x.level<=p.level))p.stock=pond.stock;
+   p.hours=Math.min(nonneg(pond.hours),pondFish(p).hours-.25);
+  }
+  s.payout.story=clamp(Math.floor(nonneg(raw.payout?.story??raw.adventure?.state?.storyProgress)),0,12);
+  s.payout.runs=Math.floor(nonneg(raw.payout?.runs));
+  const policy=raw.energyAuto;
+  if(validEnergyPolicy(policy)){
+   setEnergyPolicy(s,policy);
+   if(validDate(policy.date)&&policy.date<=day(now)&&validLimit(policy.spent)){
+    s.energyAuto.spent=policy.spent;s.energyAuto.date=policy.date;
+   }
+  }
   s.gemAuto.enabled=raw.gemAuto?.enabled===true;s.gemAuto.reserve=clamp(Math.floor(nonneg(raw.gemAuto?.reserve??50)),0,1000000);loadFrontier(s,raw.frontier,now);if(raw.adventure&&Number.isSafeInteger(raw.adventure.rev)&&raw.adventure.rev>=0&&typeof raw.adventure.commit==='string'&&raw.adventure.state?.v===3&&JSON.stringify(raw.adventure).length<60000)s.adventure=structuredClone(raw.adventure);return s;
+ }
+ const energyShop={harvest:10,mastery:16};
+ const validLimit=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000;
+ function validEnergyPolicy(p){
+  return typeof p?.enabled==='boolean'&&validLimit(p.reserve)&&validLimit(p.budget)&&
+   (p.target==='both'||Object.hasOwn(energyShop,p.target));
+ }
+ function setEnergyPolicy(s,p){
+  if(!validEnergyPolicy(p))throw Error('请检查自动兑换目标、储备与每日预算');
+  const {enabled,reserve,budget,target}=p;
+  Object.assign(s.energyAuto,{enabled,reserve,budget,target});
+ }
+ function shopFloor(s){
+  const f=s.frontier,t=f.training;
+  const training=t.auto&&f.done.includes('survey')?trainingReserve(s)+Math.max(...trainingOptions(s).map(o=>trainingCatalog[o.kind].energy)):0;
+  return Math.max(s.energyAuto.reserve,training,productionBudget(s),researchBudget(s)+4*energyRate(s));
+ }
+ function exchange(s,id,t){
+  if(!Object.hasOwn(energyShop,id))throw Error('该道具不支持能量兑换');
+  const cost=energyShop[id];
+  if(s.energy<cost)throw Error('能量不足');
+  s.energy-=cost;s.rewards.bag[id]++;
+  log(s,t,'能量兑换 · '+shop[id].name+' ×1（−'+cost+' 能量）');
+ }
+ function energyManager(s,t){
+  const p=s.energyAuto;
+  if(!p.enabled)return;
+  const date=day(t);
+  if(date>p.date){p.date=date;p.spent=0}
+  for(const id of Object.keys(energyShop)){
+   if((p.target!=='both'&&p.target!==id)||s.buffs[id].end>t)continue;
+   if(id==='mastery'&&!buildings.some(b=>s.levels[b.id]&&!paused(s,b)&&mastery(s,b.id)<20))continue;
+   if(!s.rewards.bag[id]){
+    const cost=energyShop[id];
+    if(date!==p.date||p.spent+cost>p.budget||s.energy<shopFloor(s)+cost)continue;
+    exchange(s,id,t);p.spent+=cost;
+   }
+   s.rewards.bag[id]--;
+   // Automatic use is at the start of a production batch. Manual use and
+   // extensions retain their original next-batch timing and 72h ceiling.
+   s.buffs[id]={start:t,end:t+(id==='harvest'?4:8)*3600000};
+   log(s,t,'能量管家使用 '+shop[id].name);
+  }
  }
  const shop={energy:{name:'能量药剂',icon:'⚡',cost:10,desc:'30 能量'},bigEnergy:{name:'大型能量药剂',icon:'🧪',cost:30,desc:'100 能量'},materials:{name:'建材礼包',icon:'📦',cost:15,desc:'木材20 + 小麦30'},harvest:{name:'丰收药剂',icon:'🌿',cost:20,desc:'生产速度 +20% · 4小时'},mastery:{name:'熟练药剂',icon:'📘',cost:25,desc:'熟练度经验 +30% · 8小时'}};
  // Compare marginal equivalent base-production hours per gem over a four-hour lookahead.
@@ -1094,11 +1283,33 @@ const WF = (() => {
    if(carry.n===10){c.rounds++;c.days[e.date]=(c.days[e.date]||0)+1;if(carry.correct>=8&&(c.gemDays[e.date]||0)<3){gems++;c.gemDays[e.date]=(c.gemDays[e.date]||0)+1}carry.n=0;carry.correct=0;}
    c.continuousCarry[e.date]=carry;c.continuousStreams[e.stream]=e.seq;
   }
-  if(count){grantEnergy(s,energy);s.rewards.gems+=gems;checkCollections(s,now);log(s,now,'连续速刷 · '+count+' 词 · 能量 +'+energy+(gems?' · 宝石 +'+gems:''));}
+  if(count){grantEnergy(s,energy);reconsiderTraining(s,now);s.rewards.gems+=gems;checkCollections(s,now);log(s,now,'连续速刷 · '+count+' 词 · 能量 +'+energy+(gems?' · 宝石 +'+gems:''));}
   return count;
  }
- function rewardAction(s,op,now=Date.now()){if(frontierOps.includes(op.kind))return frontierAction(s,op,now);const r=s.rewards;rewardsCheck(s,now);if(op.kind==='challenge'){const d=op.date,score=op.score,count=op.count??10;if(!Number.isInteger(count)||count<1||count>10||!validDate(d)||d>day(now)||Date.parse(d)<Date.parse(day(now))-31*86400000||!Number.isInteger(score)||score<0||score>count)throw Error('挑战记录无效或已过期');const c=s.challenge,random=op.mode==='random';if(random){if(!c.randomPending||c.randomPending!==op.serial)throw Error('该随机挑战已处理');c.randomPending=0;c.randomAfter=now+Math.max(15,Math.min(60,Number(op.interval)||30))*60000;}c.rounds++;c.correct+=score;c.days[d]=(c.days[d]||0)+1;c.reviewDaily[d]=(c.reviewDaily[d]||0)+count;const learned=(Array.isArray(op.words)?op.words.slice(0,count):[]).reduce((n,e)=>n+classifyWord(s,d,e),0);s.reviewWords+=count-learned;s.study+=count+learned;for(const k of Object.keys(c.days).sort().slice(0,-32))delete c.days[k];let energy=Math.floor((random?15:5)*count/10)+(random?2:1)*score;let gems=0;if(random){gems=count===10&&score>=8?3:0;if(count===10&&score===10)r.chests++}else if(count===10&&score>=8&&(c.gemDays[d]||0)<3){gems=1;c.gemDays[d]=(c.gemDays[d]||0)+1}grantEnergy(s,count+energy+learned);r.gems+=gems;checkCollections(s,now);const msg=`${random?'随机':'主动'}挑战 ${score}/${count} · 新学 +${learned} · 复习 +${count-learned} · 能量 +${count+energy+learned}${gems?' · 宝石 +'+gems:''}${random&&count===10&&score===10?' · 宝箱 +1':''}`;log(s,now,msg);return msg}if(op.kind==='gemSettings'){if(!Number.isInteger(op.reserve)||op.reserve<0||op.reserve>1000000)throw Error('保留宝石数量无效');s.gemAuto={enabled:op.enabled===true,reserve:op.reserve};return '宝石管家设置已保存'}if(op.kind==='townAuto'){s.town.auto=op.enabled===true;return s.town.auto?'城镇自动建设已开启':'城镇自动建设已关闭'}if(op.kind==='townUpgrade'){const b=townBuildings.find(x=>x.id===op.item);if(!b||!upgradeTown(s,b,now))throw Error('金币不足或建筑已满级');return '城镇已升级：'+b.name+' Lv.'+townLevel(s,b.id)}if(op.kind==='buyGold'){if(!Object.hasOwn(goldShop,op.item)||s.gold<goldShop[op.item])throw Error('金币不足或道具无效');s.gold-=goldShop[op.item];r.bag[op.item]++;return '购买 '+shop[op.item].name+' ×1'}if(op.kind==='buy'){const it=shop[op.item];if(!Object.hasOwn(shop,op.item)||r.gems<it.cost)throw Error('宝石不足或道具无效');r.gems-=it.cost;r.bag[op.item]++;return '兑换 '+it.name+' ×1'}if(op.kind==='use'){if(!Object.hasOwn(shop,op.item)||r.bag[op.item]<1)throw Error('道具不足');if(op.item==='harvest'||op.item==='mastery')activateBuff(s,op.item,op.item==='harvest'?4:8,now);else if(op.item==='materials'){s.inventory.wood+=20;s.inventory.wheat+=30}else grantEnergy(s,op.item==='energy'?30:100);r.bag[op.item]--;return '使用 '+shop[op.item].name+' ×1'}if(op.kind==='open'){const count=Math.min(r.chests,op.count==='all'?r.chests:1,500);if(!count)throw Error('没有可开启的宝箱');let gold=0,materials=0,energy=0,gems=0,big=0;for(let i=0;i<count;i++){const roll=hash(s.created+':box:'+r.opened++)%100;if(roll<30)gold+=100;else if(roll<55)materials++;else if(roll<80)energy++;else if(roll<95)gems+=10;else big++}r.chests-=count;s.gold+=gold;r.gems+=gems;r.bag.materials+=materials;r.bag.energy+=energy;r.bag.bigEnergy+=big;return '开启 '+count+' 个宝箱：'+[gold?'金币 +'+gold:'',materials?'建材礼包 ×'+materials:'',energy?'能量药剂 ×'+energy:'',gems?'宝石 +'+gems:'',big?'大型药剂 ×'+big:''].filter(Boolean).join('、')}throw Error('未知奖励操作')}
- return {careBudget,feedEnabled,feedDecision,processors,lockReason,paused,buildTarget,hatchEnabled,hatchDecision,commissionEnabled,commissionDecision,lakeFinds,lakeCost,lakeFragments,lakeEligible,lakeAuto,lakeCanOpen,lakeTripReady,lakeUpgradeCost,slowReady,trainingCatalog,cropNames,cropYield,petTier,petEffect,trainingName,trainingOptions,trainingDecision,trainingResearchReserve,applyContinuous,manorLevel,manorBonus,reputationBonus,trainingReserve,trainingReady,tech,trails,pets,orders,stockAmount,recipeOffers,recipeReady,cropPlan,researchDecision,explorationDecision,gemDecision,trainingRank,bondRank,tripOffer,ecologyNames,frontierOps,dayStudy,gemManager,shop,goldShop,townBuildings,TOWN_RESERVE,townLevel,townCost,townNext,townPriority,energyRate,efficiency,buffActive,tasks,rewardsCheck,rewardAction,VERSION,STEP,ENERGY_RATE,BASE,BOOST,resources,price,buildings,stages,day,fresh,settle,addStudy,load,cost,stage,mastery,reserve,rateFactor,preview,priority};
+ function rewardAction(s,op,now=Date.now()){
+  if(op.kind==='buyEnergy'){exchange(s,op.item,now);return shop[op.item].name+'已入背包，剩余 '+Math.floor(s.energy)+' 能量'}
+  if(op.kind==='energySettings'){setEnergyPolicy(s,op);return '自动兑换设置已保存'}
+  if(frontierOps.includes(op.kind))return frontierAction(s,op,now);const r=s.rewards;rewardsCheck(s,now);if(op.kind==='challenge'){const d=op.date,score=op.score,count=op.count??10;if(!Number.isInteger(count)||count<1||count>10||!validDate(d)||d>day(now)||Date.parse(d)<Date.parse(day(now))-31*86400000||!Number.isInteger(score)||score<0||score>count)throw Error('挑战记录无效或已过期');const c=s.challenge,random=op.mode==='random';if(random){if(!c.randomPending||c.randomPending!==op.serial)throw Error('该随机挑战已处理');c.randomPending=0;c.randomAfter=now+Math.max(15,Math.min(60,Number(op.interval)||30))*60000;}c.rounds++;c.correct+=score;c.days[d]=(c.days[d]||0)+1;c.reviewDaily[d]=(c.reviewDaily[d]||0)+count;const learned=(Array.isArray(op.words)?op.words.slice(0,count):[]).reduce((n,e)=>n+classifyWord(s,d,e),0);s.reviewWords+=count-learned;s.study+=count+learned;for(const k of Object.keys(c.days).sort().slice(0,-32))delete c.days[k];let energy=Math.floor((random?15:5)*count/10)+(random?2:1)*score;let gems=0;if(random){gems=count===10&&score>=8?3:0;if(count===10&&score===10)r.chests++}else if(count===10&&score>=8&&(c.gemDays[d]||0)<3){gems=1;c.gemDays[d]=(c.gemDays[d]||0)+1}grantEnergy(s,count+energy+learned);reconsiderTraining(s,now);r.gems+=gems;checkCollections(s,now);const msg=`${random?'随机':'主动'}挑战 ${score}/${count} · 新学 +${learned} · 复习 +${count-learned} · 能量 +${count+energy+learned}${gems?' · 宝石 +'+gems:''}${random&&count===10&&score===10?' · 宝箱 +1':''}`;log(s,now,msg);return msg}if(op.kind==='gemSettings'){if(!Number.isInteger(op.reserve)||op.reserve<0||op.reserve>1000000)throw Error('保留宝石数量无效');s.gemAuto={enabled:op.enabled===true,reserve:op.reserve};return '宝石管家设置已保存'}if(op.kind==='townAuto'){s.town.auto=op.enabled===true;return s.town.auto?'城镇自动建设已开启':'城镇自动建设已关闭'}if(op.kind==='townUpgrade'){const b=townBuildings.find(x=>x.id===op.item);if(!b||!upgradeTown(s,b,now))throw Error('金币不足或建筑已满级');return '城镇已升级：'+b.name+' Lv.'+townLevel(s,b.id)}if(op.kind==='buyGold'){if(!Object.hasOwn(goldShop,op.item)||s.gold<goldShop[op.item])throw Error('金币不足或道具无效');s.gold-=goldShop[op.item];r.bag[op.item]++;return '购买 '+shop[op.item].name+' ×1'}if(op.kind==='buy'){const it=shop[op.item];if(!Object.hasOwn(shop,op.item)||r.gems<it.cost)throw Error('宝石不足或道具无效');r.gems-=it.cost;r.bag[op.item]++;return '兑换 '+it.name+' ×1'}if(op.kind==='use'){if(!Object.hasOwn(shop,op.item)||r.bag[op.item]<1)throw Error('道具不足');if(op.item==='harvest'||op.item==='mastery')activateBuff(s,op.item,op.item==='harvest'?4:8,now);else if(op.item==='materials'){s.inventory.wood+=20;s.inventory.wheat+=30}else grantEnergy(s,op.item==='energy'?30:100);r.bag[op.item]--;return '使用 '+shop[op.item].name+' ×1'}if(op.kind==='open'){const count=Math.min(r.chests,op.count==='all'?r.chests:1,500);if(!count)throw Error('没有可开启的宝箱');let gold=0,materials=0,energy=0,gems=0,big=0;for(let i=0;i<count;i++){const roll=hash(s.created+':box:'+r.opened++)%100;if(roll<30)gold+=100;else if(roll<55)materials++;else if(roll<80)energy++;else if(roll<95)gems+=10;else big++}r.chests-=count;s.gold+=gold;r.gems+=gems;r.bag.materials+=materials;r.bag.energy+=energy;r.bag.bigEnergy+=big;return '开启 '+count+' 个宝箱：'+[gold?'金币 +'+gold:'',materials?'建材礼包 ×'+materials:'',energy?'能量药剂 ×'+energy:'',gems?'宝石 +'+gems:'',big?'大型药剂 ×'+big:''].filter(Boolean).join('、')}throw Error('未知奖励操作')}
+ // Only completed runs count. Starting another route does not earn rewards.
+ // Farm and adventure each keep a receipt so a retry or restored snapshot
+ // can only pay the portion that neither side has acknowledged.
+ function settleAdventure(s,a,t=Date.now()){
+  const f=a.farm;
+  if(!f)return false;
+  const from=Math.max(s.payout.story,f.story),before=Math.max(s.payout.runs,f.paid);
+  const story=Math.max(from,a.storyProgress),runs=Math.max(before,f.runs);
+  const stages=story-from,rounds=runs-before;
+  f.story=s.payout.story=story;f.runs=f.paid=s.payout.runs=runs;
+  if(!stages&&!rounds)return false;
+  const gold=30*stages+4*rounds,wood=2*stages+rounds;
+  const mastery=Math.floor(story/3)-Math.floor(from/3),harvest=Math.floor(runs/20)-Math.floor(before/20);
+  s.gold+=gold;s.inventory.wood+=wood;
+  s.rewards.bag.mastery+=mastery;s.rewards.bag.harvest+=harvest;
+  log(s,t,'冒险入库 · '+(stages?'首通 '+stages+' 关 · ':'')+(rounds?'远征 '+rounds+' 轮 · ':'')+
+   gold+' 金币、'+wood+' 木材'+(mastery?'、熟练药剂 ×'+mastery:'')+(harvest?'、丰收药剂 ×'+harvest:''));
+  return true;
+ }
+ return {pondFish,pondCost,fishTypes,settleAdventure,energyShop,shopFloor,careStatus,sampleGoal,productionBudget,careBudget,feedEnabled,feedDecision,processors,lockReason,paused,buildTarget,hatchEnabled,hatchDecision,commissionEnabled,commissionDecision,lakeFinds,lakeCost,lakeFragments,lakeEligible,lakeAuto,lakeCanOpen,lakeTripReady,lakeUpgradeCost,slowReady,trainingCatalog,cropNames,cropYield,petTier,petEffect,trainingName,trainingOptions,trainingDecision,trainingResearchReserve,applyContinuous,manorLevel,manorBonus,reputationBonus,trainingReserve,trainingReady,tech,trails,pets,orders,stockAmount,recipeOffers,recipeReady,cropPlan,researchDecision,explorationDecision,gemDecision,trainingRank,bondRank,tripOffer,ecologyNames,frontierOps,dayStudy,gemManager,shop,goldShop,townBuildings,TOWN_RESERVE,townLevel,townCost,townNext,townPriority,energyRate,efficiency,buffActive,tasks,rewardsCheck,rewardAction,VERSION,STEP,ENERGY_RATE,BASE,BOOST,resources,price,buildings,stages,day,fresh,settle,addStudy,load,cost,stage,mastery,reserve,rateFactor,preview,priority};
 })();
 // Display-only statistics and construction hints. No new save fields.
 const WFView = (()=>{
@@ -1131,7 +1342,7 @@ function localState(){try{const raw=localStorage.getItem(KEY);if(!raw){storage=t
 s=localState();
 const PERIODKEY='word-farm.display.studyPeriod';let studyPeriod='day';try{const saved=localStorage.getItem(PERIODKEY);if(Object.hasOwn(WFView.periods,saved))studyPeriod=saved}catch{}
 try{if(cloudEnabled){session=JSON.parse(localStorage.getItem(AUTHKEY)||'null');if(session?.user?.id){const cached=localStorage.getItem(KEY+'.cloud.'+session.user.id);s=cached?F.load(JSON.parse(cached)):F.fresh()}else session=null}}catch{session=null;s=localState()}
-function cache(){if(!session&&!storage){$('saveStatus').textContent=notice;return}try{if(session)localStorage.setItem(KEY+'.cloud.'+session.user.id,JSON.stringify(s));else localStorage.setItem(KEY,JSON.stringify(s));$('saveStatus').textContent=(session?'云存档本地缓存':'已自动保存')+' · '+new Date().toLocaleTimeString();$('saveStatus').classList.remove('warning')}catch(e){$('saveStatus').textContent='本地缓存失败，建议导出备份。';$('saveStatus').classList.add('warning')}}
+function cache(){if(!session&&!storage){$('saveStatus').textContent=notice;return}try{if(session)localStorage.setItem(KEY+'.cloud.'+session.user.id,JSON.stringify(s));else localStorage.setItem(KEY,JSON.stringify(s));$('saveStatus').textContent=(session?'云存档本地缓存':'已自动保存')+' · '+new Date().toLocaleTimeString();$('saveStatus').classList.remove('warning');return true}catch(e){$('saveStatus').textContent='本地缓存失败，建议导出备份。';$('saveStatus').classList.add('warning')}}
 function merge(r){if(!r.hours)return;if(!report)report={hours:0,boost:0,sold:0,builds:0,net:0,produced:{}};for(const k of ['hours','boost','sold','builds','net'])report[k]+=r[k];for(const [k,v] of Object.entries(r.produced))report.produced[k]=(report.produced[k]||0)+v}
 function fillStudy(){const d=s.daily[$('date').value]||{n:0,r:0};$('new').value=d.n;$('review').value=d.r;baseline={date:$('date').value,n:d.n,r:d.r};formDirty=false;studyBreakdown();}
 function studyBreakdown(){const d=$('date').value,v=s.daily[d]||{n:0,r:0},n=s.challenge.newDaily[d]||0,w=(s.challenge.reviewDaily[d]||0)-n;$('studyBreakdown').textContent=`该日已保存：外部新学 ${v.n} · 外部复习 ${v.r} · 站内新学 ${n} · 站内复习 ${w} · 合计复习 ${v.r+w}`;}
@@ -1280,7 +1491,10 @@ async function syncRow({action,create}){
    // Never let a farm write erase an unrecognized adventure snapshot.
    if(row.state.adventure&&!next.adventure)throw Error('冒险存档格式异常，未覆盖云端');
    const envelope=includeAdv?advPrepare(next.adventure):null;
-   if(envelope)next.adventure=envelope;
+   if(envelope){
+    F.settleAdventure(next,envelope.state);
+    next.adventure=envelope;
+   }
    const changed=!!(envelope||continuousChanged||action||(queued&&!invalid&&!row.state.ops?.includes(queued.id))||r.hours||rewardChanged||row.state.version!==F.VERSION);
    if(changed){
     const updated=await db(userFilter()+'&revision=eq.'+row.revision+'&select=revision','PATCH',{revision:row.revision+1,state:next},'return=representation');
@@ -1341,7 +1555,7 @@ function goIndustry(id){document.querySelector('#businessNav [data-tab="industry
 $('homeIndustryLink').onclick=()=>goIndustry();
 $('homeCycles').addEventListener('click',e=>{const b=e.target.closest('[data-facility]');if(b)goIndustry(b.dataset.facility)});
 $('homeCycles').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const b=e.target.closest('[data-facility]');if(b){e.preventDefault();e.stopPropagation();goIndustry(b.dataset.facility)}}});
-$('homeFrontierLink').onclick=()=>document.querySelector('[data-tab="frontier"]').click();
+$('homeFrontierLink').onclick=()=>visitFrontier('trip');
 function homeRing(icon,label,timing){
  return '<div class="home-tile"><div class="home-ring" '+timing+'><span aria-hidden="true">'+icon+'</span></div><strong>'+label+'</strong><small></small></div>';
 }
@@ -1425,8 +1639,11 @@ function processorDetails(b,level){
   '<button type="button" class="secondary" data-process="'+b.id+'" data-resume="'+paused+'" aria-label="'+action+b.name+'">'+action+'</button></div>'+
   (upgrade?'<small>'+upgrade+'</small>':'')+'</div>';
 }
-function render(){wordStatus();if(!$('frontier').classList.contains('hidden'))renderFrontier();renderSteward();const oldY=window.scrollY;const now=Date.now(),today=F.dayStudy(s,F.day());$('status').textContent=session?(onlineGood?'云端已同步':'云端待同步'):(s.auto?'管家托管中':'生产中 · 暂停建设');$('stage').textContent='庄园 Lv.'+F.manorLevel(s);$('dayCount').textContent=`经营第 ${Math.max(1,Math.floor((now-s.created)/86400000)+1)} 天`;$('desc').textContent=`今日新学 ${fmt(today.n)} · 复习 ${fmt(today.r)} · 当前生产效率 ${Math.round(F.efficiency(s,now)*100)}%${F.buffActive(s,'harvest',now)?'（含丰收）':''}`;renderGrowth();$('gold').textContent=fmt(s.gold)+' G';$('energy').textContent=f1(s.energy);$('boostTime').textContent=s.debt>0?`待抵扣 ${f1(s.debt)} 能量`:`可加速 ${f1(s.energy/F.energyRate(s))} 小时`;renderStudyStats();studyBreakdown();$('facilityCount').textContent=Object.values(s.levels).filter(x=>x>0).length+' / '+F.buildings.length;$('nextTick').textContent=`下次结算 ${Math.max(0,Math.ceil((s.last+F.STEP-now)/60000))} 分钟后`;
-$('report').innerHTML=report?`<strong>本次打开以来结算 ${f1(report.hours)} 小时</strong><p>销售收入 ${f1(report.sold)} G · 金币净变化 ${report.net>=0?'+':''}${f1(report.net)} G</p><p>农场 / 城镇建设 ${report.builds} 次 · 加速 ${f1(report.boost)} 小时</p><p class="muted">产出：${Object.entries(report.produced).map(([k,v])=>F.resources[k]+' '+f1(v)).join(' · ')||'暂无'}</p>`:'<p>庄园已开始运行。每 15 分钟结算一次，离开网页也会在下次打开时补算。</p>';
+function render(){wordStatus();if(!$('frontier').classList.contains('hidden'))renderFrontier();renderSteward();const oldY=window.scrollY;const now=Date.now(),today=F.dayStudy(s,F.day());$('status').textContent=session?(onlineGood?'云端已同步':'云端待同步'):(s.auto?'管家托管中':'生产中 · 暂停建设');$('stage').textContent='庄园 Lv.'+F.manorLevel(s);$('dayCount').textContent=`经营第 ${Math.max(1,Math.floor((now-s.created)/86400000)+1)} 天`;$('desc').textContent=`今日新学 ${fmt(today.n)} · 复习 ${fmt(today.r)} · 当前生产效率 ${Math.round(F.efficiency(s,now)*100)}%${F.buffActive(s,'harvest',now)?'（含丰收）':''}`;renderGrowth();$('gold').textContent=fmt(s.gold)+' G';$('energy').textContent=f1(s.energy);const saving=F.productionBudget(s);
+ $('boostTime').textContent=s.debt>0?`待抵扣 ${f1(s.debt)} 能量`:
+  saving&&s.energy<=saving?'积攒中 · 基础生产':
+  `${saving?'余量':''}可加速 ${f1((s.energy-saving)/F.energyRate(s))} 小时`;renderStudyStats();studyBreakdown();$('facilityCount').textContent=Object.values(s.levels).filter(x=>x>0).length+' / '+F.buildings.length;$('nextTick').textContent=`下次结算 ${Math.max(0,Math.ceil((s.last+F.STEP-now)/60000))} 分钟后`;
+$('report').innerHTML=report?`<strong>本次打开以来结算 ${f1(report.hours)} 小时</strong><p>销售收入 ${f1(report.sold)} G · 金币净变化 ${report.net>=0?'+':''}${f1(report.net)} G</p><p>农场 / 城镇建设 ${report.builds} 次 · 加速 ${f1(report.boost)} 小时</p><p class="muted">产出：${Object.entries(report.produced).map(([k,v])=>(k==='fish'?'鱼类':F.resources[k])+' '+f1(v)).join(' · ')||'暂无'}</p>`:'<p>庄园已开始运行。每 15 分钟结算一次，离开网页也会在下次打开时补算。</p>';
 $('events').innerHTML=s.events.length?s.events.slice(0,12).map(e=>`<div class="log"><time>${esc(new Date(e.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time>${esc(e.msg)}</div>`).join(''):'<p class="muted">第一座麦田已就绪。等待自动收获。</p>';
 const produced=F.preview(s);
 renderHomeProgress(produced);
@@ -1454,9 +1671,34 @@ $('inventory').innerHTML=resourceTiles(inventory,k=>'<small>储备目标 '+f1(F.
 function renderStudyStats(){const a=WFView.stats(s,studyPeriod);$('studyLabel').textContent='📖 '+a.label+'学识';$('study').textContent=fmt(a.study);$('totalWords').textContent=`新学 ${fmt(a.n)} / 复习 ${fmt(a.r)}`;}
 function renderGrowth(){const {locked,build}=WFView.goals(s);const lv=F.manorLevel(s),lo=100*(lv-1)**2,hi=100*lv**2;$('progress').style.width=Math.min(100,100*(s.study-lo)/(hi-lo))+'%';$('milestone').textContent=`累计经验 ${fmt(s.study)} / ${fmt(hi)} · 生产效率 +${Math.round(F.manorBonus(s)*100)} 个百分点${locked?' · 下一设施：'+locked.name:''}`;const out=$('buildGoal');if(!build){const town=F.townNext(s);out.textContent=town?`农场当前无可升级设施 · 城镇目标：${town.name} Lv.${F.townLevel(s,town.id)+1}（${fmt(F.townCost(town,F.townLevel(s,town.id)))} G）`:locked?'暂无可建设的设施，可手动建设城镇。':'暂无建设项目，庄园持续生产。';return}const title=`${build.isNew?'建设':'升级'}「${build.name}」至 Lv.${build.level}`;const ceil=v=>f1(Math.ceil(v*10)/10);const missing=[build.missingGold>0?ceil(build.missingGold)+' G':'',build.missingWood>0?'木材 '+ceil(build.missingWood):''].filter(Boolean).join('、');out.textContent=!s.auto?`自动建设已关闭 · ${title}${missing?'还缺 '+missing:'资源充足'}`:build.ready?`预计下次结算：${title}（资源充足，实际以结算为准）`:`当前优先目标：${title} · 还缺 ${missing}（含管家储备）`;}
 function renderAchievements(){const a=WFView.stats(s,'all'),days=Math.max(1,Math.floor((Date.now()-s.created)/86400000)+1);const rows=[['累计学识',fmt(a.study)],['累计新学',fmt(a.n)+' 词'],['累计复习',fmt(a.r)+' 词'],['累计学习量',fmt(a.n+a.r)+' 词'],['有学习记录的天数',fmt(new Set([...Object.keys(s.daily),...Object.keys(s.challenge.reviewDaily)]).size)+' 天'],['经营天数',fmt(days)+' 天'],['累计销售收入',fmt(s.totalSales)+' G'],['建设 / 升级',fmt(s.buildCount)+' 次'],['累计开启宝箱',fmt(s.rewards.opened)+' 个'],['完成速刷挑战',fmt(s.challenge.rounds)+' 组'],['挑战正确率',s.challenge.rounds?f1(100*s.challenge.correct/(Object.values(s.challenge.reviewDaily).reduce((a,b)=>a+b,0)||10*s.challenge.rounds))+'%':'—'],['累计生产时长',f1(s.activeHours)+' 小时'],['累计加速时长',f1(s.boostHours)+' 小时'],['已收集图鉴',s.collections.length+' / '+Object.keys(coll).length],['城镇总等级',Object.values(s.town.levels).reduce((a,b)=>a+b,0)],['城镇累计投入',fmt(s.town.spent)+' G']];$('lifetimeStats').innerHTML=rows.map(([label,value])=>`<div class="stat"><span>${label}</span><strong>${value}</strong></div>`).join('');$('roadmap').innerHTML=F.buildings.map(b=>{const level=s.levels[b.id],unlocked=level>0||s.study>=b.need;return `<div class="log line"><span>${unlocked?'✓':'○'} ${b.icon} ${b.name} · ${level?'Lv.'+level:unlocked?'待建设':'未解锁'}</span><small>${fmt(b.need)} 学识${unlocked?'':' · 还差 '+fmt(b.need-s.study)}</small></div>`}).join('');}
-function renderRewards(){const r=s.rewards;$('gemCount').textContent=fmt(r.gems);$('chestCount').textContent=fmt(r.chests);$('rewardDot').textContent=r.chests?'·'+r.chests:'';$('loginReward').textContent=r.day===F.day()?'今日已领取 +5':'每日首次进入 +5';$('rewardTasks').innerHTML=F.tasks(s).map(q=>{const done=r.day===F.day()&&r.claimed.includes(q.id);return `<div class="log"><div class="line"><strong>${q.name}</strong><small>${done?'✓ 宝箱已发':'宝箱 ×1'}</small></div><div class="bar"><i style="width:${Math.min(100,100*q.value/q.target)}%"></i></div><small>${Math.min(q.value,q.target)} / ${q.target}</small></div>`}).join('');$('shopGold').textContent=fmt(s.gold)+' G';$('goldShop').innerHTML=Object.entries(F.goldShop).map(([k,c])=>{const it=F.shop[k];return `<div class="facility"><h3>${it.icon} ${it.name}</h3><small>${it.desc} · ${fmt(c)} G</small><br><button data-reward="buyGold" data-item="${k}" ${s.gold<c?'disabled':''}>购买</button></div>`}).join('');$('buffStatus').textContent=['harvest','mastery'].map(k=>{const b=s.buffs[k];return b.end>Date.now()?`${F.shop[k].name}：${b.start>Date.now()?'等待下一批开始 · ':''}剩余 ${f1((b.end-Math.max(Date.now(),b.start))/3600000)} 小时`:''}).filter(Boolean).join('；')||'当前无临时增益。';$('rewardShop').innerHTML=Object.entries(F.shop).map(([k,it])=>`<div class="facility"><h3>${it.icon} ${it.name}</h3><small>${it.desc} · ${it.cost} 宝石</small><br><button data-reward="buy" data-item="${k}" ${r.gems<it.cost?'disabled':''}>兑换</button></div>`).join('');$('rewardBag').innerHTML=Object.entries(F.shop).map(([k,it])=>`<div class="facility"><h3>${it.icon} ${it.name} ×${r.bag[k]}</h3><button data-reward="use" data-item="${k}" ${!r.bag[k]?'disabled':''}>使用</button></div>`).join('');document.querySelectorAll('[data-reward="open"]').forEach(el=>el.disabled=!r.chests)}
-function renderTown(){const t=s.town,next=F.townNext(s);$('townLevel').textContent=Object.values(t.levels).reduce((a,b)=>a+b,0);$('townSpent').textContent=fmt(t.spent)+' G';$('townSummary').textContent=next?`下一目标：${next.name} Lv.${F.townLevel(s,next.id)+1} · ${fmt(F.townCost(next,F.townLevel(s,next.id)))} G；${s.gold>=F.townCost(next,F.townLevel(s,next.id))+F.TOWN_RESERVE?'资金充足':'等待闲置资金'}`:!t.auto||!s.auto?'自动城镇建设暂停，仍可手动建设。':F.priority(s).some(b=>!b.requires)?'农场优先建设中，城镇等待。':'城镇建筑均已满级。';$('townBuildings').innerHTML=F.townBuildings.map(b=>{const l=F.townLevel(s,b.id),c=F.townCost(b,l),max=l>=b.max;return `<div class="facility"><div class="line"><h3>${b.icon} ${b.name}</h3><small>Lv.${l} / ${b.max}</small></div><p>${b.desc} ${f1(l*b.step)}%</p><div class="bar"><i style="width:${l/b.max*100}%"></i></div><small>${max?'已达上限':`下一级 ${f1((l+1)*b.step)}% · ${fmt(c)} G`}</small><br><button data-town="${b.id}" ${max||s.gold<c?'disabled':''}>${l?'升级':'建设'}</button></div>`}).join('');}
-function opMessageId(op){if(op?.kind==='processing')return 'processingMsg';if(op?.kind?.startsWith('lake'))return 'worldMsg';if(['trainingStart','trainingAuto'].includes(op?.kind))return 'trainingStatusMsg';if(['randomOffer','randomSkip'].includes(op?.kind))return 'homePendingMsg';if(['exploreClaim','exploreSkip'].includes(op?.kind)&&!$('home').classList.contains('hidden'))return 'homePendingMsg';if(['steward','gemSettings','townAuto','frontierSettings'].includes(op?.kind))return 'stewardMsg';if(F.frontierOps.includes(op?.kind))return op.kind==='exploreChallenge'?'challengeMsg':'frontierMsg';return op?.kind==='challenge'?'challengeMsg':!op||op.kind==='study'?'studyMsg':op.kind==='townUpgrade'||op.kind==='townAuto'?'townMsg':'rewardMsg'}
+const exchangeForm=$('exchangeForm');
+let exchangeOwner,exchangeDirty=false;
+exchangeForm.oninput=()=>{exchangeDirty=true};
+exchangeForm.onsubmit=e=>{
+ e.preventDefault();
+ const a=exchangeForm.elements;
+ exchangeDirty=false;
+ enqueue({kind:'energySettings',enabled:a.enabled.checked,target:a.target.value,reserve:a.reserve.valueAsNumber,budget:a.budget.valueAsNumber});
+};
+function renderEnergyShop(){
+ const p=s.energyAuto,owner=session?.user?.id||'local';
+ if(owner!==exchangeOwner){exchangeOwner=owner;exchangeDirty=false}
+ if(!exchangeDirty){
+  const a=exchangeForm.elements;
+  a.enabled.checked=p.enabled;a.target.value=p.target;a.reserve.value=p.reserve;a.budget.value=p.budget;
+ }
+ $('exchangeBalance').textContent='现有 '+f1(s.energy)+' 能量 · 自动兑换'+(p.enabled?'开启':'关闭')+
+  ' · 今日已用 '+(p.date===F.day()?p.spent:0)+' / '+p.budget+' · 自动保留 '+Math.ceil(F.shopFloor(s));
+ $('energyShop').innerHTML=Object.entries(F.energyShop).map(([id,cost])=>{
+  const it=F.shop[id],left=s.energy-cost;
+  return '<article class="facility"><h3>'+it.icon+' '+it.name+'</h3><p>'+it.desc+'</p><small>'+
+   (left<0?'还差 '+f1(-left):'兑换后剩 '+f1(left))+' 能量</small><div class="actions"><button data-reward="buyEnergy" data-item="'+id+'" '+(left<0?'disabled':'')+'>'+cost+' 能量兑换</button></div></article>';
+ }).join('');
+}
+function renderRewards(){renderEnergyShop();const r=s.rewards;$('gemCount').textContent=fmt(r.gems);$('chestCount').textContent=fmt(r.chests);$('rewardDot').textContent=r.chests?'·'+r.chests:'';$('loginReward').textContent=r.day===F.day()?'今日已领取 +5':'每日首次进入 +5';$('rewardTasks').innerHTML=F.tasks(s).map(q=>{const done=r.day===F.day()&&r.claimed.includes(q.id);return `<div class="log"><div class="line"><strong>${q.name}</strong><small>${done?'✓ 宝箱已发':'宝箱 ×1'}</small></div><div class="bar"><i style="width:${Math.min(100,100*q.value/q.target)}%"></i></div><small>${Math.min(q.value,q.target)} / ${q.target}</small></div>`}).join('');$('shopGold').textContent=fmt(s.gold)+' G';$('goldShop').innerHTML=Object.entries(F.goldShop).map(([k,c])=>{const it=F.shop[k];return `<div class="facility"><h3>${it.icon} ${it.name}</h3><small>${it.desc} · ${fmt(c)} G</small><br><button data-reward="buyGold" data-item="${k}" ${s.gold<c?'disabled':''}>购买</button></div>`}).join('');$('buffStatus').textContent=['harvest','mastery'].map(k=>{const b=s.buffs[k];return b.end>Date.now()?`${F.shop[k].name}：${b.start>Date.now()?'等待下一批开始 · ':''}剩余 ${f1((b.end-Math.max(Date.now(),b.start))/3600000)} 小时`:''}).filter(Boolean).join('；')||'当前无临时增益。';$('rewardShop').innerHTML=Object.entries(F.shop).map(([k,it])=>`<div class="facility"><h3>${it.icon} ${it.name}</h3><small>${it.desc} · ${it.cost} 宝石</small><br><button data-reward="buy" data-item="${k}" ${r.gems<it.cost?'disabled':''}>兑换</button></div>`).join('');$('rewardBag').innerHTML=Object.entries(F.shop).map(([k,it])=>`<div class="facility"><h3>${it.icon} ${it.name} ×${r.bag[k]}</h3><button data-reward="use" data-item="${k}" ${!r.bag[k]?'disabled':''}>使用</button></div>`).join('');document.querySelectorAll('[data-reward="open"]').forEach(el=>el.disabled=!r.chests)}
+const townSupport={library:'学习攻击 +',guild:'强化费用 −',school:'击败经验 +'};
+function renderTown(){const t=s.town,next=F.townNext(s);$('townLevel').textContent=Object.values(t.levels).reduce((a,b)=>a+b,0);$('townSpent').textContent=fmt(t.spent)+' G';$('townSummary').textContent=next?`下一目标：${next.name} Lv.${F.townLevel(s,next.id)+1} · ${fmt(F.townCost(next,F.townLevel(s,next.id)))} G；${s.gold>=F.townCost(next,F.townLevel(s,next.id))+F.TOWN_RESERVE?'资金充足':'等待闲置资金'}`:!t.auto||!s.auto?'自动城镇建设暂停，仍可手动建设。':F.priority(s).some(b=>!b.requires)?'农场优先建设中，城镇等待。':'城镇建筑均已满级。';$('townBuildings').innerHTML=F.townBuildings.map(b=>{const l=F.townLevel(s,b.id),c=F.townCost(b,l),max=l>=b.max;return `<div class="facility"><div class="line"><h3>${b.icon} ${b.name}</h3><small>Lv.${l} / ${b.max}</small></div><p>${b.desc} ${f1(l*b.step)}%</p>${townSupport[b.id]?'<small>勇者 · '+townSupport[b.id]+l/2+'%</small>':''}<div class="bar"><i style="width:${l/b.max*100}%"></i></div><small>${max?'已达上限':`下一级 ${f1((l+1)*b.step)}% · ${fmt(c)} G`}</small><br><button data-town="${b.id}" ${max||s.gold<c?'disabled':''}>${l?'升级':'建设'}</button></div>`}).join('');}
+function opMessageId(op){if(['energySettings','buyEnergy'].includes(op?.kind))return 'exchangeMsg';if(op?.kind==='processing')return 'processingMsg';if(op?.kind==='pond'||op?.kind?.startsWith('lake'))return 'worldMsg';if(['trainingStart','trainingAuto'].includes(op?.kind))return 'trainingStatusMsg';if(['randomOffer','randomSkip'].includes(op?.kind))return 'homePendingMsg';if(['exploreClaim','exploreSkip'].includes(op?.kind)&&!$('home').classList.contains('hidden'))return 'homePendingMsg';if(['steward','gemSettings','townAuto','frontierSettings'].includes(op?.kind))return 'stewardMsg';if(F.frontierOps.includes(op?.kind))return op.kind==='exploreChallenge'?'challengeMsg':'frontierMsg';return op?.kind==='challenge'?'challengeMsg':!op||op.kind==='study'?'studyMsg':op.kind==='townUpgrade'||op.kind==='townAuto'?'townMsg':'rewardMsg'}
 $('town').addEventListener('click',e=>{const b=e.target.closest('[data-town]');if(b&&!b.disabled)enqueue({kind:'townUpgrade',item:b.dataset.town})});
 let inviteReceipt=null;
  const resourceNames={fish:'鱼类',...F.resources,...F.ecologyNames,gold:'金币',energy:'能量',samples:'探索样本'};
@@ -1564,7 +1806,7 @@ let inviteReceipt=null;
    return resourceNames[recipe.id]+' '+state;
   }).join(' · ');
   const entries=[['建设',build],['城镇',townStatus],['研究',researchSummary()],['探索',explorationSummary()],['采购',buy],['补给制作',craft],
-   ['自动领奖',f.autoClaim?'开启 · 已完成的行程自动结算':'手动领取'],['长期研修',f.training.auto?F.trainingDecision(s).reason:'手动安排'],['自动孵化',F.hatchDecision(s).reason],['自动喂养',F.feedDecision(s).reason],['自动委托',F.commissionEnabled(s)?F.orders.map(o=>o.name+'：'+F.commissionDecision(s,o).reason).join(' · '):'已关闭'],['种植',crops.map(k=>resourceNames[k]+' '+mix[k]+'%').join(' · ')]];
+   ['自动领奖',f.autoClaim?'开启 · 已完成的行程自动结算':'手动领取'],['长期研修',(f.training.auto?'开启 · ':'关闭 · ')+F.trainingDecision(s).reason],['自动孵化',(F.hatchEnabled(s)?'开启 · ':'关闭 · ')+F.hatchDecision(s).reason],['自动喂养',(F.feedEnabled(s)?'开启 · ':'')+F.feedDecision(s).reason],['自动委托',F.commissionEnabled(s)?'开启 · '+F.orders.map(o=>o.name+'：'+F.commissionDecision(s,o).reason).join(' · '):'已关闭'],['种植',crops.map(k=>resourceNames[k]+' '+mix[k]+'%').join(' · ')]];
   if(F.processors.some(b=>s.levels[b.id]||!F.lockReason(s,b)))entries.push(['深加工','成品各留 '+s.processing.keep+' 份 · 暂停 '+s.processing.paused.length+' 座 · 在经营页调整']);
   return '<dl class="decision-list">'+entries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
  }
@@ -1576,6 +1818,8 @@ let inviteReceipt=null;
   const budget=F.careBudget(s);
   $('careBudget').textContent='当前样本 '+f1(f.samples)+' · 可用 '+f1(Math.max(0,f.samples-budget.samples))+
    ' · 共留 '+budget.samples+'（自留 '+f.care.reserve+'、科研 '+(budget.research.samples||0)+'、孵化 '+budget.hatch+'、开拓 '+budget.lake+'）';
+  const plan=F.careStatus(s);
+  $('carePlan').textContent=plan.energy+'。'+plan.samples+'。下次结算 '+new Date(s.last+F.STEP).toLocaleTimeString();
   if(stewardDirty)return;
   editedSwitches.clear();
   const values={feedTarget:f.care.target,sampleReserve:f.care.reserve,mode:f.mode,goal:f.goal,trail:f.trail,focus:s.focus,researchPlan:f.researchPlan,reserve:f.reserve,gems:s.gemAuto.reserve,trainingHours:f.training.reserveHours,trainingPriority:f.training.priority};
@@ -1619,7 +1863,42 @@ let inviteReceipt=null;
   stewardDirty=false;
   await enqueue(op);
  };
+ function selectFrontier(area){
+  for(const el of $('frontier').querySelectorAll('[data-area]'))el.hidden=el.dataset.area!==area;
+  for(const b of $('frontierNav').children)b.setAttribute('aria-pressed',String(b.dataset.areaLink===area));
+  $('frontierMsg').textContent='';
+  renderFrontierDesk();
+  paintCycles();
+ }
+ function visitFrontier(area){
+  document.querySelector('#businessNav [data-tab="frontier"]').click();
+  selectFrontier(area);
+  $('frontierDesk').scrollIntoView({block:'start'});
+ }
+ $('frontierNav').onclick=e=>{
+  const b=e.target.closest('[data-area-link]');
+  if(b)selectFrontier(b.dataset.areaLink);
+ };
+ function renderFrontierDesk(){
+  const f=s.frontier,w=f.world,p=f.pets,t=f.training,ready=f.loot.filter(e=>e.state==='ready').length;
+  const plan=F.careStatus(s);
+  const info={
+   trip:[ready?'待领 '+ready:f.trip?'探索中':'待派遣',ready?'领取行程奖励':explorationSummary()],
+   tech:[f.research?'研究中':f.done.length+' / '+F.tech.length,f.research?'研究中 · '+F.tech.find(x=>x.id===f.research.id).name:researchSummary()],
+   pet:[p.hatch?'孵化中':Object.keys(p.owned).length+' / '+F.pets.length,p.hatch||p.eggs.length?F.hatchDecision(s).reason:F.feedDecision(s).reason],
+   train:[t.end?'研修中':t.auto?'自动安排':'手动',plan.energy],
+   order:['声望 '+f.commissions.count,F.commissionEnabled(s)?plan.samples:'手动上交物资，或开启自动委托'],
+   lake:[w.open?'营地 '+w.camp+' 级':'碎片 '+F.lakeFragments(s)+'/6',w.open?'鱼塘 Lv.'+s.pond.level+(s.pond.paused?' 已暂停':' 自动收获')+' · 鱼类 '+f1(w.fish):'开拓需要 6 碎片、150 样本、30 木材和 1500 金币']
+  };
+  $('frontierBalance').textContent='样本 '+f1(f.samples)+' · 能量 '+f1(s.energy);
+  for(const b of $('frontierNav').children){
+   const [title,detail]=info[b.dataset.areaLink];
+   b.firstElementChild.textContent=title;
+   if(b.getAttribute('aria-pressed')==='true')$('frontierNext').textContent=detail;
+  }
+ }
  function renderFrontier(){
+  renderFrontierDesk();
   renderTrainingMain();renderWorld();
   const f=s.frontier;
   const techName=id=>F.tech.find(t=>t.id===id)?.name;
@@ -1904,11 +2183,28 @@ function closeQuiz(){if(!quiz||$('quizExit').disabled)return;if(quiz.mode!=='man
 
 function renderPendingEvents(){const list=$('homePendingList');if(!list||!s?.frontier)return;const entries=s.frontier.loot,random=wordPrefs.enabled&&s.challenge.randomPending;const name=id=>F.trails.find(t=>t.id===id)?.name||'探索';$('homePending').hidden=!entries.length&&!random;$('homePendingCount').textContent=(entries.length+Number(!!random))+' 件';list.innerHTML=entries.map(e=>'<div class="log"><span>'+name(e.id)+(e.state==='ready'?' · 奖励待领':' · 探索奇遇')+'</span><div class="actions">'+(e.state==='ready'?'<button data-frontier="exploreClaim" data-serial="'+e.serial+'">领取</button>':'<button data-frontier="invite" data-serial="'+e.serial+'" '+(wordPrefs.enabled?'':'disabled')+'>开始</button><button class="secondary" data-frontier="exploreSkip" data-serial="'+e.serial+'">跳过</button>')+'</div></div>').join('')+(random?'<div class="log"><span>📚 随机学习挑战</span><div class="actions"><button id="homeRandomStart">开始</button><button class="secondary" id="homeRandomSkip">跳过</button></div></div>':'');if(random){$('homeRandomStart').onclick=()=>startQuiz('random',random);$('homeRandomSkip').onclick=()=>enqueue({kind:'randomSkip',serial:random,interval:wordPrefs.interval});}}
 function renderWorldHome(){const w=s.frontier.world;$('worldHome').innerHTML=w.open?'<strong>🌊 静水湖畔 · 营地 Lv.'+w.camp+'</strong><p class="muted">收藏 '+Object.keys(w.finds).length+'/6 · 调查 '+w.trips+' 次</p>'+(w.end?'<progress max="1000" value="0" data-start="'+w.start+'" data-end="'+w.end+'"></progress><small></small>':''):'<strong>🌊 下一站：静水湖畔</strong><p class="muted">地图碎片 '+F.lakeFragments(s)+'/6 · 样本 '+f1(Math.min(150,s.frontier.samples))+'/150</p>'}
+function pondCard(){
+ const p=s.pond,w=s.frontier.world,x=F.pondFish(p),c=F.pondCost(s);
+ const option=(action,value,label,selected=false,disabled=false)=>'<button type="button" data-pond="'+action+'" data-value="'+value+'" class="'+(selected?'':'secondary')+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+ const upgrade=c?'营地 Lv.'+c.camp+' · '+c.gold+' 金币 · '+c.wood+' 木材':'鱼塘已满级';
+ return '<div class="facility"><div class="line"><h3>🐟 鱼塘 Lv.'+p.level+'</h3>'+option('paused',!p.paused,p.paused?'继续养殖':'暂停养殖')+'</div>'+
+  '<p>'+x.name+'鱼苗 · '+(p.paused?'已暂停':'还需 '+(x.hours-p.hours)+' 小时')+' · 收获 '+x.yield+' 鱼</p><progress aria-label="鱼苗成长" value="'+p.hours+'" max="'+x.hours+'"></progress>'+
+  '<p class="muted">自动收获并免费补苗。下批养殖</p><div class="actions">'+option('choice','auto','自动',p.choice==='auto')+
+  F.fishTypes.map(y=>option('choice',y.id,y.name+' · '+(p.level<y.level?'Lv.'+y.level:y.hours+'小时 / '+y.yield+'鱼'),p.choice===y.id,p.level<y.level)).join('')+'</div>'+
+  '<p>加工前留鱼 · 与营地升级储备取较大值</p><div class="actions">'+[0,12,36].map(n=>option('keep',n,n+' 鱼',p.keep===n)).join('')+'</div>'+
+  '<p>'+upgrade+'</p>'+(c?'<div class="actions">'+option('upgrade',p.level,'升级鱼塘',false,w.camp<c.camp||s.gold<c.gold+20||s.inventory.wood<c.wood)+option('auto',!p.auto,'自动升级 · '+(p.auto?'开':'关'))+'</div><small>自动升级需同时开启庄园建设、湖畔托管和养殖，优先保留科研及营地资金。</small>':'')+'</div>';
+}
+$('worldPanel').addEventListener('click',e=>{
+ const b=e.target.closest('[data-pond]');
+ if(!b||b.disabled||busy||recovering)return;
+ const {pond:action,value}=b.dataset;
+ enqueue({kind:'pond',action,level:s.pond.level,value:action==='choice'?value:action==='keep'?Number(value):value==='true'});
+});
 function renderWorld(){const w=s.frontier.world,c=F.lakeUpgradeCost(s),auto=F.lakeAuto(s);const button=(kind,label,ready)=>'<button type="button" data-world="'+kind+'" '+(ready?'':'disabled')+'>'+label+'</button>';const count=Object.keys(w.finds).length;let body='<div class="hero-task"><strong>🏡 初始庄园　→　🌲 林间小径　→　⛰️ 山脊遗迹　→　🌊 静水湖畔</strong><p class="muted">🍄 迷雾湿地 · 后续开放</p></div><div class="facility"><div class="line"><h3>🌊 静水湖畔</h3>'+button('lakeAuto','自动开拓与调查：'+(auto?'开启':'关闭'),true)+'</div>';
  if(!w.open)body+='<p>庄园 Lv.5：'+(F.manorLevel(s)>=5?'✓':'未达成')+' · 路线测绘：'+(s.frontier.done.includes('routes')?'✓':'未完成')+'</p><p>地图碎片 '+F.lakeFragments(s)+'/6（原路线每3次探索获得1片）</p><progress max="6" value="'+F.lakeFragments(s)+'"></progress><p>开拓物资：样本150 · 木材30 · 金币1500</p>'+button('lakeOpen','建设湖畔营地',F.lakeCanOpen(s));
  else body+='<p>营地 Lv.'+w.camp+'/5 · 鱼类 '+f1(w.fish)+' · 珍珠 '+w.pearls+' · 调查 '+w.trips+' 次</p>'+(w.end?timedCard('湖畔调查',w):'<p>6小时调查：100金币、6小麦 → '+(8+2*w.camp)+'鱼、'+(1+Number(w.camp>=3))+'珍珠、8样本</p>'+button('lakeTrip','派遣调查',F.lakeTripReady(s)))+'<p>'+(w.camp>=5?'营地已满级':'升级需要 '+c.fish+'鱼、'+c.pearls+'珍珠、'+c.gold+'金币')+'</p>'+button('lakeUpgrade','升级营地',w.camp<5&&w.fish>=c.fish&&w.pearls>=c.pearls&&s.gold>=c.gold+20);
- body+='</div><h3>湖畔收藏 '+count+'/6</h3><div class="subgrid">'+Object.entries(F.lakeFinds).map(([k,name])=>'<div class="facility"><strong>'+(w.finds[k]?'✓ ':'◇ ')+name+'</strong><p class="muted">'+(w.finds[k]?'已收藏':'尚未发现')+'</p></div>').join('')+'</div><small>调查有25%概率发现未收藏物品，每4次保底；集齐后额外珍珠。湖畔与原探索独立运行。</small>';$('worldMain').innerHTML=body;}
-$('worldLink').onclick=()=>{document.querySelector('#businessNav [data-tab="frontier"]').click();$('worldPanel').scrollIntoView({block:'start'})};
+ body+='</div>'+(w.open?pondCard():'')+'<h3>湖畔收藏 '+count+'/6</h3><div class="subgrid">'+Object.entries(F.lakeFinds).map(([k,name])=>'<div class="facility"><strong>'+(w.finds[k]?'✓ ':'◇ ')+name+'</strong><p class="muted">'+(w.finds[k]?'已收藏':'尚未发现')+'</p></div>').join('')+'</div><small>调查有25%概率发现未收藏物品，每4次保底；集齐后额外珍珠。湖畔与原探索独立运行。</small>';$('worldMain').innerHTML=body;}
+$('worldLink').onclick=()=>visitFrontier('lake');
 $('worldPanel').addEventListener('click',e=>{const b=e.target.closest('[data-world]');if(b&&!b.disabled&&!busy&&!recovering)enqueue({kind:b.dataset.world,enabled:!F.lakeAuto(s)})});
 function renderTraining(){const f=s.frontier,t=f.training,el=$('homeTraining');$('homeTrainingPanel').hidden=!f.done.includes('survey');if(!f.done.includes('survey')){el.innerHTML='';return}const d=F.trainingDecision(s);el.innerHTML=(t.end?'<div class="facility"><strong>'+F.trainingName(t.kind,t.target)+'</strong><progress max="1000" value="0" data-start="'+t.start+'" data-end="'+t.end+'"></progress><small></small></div>':'<p class="muted">'+(t.auto?d.reason:'研修空闲 · 手动安排')+'</p>')+'<small>可支配 '+f1(d.extra)+' 能量 · 育种 '+Object.values(t.breeding).reduce((a,b)=>a+b,0)+'/15 · 伙伴训练 '+t.counts.pet+' 次</small>'}
 function renderTrainingMain(){const f=s.frontier,t=f.training,d=F.trainingDecision(s),opts=F.trainingOptions(s),out=$('trainingMain');if(!f.done.includes('survey')){out.innerHTML='<p class="muted">完成野外勘探科技后解锁。</p>';return}
@@ -1917,7 +2213,7 @@ function renderTrainingMain(){const f=s.frontier,t=f.training,d=F.trainingDecisi
  out.innerHTML='<div class="hero-task">'+(t.end?timedCard(F.trainingName(t.kind,t.target),t):'<strong>研修空闲</strong>')+'<p>自动研修 '+(t.auto?'开启 · '+d.reason:'关闭')+'</p><p class="muted">生产储备 '+f1(t.reserveHours*F.energyRate(s))+'（'+t.reserveHours+'小时） · 科技储备 '+f1(F.trainingResearchReserve(s))+' · 可支配 '+f1(d.extra)+'</p><button type="button" class="secondary" id="trainingSettingsLink">管家设置</button></div><div class="subgrid">'+cards+'</div><h3>作物育种</h3><div class="subgrid">'+cropCards+'</div><small>已完成：自然研修 '+t.completed+' · 伙伴训练 '+t.counts.pet+' · 作物育种 '+t.counts.crop+'</small>';
  $('trainingSettingsLink').onclick=()=>openSteward('trainingAuto');
 }
-$('homeTrainingLink').onclick=()=>{document.querySelector('#businessNav [data-tab="frontier"]').click();$('trainingPanel').scrollIntoView({block:'start'})};
+$('homeTrainingLink').onclick=()=>visitFrontier('train');
 $('trainingPanel').addEventListener('click',e=>{const b=e.target.closest('[data-training]');if(b&&!b.disabled&&!busy&&!recovering)enqueue({kind:'trainingStart',activity:b.dataset.training,target:b.dataset.target,slow:b.dataset.slow==='1'})});
 
 function wordHeartbeat(now){if(now<wordCheck)return;wordCheck=now+15000;if(!wordPrefs.enabled||!wordPrefs.interval||s.challenge.randomPending||now<s.challenge.randomAfter||now<wordNext||!$('settings').classList.contains('hidden')||!$('words').classList.contains('hidden')||busy||recovering||quiz||getPending()||document.hidden||!document.hasFocus()||document.querySelector('dialog[open]')||formDirty||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;wordNext=now+wordPrefs.interval*60000;try{makeQuiz(loadWordData(),wordPrefs.source)}catch{return}finally{wordData=null;wordProgress=null}enqueue({kind:'randomOffer'})}
@@ -2036,7 +2332,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 
 // Adventure engine. Snapshot v3 is synced inside the farm save.
 
-const AE=(function makeAdventureEngine(){
+const AE=(function makeAdventureEngine(town){
  const names=['青芽镇·启程','青芽镇·麦田','青芽镇·旧桥','青芽镇·驿站','青芽镇·守卫','幽暗森林·入口','幽暗森林·溪流','幽暗森林·木屋','幽暗森林·荆棘','幽暗森林·营地','幽暗森林·巨木','幽暗森林·树灵'];
  const skills=[['fire','烈焰剑','学习伤害 +20%/级'],['thunder','雷鸣','每5词追加60伤害/级'],['ice','冰霜','所有伤害 +8%/级'],['pet','召唤','自动攻击 +5/级'],['sword','剑术','自动伤害 +25%/级'],['scholar','学者','新词攻击 +35%/级'],['star','星辰','每10词技能 +100/级'],['loot','寻宝','每击败怪物额外1材料/级']];
  const ids=skills.map(k=>k[0]),n=(v,max=1e12)=>Math.max(0,Math.min(max,Math.floor(Number.isFinite(v)?v:0)));
@@ -2048,12 +2344,16 @@ const AE=(function makeAdventureEngine(){
  function cleanSnap(o){return {stage:n(o?.stage,11),wave:n(o?.wave,4),hp:n(o?.hp,10000000),enemy:n(o?.enemy,3),skills:skillmap(o?.skills),choices:[...new Set(Array.isArray(o?.choices)?o.choices.filter(k=>ids.includes(k)):[])].slice(0,3),leg:n(o?.leg,2),roundWords:n(o?.roundWords),roundLoot:n(o?.roundLoot),roundKills:n(o?.roundKills),finished:o?.finished===true}}
  function normalize(old,now=Date.now()){
   const a={v:3,seed:n(old?.seed,4294967295)||((now>>>0)||1),mode:old?.mode==='endless'?'endless':'story',xp:n(old?.xp),loot:n(old?.loot),gear:n(old?.gear,100),words:n(old?.words),clears:n(old?.clears),round:n(old?.round),storyDone:old?.storyDone===true,storyProgress:n(old?.storyProgress,12),paused:old?.paused===true,bank:n(old?.bank),autoSkill:old?.autoSkill!==false,autoTrain:old?.autoTrain===true,autoRound:old?.autoRound!==false,reserve:n(old?.reserve??20,1000000),last:n(old?.last,now)||now,story:null,run:null,reports:[],...cleanSnap(old)};
-  if(old?.v===3){a.story=old.story?cleanSnap(old.story):null;a.run=old.run?cleanSnap(old.run):null;a.reports=(Array.isArray(old.reports)?old.reports:[]).slice(0,12).map(r=>({round:n(r.round),words:n(r.words),loot:n(r.loot),kills:n(r.kills),at:n(r.at,now)}));}
+  if(old?.v===3){a.story=old.story?cleanSnap(old.story):null;a.run=old.run?cleanSnap(old.run):null;a.reports=(Array.isArray(old.reports)?old.reports:[]).slice(0,12).map(r=>({round:n(r.round),words:n(r.words),loot:n(r.loot),kills:n(r.kills),at:n(r.at,now),farm:n(r.farm)}));}
   else if(old){const legacy=o=>{const q=cleanSnap(o);q.skills[['fire','sword','loot'][n(o?.perk,2)]]=n(o?.buff,3);return q};Object.assign(a,legacy(old));a.story=old.story?legacy(old.story):null;a.run=old.run?legacy(old.run):null;a.storyProgress=a.storyDone?12:a.mode==='story'?a.stage:n(a.story?.stage,11);}
   if(a.mode==='story')a.storyProgress=Math.max(a.storyProgress,a.stage);if(a.storyDone)a.storyProgress=12;
+  a.xpCarry=n(old?.xpCarry,199);
+  // Legacy progress sets the starting point. Never replay old reports.
+  a.farm={story:n(old?.farm?.story??a.storyProgress,12),runs:n(old?.farm?.runs),paid:n(old?.farm?.paid)};
   a.hp=Math.max(1,Math.min(a.hp||maxHP(a),maxHP(a)));return a;
  }
- function train(a,automatic=false){let count=0;while(a.gear<100&&a.loot-(automatic?a.reserve:0)>=10+5*a.gear){a.loot-=10+5*a.gear;a.gear++;count++;if(!automatic)break}return count}
+ function gearCost(a){return Math.ceil((10+5*a.gear)*(200-town('guild'))/200)}
+ function train(a,automatic=false){let count=0;while(a.gear<100&&a.loot-(automatic?a.reserve:0)>=gearCost(a)){a.loot-=gearCost(a);a.gear++;count++;if(!automatic)break}return count}
  function choices(a){const pool=ids.filter(k=>a.skills[k]<3);const out=[];while(pool.length&&out.length<3)out.push(pool.splice(rng(a,pool.length),1)[0]);a.choices=out}
  function pick(a,k){if(!a.choices.includes(k)||a.skills[k]>=3)return false;a.skills[k]++;a.choices=[];return true}
  function autoPick(a){const pref=['fire','thunder','star','ice','loot','scholar','pet','sword'];const k=pref.find(k=>a.choices.includes(k));return k?pick(a,k):false}
@@ -2064,7 +2364,10 @@ const AE=(function makeAdventureEngine(){
   let left=n(amount),kills=0,notice='';
   if(a.paused||a.choices.length||a.finished){a.bank+=left;return {kills,notice}}
   for(let guard=0;left>=a.hp&&guard<150;guard++){
-   left-=a.hp;kills++;a.xp+=8;gain(a,2+a.skills.loot);if(a.mode==='endless')a.roundKills++;a.wave++;
+   left-=a.hp;kills++;
+   a.xpCarry+=8*town('school');
+   a.xp+=8+Math.floor(a.xpCarry/200);a.xpCarry%=200;
+   gain(a,2+a.skills.loot);if(a.mode==='endless')a.roundKills++;a.wave++;
    if(a.wave>=5){
     a.wave=0;a.clears++;gain(a,8);
     if(a.mode==='story'){
@@ -2072,7 +2375,7 @@ const AE=(function makeAdventureEngine(){
      if(a.stage===11){a.storyDone=true;switchMode(a,'endless');notice='主线全部通关 · 开启随机远征';}
      else {a.stage++;choices(a);if(a.autoSkill)autoPick(a)}
     }else if(a.leg===2){
-     gain(a,12);a.reports.unshift({round:a.round,words:a.roundWords,loot:a.roundLoot,kills:a.roundKills,at:now});a.reports=a.reports.slice(0,12);a.finished=true;notice='远征完成 · 第'+a.round+'轮';
+     gain(a,12);a.farm.runs++;a.reports.unshift({farm:a.farm.runs,round:a.round,words:a.roundWords,loot:a.roundLoot,kills:a.roundKills,at:now});a.reports=a.reports.slice(0,12);a.finished=true;notice='远征完成 · 第'+a.round+'轮';
      if(a.autoRound)newRound(a);
     }else{a.leg++;const limit=Math.max(1,Math.min(12,a.storyProgress+1)),prev=a.stage;a.stage=rng(a,limit);if(limit>1&&a.stage===prev)a.stage=(prev+1)%limit;choices(a);if(a.autoSkill)autoPick(a);notice='远征第 '+(a.leg+1)+' 关'}
    }
@@ -2082,11 +2385,11 @@ const AE=(function makeAdventureEngine(){
   if(left>=a.hp){a.bank+=left;left=0}
   a.hp=Math.max(1,a.hp-left);if(a.autoTrain)train(a,true);return {kills,notice}
  }
- function damage(a,base,isWord=false,isNew=false){const s=a.skills;let d=base;if(isWord){d*=1+.2*s.fire+(isNew?.35*s.scholar:0);if(a.words%5===0)d+=60*s.thunder+(s.fire&&s.thunder?80:0);if(a.words%10===0)d+=200+100*s.star+(s.scholar&&s.star?150:0)}else{d=(d+5*s.pet)*(1+.25*s.sword)+(s.pet&&s.sword?10:0)}return Math.max(1,Math.round(d*(1+.05*a.gear+Math.min(1,(level(a)-1)*.025)+.08*s.ice)))}
+ function damage(a,base,isWord=false,isNew=false){const s=a.skills;let d=base;if(isWord){d*=1+.2*s.fire+(isNew?.35*s.scholar:0);if(a.words%5===0)d+=60*s.thunder+(s.fire&&s.thunder?80:0);if(a.words%10===0)d+=200+100*s.star+(s.scholar&&s.star?150:0)}else{d=(d+5*s.pet)*(1+.25*s.sword)+(s.pet&&s.sword?10:0)}return Math.max(1,Math.round(d*(isWord?1+town("library")/200:1)*(1+.05*a.gear+Math.min(1,(level(a)-1)*.025)+.08*s.ice)))}
  function learn(a,correct,isNew,now){a.words++;if(a.mode==='endless')a.roundWords++;const d=damage(a,correct?150:100,true,isNew);return {...hit(a,d,now),damage:d}}
  function drain(a,now){if(a.paused||a.choices.length||a.finished||!a.bank)return {kills:0,notice:''};const d=Math.min(a.bank,Math.max(100,maxHP(a)));a.bank-=d;return hit(a,d,now)}
- return {names,skills,normalize,level,maxHP,train,pick,autoPick,newRound,switchMode,hit,damage,learn,drain};
-})();
+ return {gearCost,names,skills,normalize,level,maxHP,train,pick,autoPick,newRound,switchMode,hit,damage,learn,drain};
+})(id=>F.townLevel(s,id));
 const ADV_NAMES=AE.names,ADV_ENEMIES=['史莱姆','荆棘兽','晶石精灵','树灵'];
 const ADV_STORY=['镇长：把信送到森林驿站。','麦田里出现了史莱姆。','桥下发现信使徽章。','驿站只剩一张旧地图。','守卫：森林深处有异动。','林间传来神秘声音。','溪边发现信使足迹。','木屋里留下半封信。','荆棘后藏着古老路标。','商人：树灵守着信件。','巨木间浮现一道光。','树灵：愿知识照亮远方。'];
 let adv=null,advOwner='',advMeta=null,advOn=false,advVisual=true,advLinked=true,advFrame=0,advHit=0,advDamage=0,advTravel=0,advNotice='',advSyncBusy=false,advNext=0,advTick=0,advStatus='',profileEpoch=0,advInitial=false;
@@ -2094,7 +2397,20 @@ const advKey=(suffix='state')=>WORD_PREFIX+advOwner+'.adventure.v3.'+suffix;
 function advMax(){return AE.maxHP(adv)}
 function advLevel(){return AE.level(adv)}
 function advResetOwner(){profileEpoch++;advOwner='';adv=null;advMeta=null;advSyncBusy=false;advNext=0;advStatus='';advInitial=false;if($('advLobby').open)$('advLobby').close()}
-function advPersist(){if(!adv||!advOwner)return;try{localStorage.setItem(advKey(),JSON.stringify({state:adv,meta:advMeta,visual:advVisual,linked:advLinked}))}catch{advStatus='本机保存失败 · 请勿关闭页面'}}
+function advPersist(){
+ if(!adv||!advOwner)return;
+ const write=()=>localStorage.setItem(advKey(),JSON.stringify({state:adv,meta:advMeta,visual:advVisual,linked:advLinked}));
+ try{
+  // Journal the pending reward first. On restart the farm receipt covers
+  // a crash between these two localStorage writes.
+  write();
+  if(!session&&storage&&advOwner==='local'&&(adv.storyProgress>adv.farm.story||adv.farm.runs>adv.farm.paid)){
+   const old={...adv.farm};
+   F.settleAdventure(s,adv);
+   if(cache())write();else adv.farm=old;
+  }
+ }catch{advStatus='本机保存失败 · 请勿关闭页面'}
+}
 function advLoad(){if(advOwner===wordProfile&&adv)return;advOwner=wordProfile;advNotice='';let local,old;try{local=JSON.parse(localStorage.getItem(advKey())||'null');old=JSON.parse(localStorage.getItem(wordStorage('adventure.v1'))||'null')}catch{}adv=AE.normalize(local?.state||old);advMeta={base:Number.isSafeInteger(local?.meta?.base)?local.meta.base:null,dirty:local?.meta?.dirty===true||(!local&&!!old),gen:Number.isSafeInteger(local?.meta?.gen)?local.meta.gen:0,pending:local?.meta?.pending||null,conflict:local?.meta?.conflict||null,confirmed:local?.meta?.confirmed||0,inbox:Array.isArray(local?.meta?.inbox)?local.meta.inbox.filter(x=>typeof x?.correct==='boolean'&&typeof x?.isNew==='boolean'):[]};advVisual=local?.visual!==false;advLinked=local?.linked!==false;advStatus=session?(advMeta.conflict?'冒险存档有冲突':advMeta.dirty?'冒险待同步':'冒险等待云端确认'):'冒险本机保存';advInitial=!!session&&!advMeta.dirty&&!advMeta.conflict;if(!session||advMeta.dirty)advOfflineTraining();advPersist();advUI()}
 function advOfflineTraining(){const now=Date.now(),hours=Math.min(168,Math.max(0,Math.floor((now-adv.last)/3600000)));if(hours){adv.xp+=hours*2;advNotice='公会离线训练 +'+hours*2+' 经验';advSave()}}
 function advWaiting(){return !!session&&!advMeta.conflict&&(advInitial||(advMeta.base===null&&!advMeta.dirty))}
@@ -2116,6 +2432,11 @@ function advAck(remote){
  if(advMeta.pending?.id!==remote.commit)return;
  advMeta.base=remote.rev;
  advMeta.dirty=advMeta.gen!==advMeta.pending.gen;
+ if(remote.state.farm){
+  const receipt=remote.state.farm;
+  adv.farm.story=receipt.story;adv.farm.paid=receipt.paid;
+  adv.farm.runs=Math.max(adv.farm.runs,receipt.paid);
+ }
  advMeta.pending=null;
  advConfirmed()
 }
@@ -2155,9 +2476,9 @@ function showBattle(visible){
  $('advPanel').hidden=!visible;
  $('challengeDialog').classList.toggle('battle-visible',visible);
 }
-function advUI(){if(!adv)return;const mode=adv.mode==='story'?'主线':'远征 '+adv.round+' · '+(adv.leg+1)+'/3';const skills=AE.skills.filter(x=>adv.skills[x[0]]).map(x=>x[1]+' '+adv.skills[x[0]]).join(' · ');const status=(authNeedsLogin&&session?'登录已过期 · 请重新验证（进度已保留）':advStatus)+(advMeta?.inbox?.length?' · '+advMeta.inbox.length+'词待应用':'')+(advMeta?.confirmed?' · '+new Date(advMeta.confirmed).toLocaleTimeString():'');$('advStage').textContent=mode+' · '+ADV_NAMES[adv.stage]+' '+(adv.wave+1)+'/5';$('advStats').textContent='Lv.'+advLevel()+' · +'+adv.gear;$('advHP').max=advMax();$('advHP').value=adv.hp;$('advStory').textContent=(adv.finished?'本轮完成 · ':advNotice||ADV_STORY[adv.stage])+' · HP '+adv.hp+'/'+advMax();$('advBuff').textContent=skills||'尚无技能';$('advBuff').title=skills;$('advPause').textContent=adv.paused?'继续':'暂停';$('advMode').textContent=adv.finished&&adv.mode==='endless'?'下一轮':adv.mode==='story'?'随机远征':'返回主线';$('advTrain').textContent=adv.gear>=100?'满级':'强化 '+(10+adv.gear*5);$('advTrain').disabled=advWaiting()||adv.gear>=100||adv.loot<10+adv.gear*5;$('advPause').disabled=advWaiting();$('advMode').disabled=advWaiting();showBattle(advOn&&advVisual);$('advView').textContent=advVisual&&advLinked?'隐藏战斗':'显示战斗';$('advView').disabled=!advLinked;$('advView').setAttribute('aria-pressed',String(advVisual&&advLinked));$('advLink').setAttribute('aria-pressed',String(advLinked));$('advLink').textContent=advLinked?'背词攻击：开':'背词攻击：关';$('advQuizSync').textContent=(adv.choices.length?'待选技能 · ':'')+(adv.bank?'待释放 '+adv.bank+' · ':'')+status;$('advHomeStatus').textContent='勇者 Lv.'+advLevel()+' · 主线 '+adv.storyProgress+'/12 · '+status;$('advFocusHome').classList.toggle('active',!advVisual);$('advVisualHome').classList.toggle('active',advVisual);
+function advUI(){if(!adv)return;const mode=adv.mode==='story'?'主线':'远征 '+adv.round+' · '+(adv.leg+1)+'/3';const skills=AE.skills.filter(x=>adv.skills[x[0]]).map(x=>x[1]+' '+adv.skills[x[0]]).join(' · ');const status=(authNeedsLogin&&session?'登录已过期 · 请重新验证（进度已保留）':advStatus)+(advMeta?.inbox?.length?' · '+advMeta.inbox.length+'词待应用':'')+(advMeta?.confirmed?' · '+new Date(advMeta.confirmed).toLocaleTimeString():'');$('advStage').textContent=mode+' · '+ADV_NAMES[adv.stage]+' '+(adv.wave+1)+'/5';$('advStats').textContent='Lv.'+advLevel()+' · +'+adv.gear;$('advHP').max=advMax();$('advHP').value=adv.hp;$('advStory').textContent=(adv.finished?'本轮完成 · ':advNotice||ADV_STORY[adv.stage])+' · HP '+adv.hp+'/'+advMax();$('advBuff').textContent=skills||'尚无技能';$('advBuff').title=skills;$('advPause').textContent=adv.paused?'继续':'暂停';$('advMode').textContent=adv.finished&&adv.mode==='endless'?'下一轮':adv.mode==='story'?'随机远征':'返回主线';$('advTrain').textContent=adv.gear>=100?'满级':'强化 '+(AE.gearCost(adv));$('advTrain').disabled=advWaiting()||adv.gear>=100||adv.loot<AE.gearCost(adv);$('advPause').disabled=advWaiting();$('advMode').disabled=advWaiting();showBattle(advOn&&advVisual);$('advView').textContent=advVisual&&advLinked?'隐藏战斗':'显示战斗';$('advView').disabled=!advLinked;$('advView').setAttribute('aria-pressed',String(advVisual&&advLinked));$('advLink').setAttribute('aria-pressed',String(advLinked));$('advLink').textContent=advLinked?'背词攻击：开':'背词攻击：关';$('advQuizSync').textContent=(adv.choices.length?'待选技能 · ':'')+(adv.bank?'待释放 '+adv.bank+' · ':'')+status;$('advHomeStatus').textContent='勇者 Lv.'+advLevel()+' · 主线 '+adv.storyProgress+'/12 · '+status;$('advFocusHome').classList.toggle('active',!advVisual);$('advVisualHome').classList.toggle('active',advVisual);
  const el=$('advChoices');el.hidden=!adv.choices.length;const key=adv.choices.join(',');if(el.dataset.key!==key){el.dataset.key=key;el.replaceChildren();for(const id of adv.choices){const k=AE.skills.find(x=>x[0]===id),b=document.createElement('button');b.type='button';b.textContent=k[1]+' · '+k[2];b.onclick=()=>advChoose(id);el.append(b)}}
- if($('advLobby').open){$('advLobbyStats').textContent='勇者 Lv.'+advLevel()+' · 经验 '+adv.xp+' · 材料 '+adv.loot+' · 累计 '+adv.words+' 词';$('advLobbySync').textContent=status;$('advReauth').classList.toggle('hidden',!session||!authNeedsLogin);$('advSyncNow').disabled=advSyncBusy;$('advSyncNow').textContent=advSyncBusy?'正在同步…':'同步冒险';$('advConflict').hidden=!advMeta.conflict;$('advGearInfo').textContent='装备 +'+adv.gear+' · 伤害 +'+adv.gear*5+'% · 下级 '+(10+adv.gear*5)+' 材料';$('advLobbyTrain').disabled=advWaiting()||adv.gear>=100||adv.loot<10+adv.gear*5;for(const id of ['advAutoTrain','advAutoSkill','advAutoRound','advReserve','advLobbyRun'])$(id).disabled=advWaiting();$('advAutoTrain').checked=adv.autoTrain;$('advAutoSkill').checked=adv.autoSkill;$('advAutoRound').checked=adv.autoRound;if(document.activeElement!==$('advReserve'))$('advReserve').value=adv.reserve;$('advLobbyStory').disabled=advWaiting()||adv.storyDone;$('advNewRound').disabled=advWaiting()||adv.mode!=='endless';$('advMap').replaceChildren(...ADV_NAMES.map((name,i)=>{const e=document.createElement('span');e.className=i<adv.storyProgress?'done':i===adv.storyProgress?'current':'locked';e.textContent=(i<adv.storyProgress?'✓ ':i===adv.storyProgress?'▶ ':'🔒 ')+name;return e}));$('advLobbyChoices').replaceChildren(...(adv.choices.length?adv.choices.map(id=>{const k=AE.skills.find(x=>x[0]===id),b=document.createElement('button');b.type='button';b.textContent=k[1]+' · '+k[2];b.onclick=()=>advChoose(id);return b}):[document.createTextNode('暂无待选技能')]));$('advReports').replaceChildren(...(adv.reports.length?adv.reports.map(x=>{const p=document.createElement('p');p.textContent='第 '+x.round+' 轮 · '+x.words+' 词 · '+x.kills+' 敌 · '+x.loot+' 材料';return p}):[document.createTextNode('完成远征后显示战报')]))}
+ if($('advLobby').open){$('advLobbyStats').textContent='勇者 Lv.'+advLevel()+' · 经验 '+adv.xp+' · 材料 '+adv.loot+' · 累计 '+adv.words+' 词';$('advLobbyStats').textContent+='。城镇加成 · 学习攻击 +'+F.townLevel(s,'library')/2+'% · 击败经验 +'+F.townLevel(s,'school')/2+'% · 强化费用 −'+F.townLevel(s,'guild')/2+'%。首通每关 30 金币、2 木材，每 3 关另得熟练药剂。完整远征每轮 4 金币、1 木材，每 20 轮另得丰收药剂。'+(adv.storyProgress>adv.farm.story||adv.farm.runs>adv.farm.paid?'奖励待同步入库':'');$('advLobbySync').textContent=status;$('advReauth').classList.toggle('hidden',!session||!authNeedsLogin);$('advSyncNow').disabled=advSyncBusy;$('advSyncNow').textContent=advSyncBusy?'正在同步…':'同步冒险';$('advConflict').hidden=!advMeta.conflict;$('advGearInfo').textContent='装备 +'+adv.gear+' · 伤害 +'+adv.gear*5+'% · 下级 '+(AE.gearCost(adv))+' 材料';$('advLobbyTrain').disabled=advWaiting()||adv.gear>=100||adv.loot<AE.gearCost(adv);for(const id of ['advAutoTrain','advAutoSkill','advAutoRound','advReserve','advLobbyRun'])$(id).disabled=advWaiting();$('advAutoTrain').checked=adv.autoTrain;$('advAutoSkill').checked=adv.autoSkill;$('advAutoRound').checked=adv.autoRound;if(document.activeElement!==$('advReserve'))$('advReserve').value=adv.reserve;$('advLobbyStory').disabled=advWaiting()||adv.storyDone;$('advNewRound').disabled=advWaiting()||adv.mode!=='endless';$('advMap').replaceChildren(...ADV_NAMES.map((name,i)=>{const e=document.createElement('span');e.className=i<adv.storyProgress?'done':i===adv.storyProgress?'current':'locked';e.title='首通 30 金币、2 木材'+((i+1)%3?'':'、熟练药剂 ×1');e.textContent=(i<adv.storyProgress?'✓ ':i===adv.storyProgress?'▶ ':'🔒 ')+name;return e}));$('advLobbyChoices').replaceChildren(...(adv.choices.length?adv.choices.map(id=>{const k=AE.skills.find(x=>x[0]===id),b=document.createElement('button');b.type='button';b.textContent=k[1]+' · '+k[2];b.onclick=()=>advChoose(id);return b}):[document.createTextNode('暂无待选技能')]));$('advReports').replaceChildren(...(adv.reports.length?adv.reports.map(x=>{const p=document.createElement('p');p.textContent='第 '+x.round+' 轮 · '+x.words+' 词 · '+x.kills+' 敌 · '+x.loot+' 材料'+(x.farm?' · 4 金币、1 木材'+(x.farm%20?'':'、丰收药剂 ×1')+(x.farm>adv.farm.paid?'（待入库）':''):'');return p}):[document.createTextNode('完成远征后显示战报')]))}
 }
 function advModeUI(visual){advVisual=visual;advPersist();advUI();if(advOn&&advVisual&&!advFrame&&!document.hidden)advFrame=requestAnimationFrame(advDraw);if(!advVisual&&advFrame){cancelAnimationFrame(advFrame);advFrame=0}}
 function advBegin(){advLoad();advOn=advLinked;advUI();if(advOn&&advVisual&&!advFrame)advFrame=requestAnimationFrame(advDraw);advTick=Date.now();void advSync(true)}
