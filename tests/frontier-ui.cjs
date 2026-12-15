@@ -28,6 +28,7 @@ const key='word-farm.save.v1',advKey='word-farm.words.v1.local.adventure.v3.stat
   const saved=()=>p.evaluate(k=>JSON.parse(localStorage[k]),key);
   assert.equal((await saved()).gold,4034);
   await p.reload();assert.equal((await saved()).gold,4034);
+  assert.match(await p.innerText('#boostTime'),/基础生产/);
   await p.tap('#homeTrainingLink');
   assert(await p.isVisible('#trainingPanel'));
   assert.match(await p.innerText('#frontierNext'),/积攒/);
