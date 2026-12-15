@@ -83,6 +83,8 @@ function mature(){
  s.frontier.world.fish=0;s.levels.fishery=s.levels.sawmill=0;s.auto=true;
  assert(!F.priority(s).some(b=>b.id==='fishery'));
  const wood=F.processors.find(b=>b.id==='sawmill');
+ assert.equal(F.buildTarget(s,wood).gold,wood.base+20);
+ s.frontier.world.auto=true;s.frontier.visits.forest=18;
  const target=F.buildTarget(s,wood);
  assert(target.gold>=wood.base+1520&&target.wood>=wood.wood+30);
  s.gold=wood.base+20;F.settle(s,start+F.STEP);

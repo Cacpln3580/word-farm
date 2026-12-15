@@ -108,6 +108,9 @@ function careFarm(){
  f.done.push('hatchery');assert.equal(F.careBudget(s).samples,32);
  f.queue=['camp'];assert.equal(F.careBudget(s).samples,44);
  f.done.push('camp','routes');f.queue=[];s.study=2000;
+ assert.equal(F.careBudget(s).samples,32); // no map or automation
+ f.visits.forest=18;f.world.auto=false;assert.equal(F.careBudget(s).samples,32);
+ f.world.auto=true;
  assert.equal(F.careBudget(s).samples,182);
  assert.match(F.commissionDecision(s,F.orders[0],s.last).reason,/今日已完成/);
  assert.match(F.commissionDecision(s,F.orders[2],s.last).reason,/精细加工/);
@@ -145,3 +148,34 @@ function careFarm(){
  F.settle(s,s.last+day);assert.equal(f.samples,samples);
 }
 console.log('PASS budgets, shortages, rotation, manual actions, migration, cooldown, offline caps and one daily payment');
+
+// A steady trickle used to disappear into production before the first nature job.
+{
+ const s=F.fresh(start),f=s.frontier;
+ f.done=['survey'];f.training.auto=true;
+ for(let i=0;i<22;i++){
+  for(let n=1;n<=10;n++){
+   const t=start+i*day+n*hour;
+   F.addStudy(s,F.day(t),n,n,t);
+  }
+  F.settle(s,start+(i+1)*day);
+ }
+ assert(f.training.completed>0);assert(s.totalSales>0);
+ f.training.auto=false;assert.equal(F.productionBudget(s),0);
+}
+{
+ // Feeding can afford 8 sooner, but must not starve a pending 36-sample order.
+ const s=careFarm(),f=s.frontier;
+ f.samples=20;f.care.turn=2;f.commissions.auto=true;
+ f.done.push('camp','routes','crops','craft','tools','ecology');
+ f.mode='smart';f.stock.crystal=40;f.stock.essence=12;
+ for(let i=0;i<12;i++){
+  f.samples+=3;F.settle(s,s.last+F.STEP);
+ }
+ assert.equal(f.commissions.count,1);assert.equal(f.samples,20);
+ assert.equal(f.stock.essence,8);assert.equal(f.pets.xp,0);
+ f.samples+=8;F.settle(s,s.last+F.STEP);assert.equal(f.pets.xp,4);
+ f.stock.essence=0;f.stock.crystal=0;
+ assert(!F.sampleGoal(s,s.last));
+}
+console.log('PASS fractional daily energy, active commissioning savings and release');
