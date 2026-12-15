@@ -164,6 +164,18 @@
 @media(max-height:620px){
  #challengeDialog:not(.battle-visible) .quiz-options button{font-size:1.0625rem;padding:8px 12px}
 }
+
+#frontierDesk{padding:14px;background:linear-gradient(140deg,#fffef9 25%,#edf3e6)}
+#frontierDesk h2{margin:0;font-size:1rem}
+#frontierNav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+#frontierNav button{padding:9px 2px;font-size:14px;color:var(--green);border:1px solid #d4dfcd;background:var(--paper);font-weight:650}
+#frontierNav button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+#frontierNav small{display:block;font-weight:400;font-size:12px;color:inherit;opacity:.9;margin-top:3px}
+#frontierNav button:focus-visible{outline:3px solid #b88a35;outline-offset:1px}
+#frontierNext{font-size:13px;color:var(--green);overflow-wrap:anywhere}
+#frontierNext:before{content:'下一步';color:var(--muted);margin-right:9px}
+#worldMain .facility+.facility{margin-top:12px}
+@media(max-width:750px){#frontierNav{grid-template-columns:repeat(3,minmax(0,1fr))}#frontierDesk{padding:11px}#frontierNav button{font-size:13px}}
 </style></head><body><main><header><div><h1>🌿 词野</h1><div class="muted">自动庄园 · WORD FARM v0.11.2</div></div><div class="account-head"><button type="button" class="secondary account-name" id="accountName" title="账户设置">本地玩家</button><div class="pill" id="status">管家托管中</div></div></header>
 <section class="hero"><div class="line"><h2 id="stage">庄园发展</h2><span class="muted" id="dayCount"></span></div><p id="desc">你的庄园不需要你亲自播种。</p><div class="bar"><i id="progress"></i></div><small id="milestone"></small><p id="buildGoal" class="build-goal"></p></section>
 <div class="stats"><div class="stat"><span>🪙 庄园金币</span><strong id="gold">—</strong><small>自动出售剩余物资</small></div><div class="stat"><span>⚡ 学习能量</span><strong id="energy">—</strong><small id="boostTime">—</small></div><div class="stat"><span id="studyLabel">今日学识</span><strong id="study">—</strong><small id="totalWords">—</small></div><div class="stat"><span>🏡 已建设施</span><strong id="facilityCount">—</strong><small id="nextTick">—</small></div></div>
@@ -231,22 +243,34 @@
  <div role="status" id="processingMsg"></div>
 </div><div class="subgrid" id="facilities" style="margin-top:12px"></div></div><div class="panel"><h2>仓库</h2><p class="muted">优先储备下游加工所需原料，余量自动出售；不用手动收获。</p><div class="resource-grid" id="inventory" style="margin-top:10px"></div></div></section>
 <section id="frontier" class="tab hidden">
- <div class="panel">
+ <div class="panel" id="frontierDesk">
+  <div class="line"><h2>探索进度</h2><small id="frontierBalance"></small></div>
+  <nav id="frontierNav" aria-label="探索分区">
+   <button type="button" data-area-link="trip" aria-pressed="true">探索补给<small></small></button>
+   <button type="button" data-area-link="tech" aria-pressed="false">科技研究<small></small></button>
+   <button type="button" data-area-link="pet" aria-pressed="false">伙伴孵化<small></small></button>
+   <button type="button" data-area-link="train" aria-pressed="false">长期研修<small></small></button>
+   <button type="button" data-area-link="order" aria-pressed="false">庄园委托<small></small></button>
+   <button type="button" data-area-link="lake" aria-pressed="false">静水湖畔<small></small></button>
+  </nav>
+  <div id="frontierNext"></div>
+ </div>
+ <div data-area="trip" class="panel">
   <h2>🧭 庄园探索</h2>
   <div id="expeditionStatus" class="hero-task"></div>
   <div id="trailList" class="subgrid"></div>
   <div id="expeditionLoot"></div>
   <details class="rules"><summary>探索与奇遇规则</summary><p>基础奖励最多积累五笔。待处理奇遇达到五笔后，探索和基础领奖照常进行。奇遇答对每题加 0.5 样本及 0.5 区域材料。</p></details>
  </div>
- <div class="panel"><h2>🧺 生态仓库</h2><div id="ecoStock" class="resource-grid"></div></div>
- <div class="panel"><h2>🎒 补给制作</h2><div id="ecoRecipes" class="subgrid"></div></div>
- <div class="panel"><h2>🔬 科技研究</h2><div id="researchStatus" class="hero-task"></div><div id="researchList" class="subgrid"></div><details class="rules" id="researchHistory"><summary id="researchHistorySummary">已完成科技</summary><div id="researchDone" class="subgrid"></div></details>
+ <div data-area="trip" class="panel"><h2>🧺 生态仓库</h2><div id="ecoStock" class="resource-grid"></div></div>
+ <div data-area="trip" class="panel"><h2>🎒 补给制作</h2><div id="ecoRecipes" class="subgrid"></div></div>
+ <div data-area="tech" hidden class="panel"><h2>🔬 科技研究</h2><div id="researchStatus" class="hero-task"></div><div id="researchList" class="subgrid"></div><details class="rules" id="researchHistory"><summary id="researchHistorySummary">已完成科技</summary><div id="researchDone" class="subgrid"></div></details>
   <details class="rules"><summary>研究规则</summary><p>每次研究一项。可把研究加入队列，前置科技会一起加入。自动研究保留管家设置中的能量，手动研究可动用这部分储备。</p></details>
  </div>
- <div class="panel" id="worldPanel"><h2>🌍 世界开拓</h2><div id="worldMain"></div><p id="worldMsg" class="toast" role="status"></p></div><div class="panel" id="trainingPanel"><h2>🌱 长期研修</h2><div id="trainingMain"></div><p id="trainingStatusMsg" role="status" class="toast"></p></div><div class="panel"><h2>🐾 伙伴与孵化</h2><div id="petStatus" class="hero-task"></div><div class="actions"><button class="secondary" id="hatchAuto" type="button">自动孵化</button><button class="secondary" id="feedSettings" type="button">喂养设置</button></div><div id="petCards" class="subgrid"></div>
+ <div data-area="lake" hidden class="panel" id="worldPanel"><h2>🌍 世界开拓</h2><div id="worldMain"></div><p id="worldMsg" class="toast" role="status"></p></div><div data-area="train" hidden class="panel" id="trainingPanel"><h2>🌱 长期研修</h2><div id="trainingMain"></div><p id="trainingStatusMsg" role="status" class="toast"></p></div><div data-area="pet" hidden class="panel"><h2>🐾 伙伴与孵化</h2><div id="petStatus" class="hero-task"></div><div class="actions"><button class="secondary" id="hatchAuto" type="button">自动孵化</button><button class="secondary" id="feedSettings" type="button">喂养设置</button></div><div id="petCards" class="subgrid"></div>
   <details class="rules"><summary>伙伴规则</summary><p>找到蛋后研究孵化技术。一次孵化一只，离线也继续。四只伙伴共享培养等级，并各有亲密度。伙伴孵化后可随行，每趟最多一只。培养可随时进行。</p></details>
  </div>
- <div class="panel"><h2>📜 庄园委托</h2><p id="commissionStatus"></p><div class="actions"><button class="secondary" id="commissionAuto" type="button">自动委托：关闭</button></div><div id="commissionCards" class="subgrid"></div>
+ <div data-area="order" hidden class="panel"><h2>📜 庄园委托</h2><p id="commissionStatus"></p><div class="actions"><button class="secondary" id="commissionAuto" type="button">自动委托：关闭</button></div><div id="commissionCards" class="subgrid"></div>
   <details class="rules"><summary>委托规则</summary><p>每项委托每天可完成一次，按北京时间刷新。声望永久累计，解锁探索额外奖励；自动委托按各任务的解锁条件执行，预留下一项科技、新区开拓、孵化和研修所需物资，不再等待全部科技完成。</p></details>
  </div>
 </section>
@@ -1531,7 +1555,7 @@ function goIndustry(id){document.querySelector('#businessNav [data-tab="industry
 $('homeIndustryLink').onclick=()=>goIndustry();
 $('homeCycles').addEventListener('click',e=>{const b=e.target.closest('[data-facility]');if(b)goIndustry(b.dataset.facility)});
 $('homeCycles').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const b=e.target.closest('[data-facility]');if(b){e.preventDefault();e.stopPropagation();goIndustry(b.dataset.facility)}}});
-$('homeFrontierLink').onclick=()=>document.querySelector('[data-tab="frontier"]').click();
+$('homeFrontierLink').onclick=()=>visitFrontier('trip');
 function homeRing(icon,label,timing){
  return '<div class="home-tile"><div class="home-ring" '+timing+'><span aria-hidden="true">'+icon+'</span></div><strong>'+label+'</strong><small></small></div>';
 }
@@ -1835,7 +1859,41 @@ let inviteReceipt=null;
   stewardDirty=false;
   await enqueue(op);
  };
+ function selectFrontier(area){
+  for(const el of $('frontier').querySelectorAll('[data-area]'))el.hidden=el.dataset.area!==area;
+  for(const b of $('frontierNav').children)b.setAttribute('aria-pressed',String(b.dataset.areaLink===area));
+  $('frontierMsg').textContent='';
+  renderFrontierDesk();
+  paintCycles();
+ }
+ function visitFrontier(area){
+  document.querySelector('#businessNav [data-tab="frontier"]').click();
+  selectFrontier(area);
+  $('frontierDesk').scrollIntoView({block:'start'});
+ }
+ $('frontierNav').onclick=e=>{
+  const b=e.target.closest('[data-area-link]');
+  if(b)selectFrontier(b.dataset.areaLink);
+ };
+ function renderFrontierDesk(){
+  const f=s.frontier,w=f.world,p=f.pets,t=f.training,ready=f.loot.filter(e=>e.state==='ready').length;
+  const info={
+   trip:[ready?'待领 '+ready:f.trip?'探索中':'待派遣',ready?'领取行程奖励':explorationSummary()],
+   tech:[f.research?'研究中':f.done.length+' / '+F.tech.length,f.research?'研究中 · '+F.tech.find(x=>x.id===f.research.id).name:researchSummary()],
+   pet:[p.hatch?'孵化中':Object.keys(p.owned).length+' / '+F.pets.length,p.hatch||p.eggs.length?F.hatchDecision(s).reason:F.feedDecision(s).reason],
+   train:[t.end?'研修中':t.auto?'自动安排':'手动',F.careStatus(s).energy],
+   order:['声望 '+f.commissions.count,F.commissionEnabled(s)?F.careStatus(s).samples:'手动上交物资，或开启自动委托'],
+   lake:[w.open?'营地 '+w.camp+' 级':'碎片 '+F.lakeFragments(s)+'/6',w.open?'鱼塘 Lv.'+s.pond.level+(s.pond.paused?' 已暂停':' 自动收获')+' · 鱼类 '+f1(w.fish):'开拓需要 6 碎片、150 样本、30 木材和 1500 金币']
+  };
+  $('frontierBalance').textContent='样本 '+f1(f.samples)+' · 能量 '+f1(s.energy);
+  for(const b of $('frontierNav').children){
+   const [title,detail]=info[b.dataset.areaLink];
+   b.firstElementChild.textContent=title;
+   if(b.getAttribute('aria-pressed')==='true')$('frontierNext').textContent=detail;
+  }
+ }
  function renderFrontier(){
+  renderFrontierDesk();
   renderTrainingMain();renderWorld();
   const f=s.frontier;
   const techName=id=>F.tech.find(t=>t.id===id)?.name;
@@ -2141,7 +2199,7 @@ function renderWorld(){const w=s.frontier.world,c=F.lakeUpgradeCost(s),auto=F.la
  if(!w.open)body+='<p>庄园 Lv.5：'+(F.manorLevel(s)>=5?'✓':'未达成')+' · 路线测绘：'+(s.frontier.done.includes('routes')?'✓':'未完成')+'</p><p>地图碎片 '+F.lakeFragments(s)+'/6（原路线每3次探索获得1片）</p><progress max="6" value="'+F.lakeFragments(s)+'"></progress><p>开拓物资：样本150 · 木材30 · 金币1500</p>'+button('lakeOpen','建设湖畔营地',F.lakeCanOpen(s));
  else body+='<p>营地 Lv.'+w.camp+'/5 · 鱼类 '+f1(w.fish)+' · 珍珠 '+w.pearls+' · 调查 '+w.trips+' 次</p>'+(w.end?timedCard('湖畔调查',w):'<p>6小时调查：100金币、6小麦 → '+(8+2*w.camp)+'鱼、'+(1+Number(w.camp>=3))+'珍珠、8样本</p>'+button('lakeTrip','派遣调查',F.lakeTripReady(s)))+'<p>'+(w.camp>=5?'营地已满级':'升级需要 '+c.fish+'鱼、'+c.pearls+'珍珠、'+c.gold+'金币')+'</p>'+button('lakeUpgrade','升级营地',w.camp<5&&w.fish>=c.fish&&w.pearls>=c.pearls&&s.gold>=c.gold+20);
  body+='</div>'+(w.open?pondCard():'')+'<h3>湖畔收藏 '+count+'/6</h3><div class="subgrid">'+Object.entries(F.lakeFinds).map(([k,name])=>'<div class="facility"><strong>'+(w.finds[k]?'✓ ':'◇ ')+name+'</strong><p class="muted">'+(w.finds[k]?'已收藏':'尚未发现')+'</p></div>').join('')+'</div><small>调查有25%概率发现未收藏物品，每4次保底；集齐后额外珍珠。湖畔与原探索独立运行。</small>';$('worldMain').innerHTML=body;}
-$('worldLink').onclick=()=>{document.querySelector('#businessNav [data-tab="frontier"]').click();$('worldPanel').scrollIntoView({block:'start'})};
+$('worldLink').onclick=()=>visitFrontier('lake');
 $('worldPanel').addEventListener('click',e=>{const b=e.target.closest('[data-world]');if(b&&!b.disabled&&!busy&&!recovering)enqueue({kind:b.dataset.world,enabled:!F.lakeAuto(s)})});
 function renderTraining(){const f=s.frontier,t=f.training,el=$('homeTraining');$('homeTrainingPanel').hidden=!f.done.includes('survey');if(!f.done.includes('survey')){el.innerHTML='';return}const d=F.trainingDecision(s);el.innerHTML=(t.end?'<div class="facility"><strong>'+F.trainingName(t.kind,t.target)+'</strong><progress max="1000" value="0" data-start="'+t.start+'" data-end="'+t.end+'"></progress><small></small></div>':'<p class="muted">'+(t.auto?d.reason:'研修空闲 · 手动安排')+'</p>')+'<small>可支配 '+f1(d.extra)+' 能量 · 育种 '+Object.values(t.breeding).reduce((a,b)=>a+b,0)+'/15 · 伙伴训练 '+t.counts.pet+' 次</small>'}
 function renderTrainingMain(){const f=s.frontier,t=f.training,d=F.trainingDecision(s),opts=F.trainingOptions(s),out=$('trainingMain');if(!f.done.includes('survey')){out.innerHTML='<p class="muted">完成野外勘探科技后解锁。</p>';return}
@@ -2150,7 +2208,7 @@ function renderTrainingMain(){const f=s.frontier,t=f.training,d=F.trainingDecisi
  out.innerHTML='<div class="hero-task">'+(t.end?timedCard(F.trainingName(t.kind,t.target),t):'<strong>研修空闲</strong>')+'<p>自动研修 '+(t.auto?'开启 · '+d.reason:'关闭')+'</p><p class="muted">生产储备 '+f1(t.reserveHours*F.energyRate(s))+'（'+t.reserveHours+'小时） · 科技储备 '+f1(F.trainingResearchReserve(s))+' · 可支配 '+f1(d.extra)+'</p><button type="button" class="secondary" id="trainingSettingsLink">管家设置</button></div><div class="subgrid">'+cards+'</div><h3>作物育种</h3><div class="subgrid">'+cropCards+'</div><small>已完成：自然研修 '+t.completed+' · 伙伴训练 '+t.counts.pet+' · 作物育种 '+t.counts.crop+'</small>';
  $('trainingSettingsLink').onclick=()=>openSteward('trainingAuto');
 }
-$('homeTrainingLink').onclick=()=>{document.querySelector('#businessNav [data-tab="frontier"]').click();$('trainingPanel').scrollIntoView({block:'start'})};
+$('homeTrainingLink').onclick=()=>visitFrontier('train');
 $('trainingPanel').addEventListener('click',e=>{const b=e.target.closest('[data-training]');if(b&&!b.disabled&&!busy&&!recovering)enqueue({kind:'trainingStart',activity:b.dataset.training,target:b.dataset.target,slow:b.dataset.slow==='1'})});
 
 function wordHeartbeat(now){if(now<wordCheck)return;wordCheck=now+15000;if(!wordPrefs.enabled||!wordPrefs.interval||s.challenge.randomPending||now<s.challenge.randomAfter||now<wordNext||!$('settings').classList.contains('hidden')||!$('words').classList.contains('hidden')||busy||recovering||quiz||getPending()||document.hidden||!document.hasFocus()||document.querySelector('dialog[open]')||formDirty||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;wordNext=now+wordPrefs.interval*60000;try{makeQuiz(loadWordData(),wordPrefs.source)}catch{return}finally{wordData=null;wordProgress=null}enqueue({kind:'randomOffer'})}
