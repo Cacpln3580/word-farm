@@ -21,7 +21,7 @@ function mature(){
   delete old.levels[b.id];delete old.xp[b.id];delete old.inventory[Object.keys(b.output)[0]];
  }
  const s=F.load(old,start);
- assert.equal(s.version,14);
+ assert.equal(s.version,F.VERSION);
  for(const id of ids)assert.equal(s.levels[id],0);
  s.auto=s.town.auto=true;s.gold=3800;
  F.settle(s,start+F.STEP);

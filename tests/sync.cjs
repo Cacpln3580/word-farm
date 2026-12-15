@@ -131,7 +131,7 @@ async function benchmark(browser,size){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
   for(const size of [12,5000])await benchmark(browser,size);
-  if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser);await productionSync(browser)}
+  if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser);await productionSync(browser);await careSync(browser)}
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 
@@ -327,4 +327,63 @@ async function productionSync(browser){
  check(restored);
  await a.close();await b.close();
  console.log('PASS production shared tick, lost replies, deduplicated sales, fish and pause across two clients');
+}
+
+async function careSync(browser){
+ const d=fixture(12),s=d.farm.state,f=s.frontier;
+ s.version=14;delete f.care;
+ s.inventory.wheat=8;f.done=['survey','hatchery'];f.pets.owned.rabbit=0;
+ f.stock.essence=32;f.samples=100;f.mode='smart';
+ f.training.configured=true;f.training.auto=false;
+ f.commissions.configured=true;f.commissions.auto=true;
+ const phone=await pageFor(browser,d,320),desktop=await pageFor(browser,d,1366);
+ const sync=async p=>{await p.evaluate(()=>t.sync());await idle(p)};
+ assert.equal(d.farm.state.version,F.VERSION);
+ // Both clients observe the same elapsed 15-minute batch. One acknowledgement is lost.
+ d.farm.revision++;
+ d.farm.state.created=d.farm.state.last=Date.now()-F.STEP-1000;
+ d.drop='PATCH';
+ await Promise.all([sync(phone),sync(desktop)]);
+ assert.equal(d.drop,null);
+ await sync(phone);await sync(desktop);
+ const check=x=>{
+  assert.equal(x.pets.owned.rabbit,2);
+  assert.equal(x.pets.xp,4);
+  assert.equal(x.samples,56);
+  assert.equal(x.stock.essence,28);
+  assert.equal(x.commissions.count,1);
+  assert.equal(x.training.auto,false);
+ };
+ check(d.farm.state.frontier);
+ await phone.tap('#steward summary');
+ const field=name=>'#stewardForm [name="'+name+'"]';
+ assert(await phone.isChecked(field('feedAuto')));
+ assert(!await phone.isChecked(field('trainingAuto')));
+ assert.match(await phone.innerText('#careBudget'),/当前样本 56/);
+ assert.match(await phone.innerText('#stewardDecision'),/距下次喂养/);
+ assert(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await phone.tap(field('feedAuto'));
+ await phone.selectOption(field('trainingHours'),'6');
+ await phone.fill(field('sampleReserve'),'8');
+ await phone.selectOption(field('feedTarget'),'rabbit');
+ d.drop='PATCH';
+ await phone.tap('#stewardForm button[type=submit]');await idle(phone);
+ assert.equal(d.drop,null);
+ await sync(phone);await sync(desktop);
+ const restored=await desktop.evaluate(()=>t.status().s.frontier);
+ check(restored);
+ assert.equal(restored.care.auto,false);
+ assert.equal(restored.care.target,'rabbit');
+ assert.equal(restored.care.reserve,8);
+ assert.equal(restored.training.reserveHours,6);
+ await desktop.reload();await idle(desktop);
+ await desktop.tap('nav:first-of-type [data-tab="industry"]');
+ await desktop.tap('#businessNav [data-tab="frontier"]');
+ assert.match(await desktop.innerText('#petStatus'),/自动喂养已关闭/);
+ await desktop.tap('#feedSettings');
+ assert(!await desktop.isChecked(field('feedAuto')));
+ assert.equal(await desktop.inputValue(field('sampleReserve')),'8');
+ check(d.farm.state.frontier);
+ await phone.close();await desktop.close();
+ console.log('PASS two-device feeding and commission retry, mobile settings, explicit opt-out and desktop restore');
 }
