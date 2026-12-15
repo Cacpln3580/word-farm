@@ -1,6 +1,6 @@
 # 词野｜路线图
 
-2026-12-15 核对 [main 的 v0.11.1](https://github.com/Cacpln3580/word-farm/commit/d11fd9d)，已合入 [#13](https://github.com/Cacpln3580/word-farm/pull/13)。v0.11.2 候选版整合 [#14](https://github.com/Cacpln3580/word-farm/pull/14) 和 [#15](https://github.com/Cacpln3580/word-farm/pull/15)，待审核，未部署。验证结果见 [更新记录](CHANGELOG.md)。
+2026-12-15 核对 [main 的 v0.11.2](https://github.com/Cacpln3580/word-farm/commit/b7615ac)，已合入 [#16](https://github.com/Cacpln3580/word-farm/pull/16)。[v0.11.3 候选版](https://github.com/Cacpln3580/word-farm/commit/609bebf8ad31088b7c6dcf568eb0504b138b6cf5) 待审核，未部署。实测范围见 [更新记录](CHANGELOG.md)。
 
 ## P0 · 同步速度与存档可靠性
 
@@ -21,7 +21,8 @@ v0.10.1 原型、v0.10.2 的 WF-005/009/010 核心代码和 v0.10.3 登录与大
 | v0.10.5 | [WF-013](TODO.md#wf-013) 手机答题、WF-017 管家自动化，回归 WF-012 同步 |
 | v0.11 | [WF-014](TODO.md#wf-014) 四座深加工工坊已合入 main（#11），待真机与上线复测 |
 | v0.11.1 | WF-013 双模式答题、WF-017 自动喂养与样本轮换，已合入 #13 |
-| v0.11.2（待审核） | [WF-017](TODO.md#wf-017--管家闲置与孵化委托自动化) 任务积攒、孵化与探索页分区，[WF-018](TODO.md#wf-018--能量兑换正向增益) 药剂兑换，[WF-019](TODO.md#wf-019--庄园城镇与勇者冒险双向联动) 首批双向联动，[WF-020](TODO.md#wf-020--水产养殖与主动钓鱼) A 鱼塘 |
+| v0.11.2（已合入） | [WF-017](TODO.md#wf-017--管家闲置与孵化委托自动化) 任务积攒、孵化与探索页分区，[WF-018](TODO.md#wf-018--能量兑换正向增益) 药剂兑换，[WF-019](TODO.md#wf-019--庄园城镇与勇者冒险双向联动) 首批双向联动，[WF-020](TODO.md#wf-020--水产养殖与主动钓鱼) A 鱼塘 |
+| v0.11.3（待审核） | WF-019 远征抽取已开放区域，按地图掉落特产，连续速刷里程提示与退出收获卡。WF-021 的独立挑战和跨地图任务仍待开发 |
 | 发布前 | 在授权账号复测跨端和旧档，重点观察 48 小时储备下的研修等待、开拓和销售额，复核兑换预算及远征产出 |
 | v0.12 | [WF-015](TODO.md#wf-015) 多部位装备、掉落、自动穿戴，保留原强化 |
 | v0.13 | WF-015 天赋树、自动加点和免费调整，永久天赋最终均可点满 |
