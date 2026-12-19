@@ -1,6 +1,6 @@
 # 词野｜游戏设计
 
-2026-12-19 核对 [main · v0.11.3](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8)，已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。本次只更新阅读需求，未核验生产部署。实测范围见 [更新记录](CHANGELOG.md)。
+2026-12-19 核对 [main · v0.11.3](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8)，已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。v0.11.4 阅读候选版待审核，未部署。实测范围见 [更新记录](CHANGELOG.md)。
 
 ## 核心体验
 
@@ -32,7 +32,7 @@
 
 **智能补题**　[WF-001](TODO.md#wf-001) 已在 v0.10.1 引入回退。未学和待复习词不足时，从本组可用词源随机补足，不写回偏好。空来源可使用其他词书或内置词。v0.10.4将回退限定为智能模式，生词专项无生词时提示切换策略。
 
-## WF-008 · 阅读学习（A 待开发）
+## WF-008 · 阅读学习（A 已实现，待审核）
 
 2026-12-19 恢复阅读需求，取代下方历史快照的暂缓安排。[实施说明](docs/WF-008-reader.md) · [验收进度](TODO.md#wf-008)
 

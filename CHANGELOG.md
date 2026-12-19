@@ -2,6 +2,12 @@
 
 从 2026-12-13 起维护。按时间倒序记录实际变化，规划见 [路线图](ROADMAP.md)。历史源码、当时的测试报告与本次验证分别注明。
 
+## 2026-12-19 · v0.11.4 候选版 · WF-008 阅读（待审核）
+
+- 从 #18 引入需求。先提交 [A1–A4](https://github.com/Cacpln3580/word-farm/commit/f75beac0c0b2c57f041d5551e25d009bbc232d8e)，再提交 [A5](https://github.com/Cacpln3580/word-farm/commit/7ab08e0d03b715eb0e8cbd7135f5124946967985)。新增学习页阅读、文本整理、分片英汉查词、指定词书收藏和临时复习。PDF.js 本机按页显示，扫描页手动查词。只在答题时参与原学习和奖励流程。
+- 不改变存档结构、云端表、同步默认值和经营策略。发布需包含 reader 目录及新 sw.js，缓存 v0114-1。回滚时恢复旧页面和静态资源，并换新缓存版本。自定义词书沿用原格式。
+- Chromium 模拟三种宽度、17 个旧版存档、模拟同步、离线升级与经营回归通过。合成 PDF 连翻 30 页、复开 5 次，关闭后 worker 和画布均归零。[测试报告与截图](docs/WF-008-tests.md)。下一步验证低配真机、生产环境双端及真实期刊，补查专业词。
+
 ## 2026-12-19 · WF-008 阅读查词需求（文档，待审核）
 
 - 基线 [48cfc11](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8) 已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。下方 12 月 15 日的状态为当时记录。新增 [阅读交接稿](docs/WF-008-reader.md)（[114891e](https://github.com/Cacpln3580/word-farm/commit/114891e0375599904a6538f1ab816547a33b18d1)），同步设计、路线图与待办。A 为站内查词、指定本收藏及复习。
