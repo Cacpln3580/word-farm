@@ -1,0 +1,49 @@
+#rd{padding:clamp(10px,2.5vw,24px);position:relative;overflow-wrap:anywhere}
+#rdHead,.rdRow,#rdQuery{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+#rdHead select,.rdRow input,.rdRow select,#rdQuery input{flex:1;min-width:0;width:0}
+#rd :is(input,button,select,textarea){min-width:0;max-width:100%;margin:0;font-size:15px;padding:8px 10px}
+#rd select{color:var(--ink);text-overflow:ellipsis}
+#rd textarea{width:100%;resize:vertical;background:#fffef9;border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit}
+#rd #rdInput{min-height:13em;margin:12px 0}
+#rdChoice{margin:18px auto;padding:clamp(16px,4vw,42px);background:linear-gradient(125deg,#e1eddf,#f6f2df);border-radius:14px}
+#rdChoice h2{font-size:1.45rem;letter-spacing:.06em}
+.rdGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:20px 0 12px}
+#rd .rdGrid button{min-height:52px}
+#rd .rdGrid button.secondary{background:#fffef9}
+#rdTools,#rdQuery,#rdPdfTools{margin:12px 0}
+#rdTools button,#rdPdfTools button{background:var(--pale);color:var(--green)}
+#rd small{display:block;line-height:1.5}
+#rdMsg,#rdTip{color:var(--green)}
+#rdPage.prose{margin:22px auto 6vh;max-width:64ch;white-space:pre-wrap;font:20px/1.9 Georgia,"Times New Roman",serif;overflow-wrap:anywhere;color:#293931;cursor:text}
+::highlight(collected){text-decoration:underline #648d6a 1px;background:#e2eedf}
+::highlight(reading){background:#f4dd9d;color:#21382c}
+#rdCard{position:fixed;z-index:150;max-height:85dvh;overflow:auto;width:min(390px,96vw);padding:14px;background:var(--paper);border:1px solid #bccfb9;box-shadow:0 10px 40px #20382833;border-radius:15px;overscroll-behavior:contain}
+#rdCard .line{margin-bottom:6px}
+#rdCard strong{font-size:1.25rem}
+#rdCard #rdHide{font-size:20px;padding:0 10px;min-height:32px}
+#rdCard #rdSense{width:100%;margin:6px 0}
+#rdCard #rdAdd{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rdForms{margin:3px 0}
+#rdForms button{padding:3px 10px;min-height:30px}
+#rdEntries p{padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:640px){
+ #rdCard{inset:auto 0 0!important;border-radius:18px 18px 0 0;width:100%;max-height:54dvh;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+ #rd :is(button,select){font-size:13px;padding:7px}
+ #rd input,#rd textarea{font-size:16px}
+ #rdHead,.rdRow,#rdQuery{gap:4px}
+ #rdTools{gap:4px}
+}
+#rdPage.prose{min-height:80dvh;touch-action:manipulation}
+#rdPdfTools .actions{gap:6px;margin:6px 0}
+#rd #paperNum{width:62px}
+.paperBox{height:72dvh;overflow:auto;background:#e7e8df;overscroll-behavior:contain;direction:ltr}
+.paperSheet{position:relative;background:white;margin:auto;--scale-round-x:1px;--scale-round-y:1px}
+.paperSheet canvas{width:100%;height:100%;display:block}
+/* PDF.js 5.6.205 text layer positioning, Apache-2.0 (reader/pdf/LICENSE). */
+.paperText{position:absolute;inset:0;overflow:clip;text-align:initial;line-height:1;text-size-adjust:none;-webkit-text-size-adjust:none;transform-origin:0 0;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
+.paperText :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0;--font-height:0;font-size:calc(var(--text-scale-factor)*var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.paperText[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.paperText[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.paperText[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+.paperText ::highlight(collected){background:#6e9e6740}
+.paperText ::highlight(reading){color:transparent;background:#eab52b70}
