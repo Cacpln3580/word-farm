@@ -4,7 +4,8 @@
 
 ## 2026-12-19 · WF-008 阅读查词需求（文档，待审核）
 
-- 基线 [48cfc11](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8) 已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。下方 12 月 15 日的状态为当时记录。新增 [阅读交接稿](docs/WF-008-reader.md)（[114891e](https://github.com/Cacpln3580/word-farm/commit/114891e0375599904a6538f1ab816547a33b18d1)），同步设计、路线图与待办。A 为站内查词、指定本收藏及复习，B 的文档直读等另排。
+- 基线 [48cfc11](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8) 已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。下方 12 月 15 日的状态为当时记录。新增 [阅读交接稿](docs/WF-008-reader.md)（[114891e](https://github.com/Cacpln3580/word-farm/commit/114891e0375599904a6538f1ab816547a33b18d1)），同步设计、路线图与待办。A 为站内查词、指定本收藏及复习。
+- [策划 PR #18](https://github.com/Cacpln3580/word-farm/pull/18) 追加 A5 原版 PDF，区分文字层与扫描页，新增纯文本排版、翻页及关闭内存验收。局部 OCR 和 DOCX 后续评估。画布预算为设计目标，未实测总内存。
 - 静态核对 index.html 和 sw.js。在 Node 中提取基线原函数，用内存存储和隔离数据验证：内置 60 条，两词自定义本按随机模式可出 2 题、各 4 个选项。添加词条保留原掌握状态，原 addEntries 对相同键会替换释义，markProgress 写入负值会把熟词转为生词。上述为现有行为，首版需在写入前防重，将收藏与答题分开。
 - 检查文档链接、编号和 Git 差异。无运行时代码、数据库、缓存、迁移或部署变化。尚未构建词典或测试阅读界面、账号与设备。下一步按 [WF-008](TODO.md#wf-008) A 实施并验证，记录词典来源、覆盖、同步与移动端结果。
 
