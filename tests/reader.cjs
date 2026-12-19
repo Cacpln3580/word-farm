@@ -23,7 +23,7 @@ const prefix='word-farm.words.v1.local.';
   },prefix);
   const tap=s=>p.tap(s),data=()=>p.evaluate(k=>JSON.parse(localStorage[k+'books']||'null'),prefix);
   const status=()=>p.evaluate(k=>{
-   const s=JSON.parse(localStorage['word-farm.save.v1']);return [s.study,s.energy,s.gold,s.challenge,s.rewards,localStorage[k+'progress']];
+   const s=JSON.parse(localStorage['word-farm.save.v1']);return [s.study,s.energy,s.gold,s.challenge,s.rewards,s.newWords,s.reviewWords,localStorage[k+'progress']];
   },prefix);
   await p.goto('http://localhost:3314/');
   assert(!seen.some(x=>/dict|pdf|reader.js/.test(x)));
@@ -38,7 +38,6 @@ const prefix='word-farm.words.v1.local.';
     const b=r.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2];
    },w);
    if(width>700)await p.mouse.click(...a);else await p.touchscreen.tap(...a);
-   if(width>700)console.log(w,a,await p.evaluate(()=>document.querySelector('#rdOriginal').textContent));
    await p.waitForFunction(w=>document.querySelector('#rdOriginal').textContent===w&&!document.querySelector('#rdTip').textContent.includes('查询中'),w);
   };
   for(const w of ['measured','evaporator','scale','measured','scale','evaporator','measured','scale','measured','scale']){
@@ -77,6 +76,44 @@ const prefix='word-farm.words.v1.local.';
   await click('found');assert.match(await p.innerText('#rdForms'),/find/);await p.keyboard.press('Escape');
   fail=true;await p.reload();await tap('#wordTab');await tap('[data-study-pane=reader]');await tap('#rdSample');await click('scale');
   assert.equal(await p.inputValue('#rdZh'),'水垢');assert(await p.isDisabled('#rdAdd'));
+  if(width===1366){
+   await tap('#rdHide');
+   const query=async()=>{await p.fill('#rdTerm','stellar');await p.press('#rdTerm','Enter');await p.waitForFunction(()=>!document.querySelector('#rdTip').textContent.includes('查询中'));await p.fill('#rdZh','星的')};
+   await query();
+   const saved=await data();
+   const set=books=>p.evaluate(([k,d])=>localStorage.setItem(k+'books',JSON.stringify(d)),[prefix,books]);
+   await set({books:[],wrong:[]});await tap('#rdAdd');assert.match(await p.innerText('#rdTip'),/删除/);
+   const full=structuredClone(saved);
+   full.books[0].entries=Array.from({length:4999},(_,i)=>({en:'word'+i,zh:'词'}));
+   await set(full);await tap('#rdAdd');assert.match(await p.innerText('#rdTip'),/容量/);
+   await set(saved);
+   await p.evaluate(()=>{window.write=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error()}});
+   await tap('#rdAdd');assert.match(await p.innerText('#rdTip'),/存储不足/);assert.deepEqual(await data(),saved);
+   await p.evaluate(()=>Storage.prototype.setItem=window.write);
+   await tap('#rdAdd');assert(await p.isDisabled('#rdAdd'));
+  }
+  if(width===390){
+   await p.evaluate(k=>{
+    localStorage[k+'books']=JSON.stringify({books:[],wrong:[{en:'scale',zh:'规模',streak:1}]});
+    localStorage[k+'progress']=JSON.stringify([['scale',-2,123,'规模'],['measure',2,123]]);
+    localStorage.removeItem(k+'readerTarget');
+   },prefix);
+   fail=false;await p.reload();await tap('#wordTab');await tap('[data-study-pane=reader]');await tap('#rdSample');
+   const old=await status();
+   for(const w of ['evaporator','measured','scale']){await click(w);await tap('#rdSpeak');await tap('#rdAdd')}
+   await tap('#rdHide');assert.deepEqual(await status(),old);
+   assert.equal((await data()).books[0].entries.length,3);
+   p.once('dialog',d=>d.accept('练习'));await p.selectOption('#rdBook','+');
+   await click('evaporator');await tap('#rdAdd');await tap('#rdHide');await tap('#rdReview');
+   const value=()=>p.evaluate(k=>JSON.parse(localStorage[k+'progress']).find(x=>x[0]==='evaporator')[1],prefix);
+   await tap('#quizNext');assert.equal(await value(),-1);
+   for(const v of [-2,2]){
+    await tap('#quizNext');await p.locator('#quizOptions button').filter({hasText:'蒸发器'}).first().tap();
+    assert.equal(await value(),v);
+   }
+   await tap('#quizExit');
+   const after=await data();assert(!after.wrong.some(x=>x.en==='evaporator'));assert.equal(after.books[1].entries.length,1);
+  }
   console.log('PASS reader',width);await p.close();
  }
  }finally{await b.close()}

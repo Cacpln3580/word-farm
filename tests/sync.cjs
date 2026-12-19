@@ -62,11 +62,15 @@ async function pageFor(browser,d,width=390,legacy=false){
  p.on('pageerror',e=>{throw e});
  // Expose only in this isolated test copy. Time the browser's JSON serialization.
  const instrumented=html.replace('wordInit();cloudUI();pendingUI();render();',`
- window.t={sync,advSync,wordCloudSync,flushContinuous,advResolve,advSwitch,makeQuiz,loadWordData,
+ window.t={
+  flags:(b,w)=>{wordPrefs.cloudBooks=b;wordPrefs.cloudWrong=w;wordConfigSave()},
+  switchUser:id=>{session.user.id=id;wordAccountChanged()},
+  sync,advSync,wordCloudSync,flushContinuous,advResolve,advSwitch,makeQuiz,loadWordData,
   finish:()=>{adv.wave=4;adv.hp=1;advResult(AE.hit(adv,1),1)},expire:()=>{session.expires_at=0},status:()=>({authNeedsLogin,busy,advSyncBusy,wordCloudBusy,continuousFlushing,adv,advMeta,s,count:continuousEntries().length})};
  wordInit();cloudUI();pendingUI();render();`);
  await p.route('**/*',route=>{
   if(route.request().url()===origin)return route.fulfill({body:instrumented,contentType:'text/html; charset=UTF-8'});
+  if(route.request().url().startsWith(origin+'reader/'))return route.fulfill({path:require('node:path').resolve('.'+new URL(route.request().url()).pathname)});
   if(route.request().url().startsWith(origin))return route.fulfill({status:204});
   return mock(route,d);
  });
@@ -130,6 +134,8 @@ async function benchmark(browser,size){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
+  if(!baseline)await reading(browser);
+  if(process.env.ONLY_READER)return;
   for(const size of [12,5000])await benchmark(browser,size);
   if(!baseline){await regression(browser);await invitations(browser);await vocabulary(browser);await productionSync(browser);await careSync(browser);await linksSync(browser)}
  }finally{await browser.close()}
@@ -441,4 +447,31 @@ async function linksSync(browser){
  }
  await a.close();await b.close();
  console.log('PASS mobile navigation, shop and pond settings, lost receipts and conflicting first clear');
+}
+
+async function reading(browser){
+ for(const [books,wrong] of [[true,true],[false,false],[true,false],[false,true]]){
+  const d=fixture(12),p=await pageFor(browser,d);
+  await p.evaluate(([b,w])=>t.flags(b,w),[books,wrong]);
+  await p.tap('#wordTab');await p.tap('[data-study-pane=reader]');await p.tap('#rdSample');
+  await p.selectOption('#rdBook','test');
+  await p.fill('#rdTerm','measured');await p.press('#rdTerm','Enter');
+  await p.waitForFunction(()=>document.querySelector('#rdEn').value==='measure');
+  const progress=JSON.stringify(d.words.progress);
+  d.offline=true;await p.tap('#rdAdd');await idle(p);
+  const count=()=>p.evaluate(k=>JSON.parse(localStorage[k+'books']).books[0].entries.length,prefix);
+  assert.equal(await count(),13);assert.equal(d.words.books[0].entries.length,12);
+  await p.reload();await idle(p);assert.equal(await count(),13);
+  d.offline=false;await p.evaluate(()=>t.wordCloudSync(true));await idle(p);
+  assert.equal(d.words.books[0].entries.length,books?13:12);
+  assert.equal(JSON.stringify(d.words.progress),progress);
+  assert(!JSON.stringify(d.words).includes('Heat Transfer and Scale'));
+  await p.tap('#wordTab');await p.tap('[data-study-pane=reader]');await p.tap('#rdSample');
+  assert.equal(await p.inputValue('#rdBook'),'test');
+  await p.evaluate(()=>t.switchUser('second'));
+  assert.equal(await p.locator('#rdPage').count(),0);
+  assert.equal(await p.evaluate(()=>t.loadWordData().books.length),0);
+  await p.close();
+  console.log('PASS reader offline/reconnect, account reset; books/wrong',books,wrong);
+ }
 }

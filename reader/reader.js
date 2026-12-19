@@ -123,6 +123,7 @@ export function mount(host,api){
   const walker=document.createTreeWalker(page,NodeFilter.SHOW_TEXT),ranges=[];
   for(let node;node=walker.nextNode();){
    for(const m of node.data.matchAll(tokens)){
+    if(ranges.length>=20000)break;
     if(!known.has(spelling(m[0])))continue;
     const r=new Range();r.setStart(node,m.index);r.setEnd(node,m.index+m[0].length);ranges.push(r);
    }
@@ -138,10 +139,10 @@ export function mount(host,api){
   if(card.hidden)return;
   const rect=anchor?.getBoundingClientRect();
   if(innerWidth<=640){
-   host.style.paddingBottom='0px';
+   host.style.paddingBottom=card.offsetHeight+'px';
    if(rect&&rect.bottom>innerHeight-card.offsetHeight-14)window.scrollBy(0,rect.bottom-innerHeight+card.offsetHeight+18);
   }else{
-   host.style.paddingBottom='0px';
+   host.style.paddingBottom=card.offsetHeight+'px';
    const height=card.offsetHeight;
    card.style.left=Math.max(8,Math.min(innerWidth-card.offsetWidth-10,rect?.left||innerWidth/2-180))+'px';
    if(rect&&innerWidth>page.offsetWidth+card.offsetWidth*2+32){
@@ -231,9 +232,24 @@ export function mount(host,api){
   }
   $('Format').textContent=formatted?'还原排版':'整理断行';showTools();mark();
  }
+ let opening=null;
+ async function openPDF(file,ticket){
+  if(file.size>40*1024*1024)throw Error('PDF 超过 40 MiB，请分卷打开');
+  message('正在本机打开 PDF…');
+  const {paper}=await import('./paper.js');
+  if(ticket!==fileSeq)return;
+  pdf?.suspend();
+  const candidate=paper(file,page,$('PdfTools'),message,hide,mark);
+  opening=candidate;
+  try{await candidate.prepare()}catch(e){if(ticket===fileSeq){opening=null;pdf?.resume()}throw e}
+  if(ticket!==fileSeq)return candidate.close();
+  opening=null;closeDoc();pdf=candidate;showTools();pdf.attach();
+ }
  function closeDoc(){
-  fileSeq++;hide();pdf?.close();pdf=null;article='';formatted=false;
+  fileSeq++;opening?.close();opening=null;hide();pdf?.close();pdf=null;article='';formatted=false;
   page.replaceChildren();$('PdfTools').replaceChildren();$('File').value='';$('Input').value='';$('Edit').hidden=true;
+  $('Term').value=$('En').value=$('Zh').value='';
+  $('Sense').replaceChildren();$('Forms').replaceChildren();$('Original').textContent='';
   aliases.clear();original=null;$('Clean').textContent='整理断行';showTools();mark();message('');
  }
  function openText(text){
@@ -261,7 +277,8 @@ export function mount(host,api){
  $('File').onchange=async()=>{
   const file=$('File').files[0];$('File').value='';
   if(!file)return;
-  const ticket=++fileSeq;
+  opening?.close();opening=null;const ticket=++fileSeq;
+  if(pdf&&!/\.pdf$/i.test(file.name))pdf.resume();
   try{
    if(/\.pdf$/i.test(file.name)){await openPDF(file,ticket);return}
    if(file.size>400000)throw Error('文件过大，请分段打开');
@@ -280,12 +297,16 @@ export function mount(host,api){
   if(total)message('复习 '+total+' 词，收获见页面顶部');
   pdf?.resume();requestAnimationFrame(()=>{if(active)window.scrollTo(0,reviewPos);reviewPos=null});
  }
+ function visibility(){
+  if(document.hidden){hide();pdf?.suspend()}
+  else if(!saved&&reviewPos==null)pdf?.resume();
+ }
  function resize(){position();pdf?.resize()}
  function outside(e){if(!card.hidden&&!card.contains(e.target)&&!page.contains(e.target)&&!$('Query').contains(e.target))hide()}
  function remember(){if(active&&!saved&&!reviewPos)scroll=window.scrollY}
  function enter(pane){
   const restore=!active;active=true;saved=pane==='saved';$('Read').hidden=saved;$('Saved').hidden=!saved;
-  window.addEventListener('resize',resize);document.addEventListener('keydown',key);document.addEventListener('click',outside);
+  document.addEventListener('visibilitychange',visibility);window.addEventListener('resize',resize);document.addEventListener('keydown',key);document.addEventListener('click',outside);
   showTools();refresh();if(!saved){
    pdf?.resume();
    if(restore&&scroll!==null&&(pdf||article))window.scrollTo(0,scroll);
@@ -293,8 +314,8 @@ export function mount(host,api){
   }
  }
  function leave(reset){
-  window.removeEventListener('scroll',remember);active=false;fileSeq++;dict.clear();hide();known.clear();pdf?.suspend();
-  window.removeEventListener('resize',resize);document.removeEventListener('keydown',key);document.removeEventListener('click',outside);
+  window.removeEventListener('scroll',remember);active=false;fileSeq++;opening?.close();opening=null;dict.clear();hide();known.clear();pdf?.suspend();
+  document.removeEventListener('visibilitychange',visibility);window.removeEventListener('resize',resize);document.removeEventListener('keydown',key);document.removeEventListener('click',outside);
   CSS.highlights?.delete('collected');
   if(reset)closeDoc();
  }
