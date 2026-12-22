@@ -104,12 +104,13 @@ func TestProbe(t *testing.T) {
 			}
 			defer os.RemoveAll(root)
 			page := filepath.Join(root, "fixture.html")
-			err = os.WriteFile(page, []byte(`<html lang=en><title>Fixture</title><body><textarea autofocus>deposits</textarea><script>const el=document.querySelector("textarea");function ready(){el.focus();el.select()}onfocus=ready;setTimeout(ready,500)</script>`), 0600)
+			err = os.WriteFile(page, []byte(`<html lang=en><title>Fixture</title><body><textarea autofocus>deposits</textarea><p id="article" tabindex="0">deposits help a business.</p><script>const el=document.querySelector("textarea");function ready(){el.focus();el.select()}onfocus=ready;setTimeout(ready,500);
+ setTimeout(()=>{onfocus=null;const p=document.getElementById("article");p.focus();let r=document.createRange();r.setStart(p.firstChild,0);r.setEnd(p.firstChild,8);getSelection().removeAllRanges();getSelection().addRange(r)},8500)</script>`), 0600)
 			if err != nil {
 				t.Fatal(err)
 			}
 			u := url.URL{Scheme: "file", Path: "/" + filepath.ToSlash(page)}
-			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 			defer cancel()
 			cmd := exec.CommandContext(ctx, bin, "--user-data-dir="+filepath.Join(root, "fixture"), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-sync", "--app="+u.String())
 			if err := cmd.Start(); err != nil {
@@ -124,10 +125,10 @@ func TestProbe(t *testing.T) {
 				cmd.Wait()
 				time.Sleep(time.Second)
 			}()
-			time.Sleep(4 * time.Second)
-			probe(t, cmd.Process.Pid)
-			time.Sleep(2 * time.Second)
-			probe(t, cmd.Process.Pid)
+			time.Sleep(6 * time.Second)
+			t.Run("field", func(t *testing.T) { probe(t, cmd.Process.Pid) })
+			time.Sleep(7 * time.Second)
+			t.Run("article", func(t *testing.T) { probe(t, cmd.Process.Pid) })
 		})
 	}
 }

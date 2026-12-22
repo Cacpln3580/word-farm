@@ -48,11 +48,33 @@ func (o *object) call(slot int, args ...uintptr) bool {
 }
 func (o *object) release() { o.call(2) }
 func selection() (string, string) {
+	foreground := ui("GetForegroundWindow")
+	if foreground == 0 {
+		return "", "focus"
+	}
 	u := createCOM(&uiaClass, &uiaID)
 	if u == nil {
 		return "", "UIA"
 	}
 	defer u.release()
+	// Chromium may populate the accessibility tree only after the first UIA
+	// request. Retry only an unavailable pattern, within the original deadline.
+	for _, delay := range []time.Duration{0, 100, 180, 250} {
+		time.Sleep(delay * time.Millisecond)
+		if ui("GetForegroundWindow") != foreground {
+			return "", "focus changed"
+		}
+		word, stage := focusedSelection(u)
+		if stage != "text pattern" {
+			if ui("GetForegroundWindow") != foreground {
+				return "", "focus changed"
+			}
+			return word, stage
+		}
+	}
+	return "", "text pattern"
+}
+func focusedSelection(u *object) (string, string) {
 	var el, pattern, ranges, r *object
 	if !u.call(8, uintptr(unsafe.Pointer(&el))) || el == nil {
 		return "", "focus"
