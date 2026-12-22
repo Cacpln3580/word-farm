@@ -32,28 +32,30 @@ const key='word-farm.save.v1',advKey='word-farm.words.v1.local.adventure.v3.stat
   await p.tap('#homeTrainingLink');
   assert(await p.isVisible('#trainingPanel'));
   assert.match(await p.innerText('#frontierNext'),/积攒/);
-  for(const area of ['trip','tech','pet','train','order','lake']){
+  for(const area of ['trip','tech','pet','train','order','trip']){
    const b='[data-area-link='+area+']';
    if(width>700)await p.press(b,'Enter');else await p.tap(b);
    assert(await p.isVisible('[data-area='+area+']'));
    assert(!await p.isVisible('[data-area]:not([data-area='+area+'])'));
    assert(!/undefined|NaN/.test(await p.innerText('#frontier')));
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   if(process.env.SNAPSHOT&&area==='lake')await p.screenshot({path:process.env.SNAPSHOT+width+'.png'});
+   if(process.env.SNAPSHOT&&area==='trip')await p.locator('#frontierDesk').screenshot({path:process.env.SNAPSHOT+width+'.png'});
   }
+  await p.tap('[data-link=pond]');
   await p.tap('[data-pond=upgrade]');
   assert.equal((await saved()).pond.level,2);
   await p.tap('[data-pond=choice][data-value=commonCarp]');
   await p.tap('[data-pond=paused]');
   await p.reload();await p.tap('#worldLink');
   assert(await p.isVisible('#worldMain'));
+  await p.tap('[data-link=pond]');
   assert.equal((await saved()).pond.choice,'commonCarp');
   assert.equal(await p.innerText('[data-pond=paused]'),'继续养殖');
   await p.tap('#businessNav [data-tab=rewards]');
   await p.tap('#energyShop [data-item=harvest]');
   assert.equal((await saved()).rewards.bag.harvest,1);
   await p.close();
-  console.log('PASS',width,'six areas, direct links, saved pond, local adventure journal and energy shop');
+  console.log('PASS',width,'unified exploration, direct links, saved pond, local adventure journal and energy shop');
  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
