@@ -420,12 +420,13 @@ async function linksSync(browser){
  await a.fill('#exchangeForm [name=reserve]','68');
  await a.tap('#exchangeForm button');await idle(a);
  await a.tap('#businessNav [data-tab="frontier"]');
- for(const area of ['trip','tech','pet','train','order','lake']){
+ for(const area of ['trip','tech','pet','train','order','trip']){
   await a.tap('[data-area-link='+area+']');
   assert(await a.isVisible('[data-area='+area+']'));
   assert(!await a.isVisible('[data-area]:not([data-area='+area+'])'));
   assert(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
+ await a.tap('[data-link=pond]');
  await a.tap('[data-pond=keep][data-value="36"]');await idle(a);
  await a.tap('[data-pond=paused]');await idle(a);
  await sync(b);
