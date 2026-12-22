@@ -47,3 +47,6 @@
 .paperText[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
 .paperText ::highlight(collected){background:#6e9e6740}
 .paperText ::highlight(reading){color:transparent;background:#eab52b70}
+#rdPage.paperFlow{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em;background:#faf9f3;color:#25362d;font-family:Georgia,serif;overscroll-behavior:auto}
+#rdNav:not([hidden]){position:sticky;top:0;z-index:2;background:var(--paper);padding:5px 0;flex-wrap:wrap}
+#rdNav:not([hidden]) ~ #rdPage.prose{margin-bottom:60dvh}
