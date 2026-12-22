@@ -1,6 +1,6 @@
 # 词野｜路线图
 
-2026-12-19 核对 [main · v0.11.3](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8)，已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。v0.11.4 阅读候选版待审核，未部署。实测范围见 [更新记录](CHANGELOG.md)。
+2026-12-22 核对 [main · v0.11.4](https://github.com/Cacpln3580/word-farm/commit/371b634d43c0ef73c6646eb536a35907c0a3b8ae)，已合入 [#20](https://github.com/Cacpln3580/word-farm/pull/20)。本次未核验部署。实测范围见 [更新记录](CHANGELOG.md)。
 
 ## P0 · 同步速度与存档可靠性
 
@@ -10,7 +10,11 @@
 
 ## 当前开发 · 阅读点词
 
-[WF-008](TODO.md#wf-008) A 已在 v0.11.4 候选版实现，[验证报告](docs/WF-008-tests.md)，见 [首版范围与验收](docs/WF-008-reader.md)。A1–A4 打通文本阅读、中文查词、指定本收藏与复习。A5 独立接入本机 PDF 原版点词和无文字页输入查词，检查内存与资源释放。保留原统计，框选 OCR、DOCX、扩展及句译另排。
+[WF-008](TODO.md#wf-008) A1–A5 已在 v0.11.4 合入，[验证报告](docs/WF-008-tests.md)，见 [首版范围与验收](docs/WF-008-reader.md)。A1–A4 打通文本阅读、中文查词、指定本收藏与复习。A5 独立接入本机 PDF 原版点词和无文字页输入查词，检查内存与资源释放。保留原统计，框选 OCR、DOCX、扩展及句译另排。
+
+## 新增体验反馈（待开发）
+
+[WF-008 A6](docs/WF-008-reader.md) 处理整本小说、段首排版及竖屏 PDF。另列 [WF-023](docs/WF-023-battle.md) 处理战场比例、首页事件优先级和收获明细。两项独立验收，不合并进伙伴调度与经营数值调整。
 
 ## P1 · 冒险体验
 
