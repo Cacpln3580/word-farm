@@ -486,7 +486,11 @@ func main() {
 	}
 	defer ole.NewProc("CoUninitialize").Call()
 	if helper {
-		fmt.Fprint(os.Stdout, selection())
+		word, stage := selection()
+		if os.Getenv("WF_TEST_PROBE") == "1" {
+			fmt.Fprint(os.Stderr, stage)
+		}
+		fmt.Fprint(os.Stdout, word)
 		return
 	}
 	mutex, _, err := kernel.NewProc("CreateMutexW").Call(0, 0, uintptr(unsafe.Pointer(wide("Local\\WordFarmLookupLocal"))))

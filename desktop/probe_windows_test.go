@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"net/url"
 	"os"
@@ -37,13 +38,16 @@ func TestProbe(t *testing.T) {
 		defer cancel()
 		cmd := exec.CommandContext(ctx, exe, "--selection")
 		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+		var stage bytes.Buffer
+		cmd.Stderr = &stage
+		cmd.Env = append(os.Environ(), "WF_TEST_PROBE=1")
 		data, err := cmd.Output()
 		if owner() != uint32(pid) {
 			t.Log("PROBE", t.Name(), "fixture lost focus")
 			return
 		}
 		if err != nil || string(data) != "deposits" {
-			t.Log("PROBE", t.Name(), "manual input required", time.Since(start), err)
+			t.Log("PROBE", t.Name(), "manual input required", time.Since(start), err, stage.String())
 			return
 		}
 		t.Log("PROBE", t.Name(), "selection matched", time.Since(start))
@@ -51,14 +55,16 @@ func TestProbe(t *testing.T) {
 	t.Run("Edit", func(t *testing.T) {
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
-		h := ui("CreateWindowExW", 0, uintptr(unsafe.Pointer(wide("EDIT"))), uintptr(unsafe.Pointer(wide("deposits"))), 0x10c80000, 10, 10, 380, 180, 0, 0, 0, 0)
-		if h == 0 {
-			t.Skip("no desktop")
+		shelf = Shelf{Key: "D", Books: []Book{{Name: "demo"}}}
+		if err := createWindow(false); err != nil {
+			t.Fatal(err)
 		}
-		defer ui("DestroyWindow", h)
-		ui("SetForegroundWindow", h)
-		ui("SetFocus", h)
-		ui("SendMessageW", h, 0xb1, 0, 8)
+		defer ui("DestroyWindow", window)
+		ui("ShowWindow", window, 5)
+		ui("SetForegroundWindow", window)
+		set(raw, "deposits")
+		ui("SetFocus", controls[raw])
+		send(raw, 0xb1, 0, 8)
 		done := make(chan struct{})
 		go func() { defer close(done); probe(t, os.Getpid()) }()
 		var m msg
@@ -119,6 +125,8 @@ func TestProbe(t *testing.T) {
 				time.Sleep(time.Second)
 			}()
 			time.Sleep(4 * time.Second)
+			probe(t, cmd.Process.Pid)
+			time.Sleep(2 * time.Second)
 			probe(t, cmd.Process.Pid)
 		})
 	}

@@ -47,56 +47,56 @@ func (o *object) call(slot int, args ...uintptr) bool {
 	return int32(hr) >= 0
 }
 func (o *object) release() { o.call(2) }
-func selection() string {
+func selection() (string, string) {
 	u := createCOM(&uiaClass, &uiaID)
 	if u == nil {
-		return ""
+		return "", "UIA"
 	}
 	defer u.release()
 	var el, pattern, ranges, r *object
 	if !u.call(8, uintptr(unsafe.Pointer(&el))) || el == nil {
-		return ""
+		return "", "focus"
 	}
 	defer el.release()
 	// Only a confirmed non-password field is eligible. Unknown property types fail closed.
 	var value [3]uint64
 	if !el.call(10, 30019, uintptr(unsafe.Pointer(&value))) {
-		return ""
+		return "", "password property"
 	}
 	defer automation.NewProc("VariantClear").Call(uintptr(unsafe.Pointer(&value)))
 	if uint16(value[0]) != 11 || uint16(value[1]) != 0 {
-		return ""
+		return "", "private control"
 	}
 	if !el.call(14, 10014, uintptr(unsafe.Pointer(&textID)), uintptr(unsafe.Pointer(&pattern))) || pattern == nil {
-		return ""
+		return "", "text pattern"
 	}
 	defer pattern.release()
 	if !pattern.call(5, uintptr(unsafe.Pointer(&ranges))) || ranges == nil {
-		return ""
+		return "", "selection ranges"
 	}
 	defer ranges.release()
 	var count int32
 	if !ranges.call(3, uintptr(unsafe.Pointer(&count))) || count != 1 {
-		return ""
+		return "", "not single range"
 	}
 	if !ranges.call(4, 0, uintptr(unsafe.Pointer(&r))) || r == nil {
-		return ""
+		return "", "selected range"
 	}
 	defer r.release()
 	var str *uint16
 	if !r.call(12, 121, uintptr(unsafe.Pointer(&str))) || str == nil {
-		return ""
+		return "", "text"
 	}
 	defer automation.NewProc("SysFreeString").Call(uintptr(unsafe.Pointer(str)))
 	n, _, _ := automation.NewProc("SysStringLen").Call(uintptr(unsafe.Pointer(str)))
 	if n == 0 || n > 120 {
-		return ""
+		return "", "length"
 	}
 	raw := strings.TrimSpace(syscall.UTF16ToString(unsafe.Slice(str, n)))
 	if !token.MatchString(spelling(raw)) {
-		return ""
+		return "", "not single word"
 	}
-	return raw
+	return raw, "matched"
 }
 
 // A provider can hang indefinitely. Isolate each explicit request, with no
