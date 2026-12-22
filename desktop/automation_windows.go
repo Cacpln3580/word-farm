@@ -75,23 +75,64 @@ func selection() (string, string) {
 	return "", "text pattern"
 }
 func focusedSelection(u *object) (string, string) {
-	var el, pattern, ranges, r *object
+	var el *object
 	if !u.call(8, uintptr(unsafe.Pointer(&el))) || el == nil {
 		return "", "focus"
 	}
 	defer el.release()
-	// Only a confirmed non-password field is eligible. Unknown property types fail closed.
-	var value [3]uint64
-	if !el.call(10, 30019, uintptr(unsafe.Pointer(&value))) {
-		return "", "password property"
+	// A focused paragraph may only expose its selection via the enclosing
+	// document. Stop at form controls, unknown roles and document boundaries.
+	var walker *object
+	for depth := 0; depth <= 4; depth++ {
+		if !publicElement(el) {
+			return "", "private control"
+		}
+		role := elementRole(el)
+		if depth == 0 || role == 50030 {
+			var pattern *object
+			if el.call(14, 10014, uintptr(unsafe.Pointer(&textID)), uintptr(unsafe.Pointer(&pattern))) && pattern != nil {
+				return readRange(pattern)
+			}
+		}
+		if role != 50020 && role != 50025 && role != 50026 {
+			break
+		}
+		if walker == nil {
+			if !u.call(16, uintptr(unsafe.Pointer(&walker))) || walker == nil {
+				break
+			}
+			defer walker.release()
+		}
+		var parent *object
+		if !walker.call(3, uintptr(unsafe.Pointer(el)), uintptr(unsafe.Pointer(&parent))) || parent == nil {
+			break
+		}
+		defer parent.release()
+		el = parent
 	}
-	defer automation.NewProc("VariantClear").Call(uintptr(unsafe.Pointer(&value)))
-	if uint16(value[0]) != 11 || uint16(value[1]) != 0 {
-		return "", "private control"
+	return "", "text pattern"
+}
+func elementRole(el *object) uint32 {
+	var v [3]uint64
+	if !el.call(10, 30003, uintptr(unsafe.Pointer(&v))) {
+		return 0
 	}
-	if !el.call(14, 10014, uintptr(unsafe.Pointer(&textID)), uintptr(unsafe.Pointer(&pattern))) || pattern == nil {
-		return "", "text pattern"
+	defer automation.NewProc("VariantClear").Call(uintptr(unsafe.Pointer(&v)))
+	if uint16(v[0]) != 3 {
+		return 0
 	}
+	return uint32(v[1])
+}
+func publicElement(el *object) bool {
+	var v [3]uint64
+	if !el.call(10, 30019, uintptr(unsafe.Pointer(&v))) {
+		return false
+	}
+	defer automation.NewProc("VariantClear").Call(uintptr(unsafe.Pointer(&v)))
+	return uint16(v[0]) == 11 && uint16(v[1]) == 0
+}
+func readRange(pattern *object) (string, string) {
+	var ranges, r *object
 	defer pattern.release()
 	if !pattern.call(5, uintptr(unsafe.Pointer(&ranges))) || ranges == nil {
 		return "", "selection ranges"
