@@ -56,10 +56,37 @@ export function clean(text){
  const rows=text.split('\n'),out=[];
  const special=s=>/^\s*(?:[-*•#]|\d+[.)]\s)|[=|]|\s{3,}|\t/.test(s)||s.length<65&&/^[A-Z][^.!?]*$/.test(s)&&s.split(' ').every(w=>/^[A-Z]|^(of|a|the|and|in|to|on)$/.test(w));
  for(let i=0;i<rows.length;i++){
-  const t=rows[i].trim(),prev=rows[i-1]?.trim();
-  if(prev&&t&&!special(rows[i])&&!special(rows[i-1])&&(!/[.!?:]$/.test(prev)||prev.length>70))
+  const t=rows[i],prev=rows[i-1]?.trim();
+  if(prev&&t.trim()&&!/^\s/.test(t)&&!special(rows[i])&&!special(rows[i-1])&&(!/[.!?:]$/.test(prev)||prev.length>70))
    out[out.length-1]+=(prev.endsWith('-')?'':' ')+t;
   else out.push(t);
  }
  return out.join('\n');
+}
+
+// Keep byte offsets only. Split at a paragraph, then whitespace, then a UTF-8 boundary.
+export async function indexBook(file,current,first){
+ const offsets=[0],validator=new TextDecoder('utf-8',{fatal:true});
+ let start=0;
+ while(start<file.size){
+  const bytes=new Uint8Array(await file.slice(start,start+24576).arrayBuffer());
+  if(!current())return;
+  let end=bytes.length;
+  if(start+end<file.size){
+   let j=bytes.lastIndexOf(10);
+   if(j<8192)j=bytes.lastIndexOf(32);
+   if(j>=8192)end=j+1;
+   else{
+    end--;
+    while(end>0&&(bytes[end]&192)===128)end--;
+    if(bytes[end-1]===13)end--;
+   }
+  }
+  const chunk=bytes.subarray(0,end);
+  validator.decode(chunk);
+  if(chunk.includes(0))throw Error('请选择 UTF-8 文本');
+  start+=end;offsets.push(start);
+  if(offsets.length===2)await first?.(offsets);
+ }
+ return offsets;
 }

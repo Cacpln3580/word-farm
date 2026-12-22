@@ -1,5 +1,5 @@
 // Word Farm PWA: public application shell only; only cache public static files, including allowlisted local reader assets.
-const PREFIX='word-farm-shell-', CACHE=PREFIX+'v0114-1';
+const PREFIX='word-farm-shell-', CACHE=PREFIX+'v0115-1';
 const ROOT=new URL('./',self.location.href).href;
 const ASSETS=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','reader/reader.css','reader/reader.js','reader/lookup.js'];
 const OPTIONAL=new Set(['paper.js','pdf/pdf.min.mjs','pdf/pdf.worker.min.mjs','pdf/wasm/jbig2.wasm','pdf/wasm/qcms_bg.wasm','pdf/wasm/openjpeg.wasm','pdf/wasm/openjpeg_nowasm_fallback.js',...Array.from({length:12},(_,i)=>'dict/v1-'+i+'.bin')].map(x=>new URL('reader/'+x,ROOT).href));

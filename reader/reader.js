@@ -1,4 +1,4 @@
-import {dictionary,spelling,tokens,clean} from './lookup.js';
+import {dictionary,spelling,tokens,clean,indexBook} from './lookup.js';
 const sample=`Heat Transfer and Scale
 
 Scale deposits reduced heat transfer in the evaporator. The researchers measured the temperature twice and found that a thin layer of scale had formed. They then repeated the experiment on a larger scale.
@@ -23,8 +23,10 @@ const layout=`
  <div id="rdTools" class="actions" hidden>
   <button id="rdSmall" aria-label="减小字号">A−</button><button id="rdBig" aria-label="增大字号">A＋</button>
   <select id="rdSpace" aria-label="行距"><option value="1.5">紧凑</option><option selected value="1.9">舒展</option><option value="2.3">宽松</option></select>
+  <select id="rdIndent" aria-label="段首缩进"><option value="keep">原样缩进</option><option value="two">首行两格</option><option value="none">取消缩进</option></select>
   <button id="rdFormat">整理断行</button>
  </div>
+ <div id="rdNav" class="actions" hidden><button id="rdBack">上段</button><input type="number" id="rdPart" aria-label="跳到段" min="1" style="width:5em"><span id="rdCount"></span><button id="rdJump">跳转</button><button id="rdForward">下段</button></div>
  <div id="rdPdfTools" hidden></div>
  <form id="rdQuery"><input id="rdTerm" maxlength="120" placeholder="输入查词" aria-label="输入查词" required><button>查词</button><button type="button" id="rdClose" class="secondary" hidden>关闭文章</button></form>
  </div>
@@ -43,6 +45,7 @@ const layout=`
 export function mount(host,api){
  host.innerHTML=layout;
  const $=id=>host.querySelector('#rd'+id),card=$('Card'),page=$('Page'),dict=dictionary();
+ let novel=null,part=0,move=0;
  let target='',active=false,saved=false,article='',formatted=false,original=null,font=20;
  let seq=0,fileSeq=0,down,anchor,limit=30,known=new Set(),pdf=null,reviewPos;
  const message=t=>$('Msg').textContent=t;
@@ -222,11 +225,14 @@ export function mount(host,api){
  function showTools(){
   const open=!!(article||pdf);
   $('Choice').hidden=open;$('Change').hidden=!open||saved;$('Close').hidden=!open;
-  $('Tools').hidden=!article;$('PdfTools').hidden=!pdf;page.hidden=saved||!open;
+  $('Nav').hidden=!novel||novel.offsets.length<3;
+  $('Tools').hidden=!article&&!pdf?.flow();$('PdfTools').hidden=!pdf;page.hidden=saved||!open;
  }
  function renderText(){
   page.className='prose';page.replaceChildren();
-  const text=formatted?clean(article):article;
+  const mode=$('Indent').value;
+  let text=formatted?clean(article):article;
+  if(mode!=='keep')text=text.replace(/^[ \t　]*(?=\S)/gm,mode==='two'?'　　':'');
   for(const part of text.match(/[^]{1,3000}(?:\s|$)|[^]{1,3000}/g)||[]){
    const span=document.createElement('span');span.textContent=part;page.append(span);
   }
@@ -239,13 +245,19 @@ export function mount(host,api){
   const {paper}=await import('./paper.js');
   if(ticket!==fileSeq)return;
   pdf?.suspend();
-  const candidate=paper(file,page,$('PdfTools'),message,hide,mark);
+  const candidate=paper(file,page,$('PdfTools'),message,hide,mark,on=>{
+   $('Tools').hidden=!on;
+   $('Indent').hidden=$('Format').hidden=true;
+   if(on){page.style.fontSize=font+'px';page.style.lineHeight=$('Space').value}
+  });
   opening=candidate;
   try{await candidate.prepare()}catch(e){if(ticket===fileSeq){opening=null;pdf?.resume()}throw e}
   if(ticket!==fileSeq)return candidate.close();
   opening=null;closeDoc();pdf=candidate;showTools();pdf.attach();
  }
  function closeDoc(){
+  move++;novel=null;part=0;$('Indent').value='keep';
+  $('Indent').hidden=$('Format').hidden=false;
   fileSeq++;opening?.close();opening=null;hide();pdf?.close();pdf=null;article='';formatted=false;
   page.replaceChildren();$('PdfTools').replaceChildren();$('File').value='';$('Input').value='';$('Edit').hidden=true;
   $('Term').value=$('En').value=$('Zh').value='';
@@ -268,7 +280,38 @@ export function mount(host,api){
   $('Clean').textContent=original===null?'整理断行':'撤销整理';
  };
  $('Use').onclick=()=>openText($('Input').value);
- $('Format').onclick=()=>{hide();formatted=!formatted;renderText()};
+ function reformat(){
+  const ratio=Math.max(0,-page.getBoundingClientRect().top/Math.max(1,page.offsetHeight));
+  hide();renderText();
+  if(ratio)window.scrollBy(0,page.getBoundingClientRect().top+ratio*page.offsetHeight);
+ }
+ $('Format').onclick=()=>{formatted=!formatted;reformat()};
+ $('Indent').onchange=reformat;
+ async function jump(i,book=novel){
+  if(!book||!Number.isInteger(i)||i<0||i+1>=book.offsets.length)return message('请输入有效段号');
+  const id=++move,{file,offsets}=book;
+  try{
+   const raw=await file.slice(offsets[i],offsets[i+1]).arrayBuffer();
+   if(id!==move||book!==novel)return;
+   hide();part=i;article=new TextDecoder('utf-8',{fatal:true,ignoreBOM:i>0}).decode(raw);
+   renderText();$('Part').value=i+1;$('Part').max=offsets.length-1;
+   $('Count').textContent='/ '+(offsets.length-1);
+   $('Back').disabled=i===0;$('Forward').disabled=i===offsets.length-2;
+   message('第 '+(i+1)+' 段 · '+Math.floor(offsets[i]/file.size*100)+'%');
+   if(active&&!saved&&offsets.length>2)$('Nav').scrollIntoView({block:'start'});
+  }catch{if(id===move)message('文件读取失败，请重新选择')}
+ }
+ $('Back').onclick=()=>jump(part-1);
+ $('Forward').onclick=()=>jump(part+1);
+ $('Jump').onclick=()=>jump($('Part').valueAsNumber-1);
+ $('Part').onkeydown=e=>{if(e.key==='Enter')$('Jump').click()};
+ function advance(){
+  if(!novel||novel.indexing||!card.hidden||reviewPos!=null||part+2>=novel.offsets.length||novel.moving)return;
+  if(page.getBoundingClientRect().bottom>innerHeight*.5)return;
+  const book=novel;book.moving=true;
+  jump(part+1).finally(()=>book.moving=false);
+ }
+
  $('Space').onchange=()=>page.style.lineHeight=$('Space').value;
  for(const [id,d] of [['Big',2],['Small',-2]])$(id).onclick=()=>{font=Math.max(14,Math.min(36,font+d));page.style.fontSize=font+'px'};
  for(const [id,accept] of [['Txt','.txt'],['Pdf','.pdf']])$(id).onclick=()=>{
@@ -281,10 +324,26 @@ export function mount(host,api){
   if(pdf&&!/\.pdf$/i.test(file.name))pdf.resume();
   try{
    if(/\.pdf$/i.test(file.name)){await openPDF(file,ticket);return}
-   if(file.size>400000)throw Error('文件过大，请分段打开');
-   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-   if(ticket===fileSeq)openText(text);
-  }catch(e){if(ticket===fileSeq)message(e.message)}
+   if(!file.size)return message('请选择非空 UTF-8 文件');
+   message('正在检查 UTF-8 文本…');
+   let preview=false;
+   const offsets=await indexBook(file,()=>ticket===fileSeq,async ends=>{
+    if(article||pdf||ends[1]===file.size||!active||saved)return;
+    const text=await file.slice(0,ends[1]).text();
+    if(ticket!==fileSeq)return;
+    preview=true;article=text;novel={file,offsets:[...ends],indexing:true};renderText();message('正在建立段落索引…');
+   }).catch(err=>{if(preview&&ticket===fileSeq){novel=null;article='';page.replaceChildren();showTools()}throw err});
+
+   if(ticket!==fileSeq)return;
+   if(offsets.length===2){
+    const text=await file.text();if(ticket===fileSeq)openText(text);return;
+   }
+   if(preview){
+    novel={file,offsets};part=0;$('Nav').hidden=false;
+    $('Part').value=1;$('Part').max=offsets.length-1;$('Back').disabled=true;$('Forward').disabled=false;
+    $('Count').textContent='/ '+(offsets.length-1);message('第 1 段 · 0%');
+   }else{closeDoc();novel={file,offsets};await jump(0)}
+  }catch(e){if(ticket===fileSeq)message(e instanceof TypeError?'请转为 UTF-8 编码再打开':e.message)}
  };
  $('Review').onclick=()=>{
   api.fresh();refresh();
@@ -310,11 +369,11 @@ export function mount(host,api){
   showTools();refresh();if(!saved){
    pdf?.resume();
    if(restore&&scroll!==null&&(pdf||article))window.scrollTo(0,scroll);
-   window.addEventListener('scroll',remember);
+   window.addEventListener('scroll',remember);window.addEventListener('scroll',advance);
   }
  }
  function leave(reset){
-  window.removeEventListener('scroll',remember);active=false;fileSeq++;opening?.close();opening=null;dict.clear();hide();known.clear();pdf?.suspend();
+  window.removeEventListener('scroll',remember);window.removeEventListener('scroll',advance);active=false;if(!novel?.indexing||opening)fileSeq++;opening?.close();opening=null;dict.clear();hide();known.clear();pdf?.suspend();
   document.removeEventListener('visibilitychange',visibility);window.removeEventListener('resize',resize);document.removeEventListener('keydown',key);document.removeEventListener('click',outside);
   CSS.highlights?.delete('collected');
   if(reset)closeDoc();
