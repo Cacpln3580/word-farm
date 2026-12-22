@@ -81,6 +81,7 @@ const (
 	change
 	status
 	original
+	quit
 )
 const (
 	wmCommand = 0x111
@@ -134,7 +135,8 @@ func layout() {
 	control(status, "STATIC", "仅本机 · 在阅读软件选词后按热键", 14, 300, 375, 46, 0)
 	control(201, "STATIC", "快捷键   Ctrl + Alt +", 14, 358, 154, 24, 0)
 	control(letter, "EDIT", "", 170, 355, 44, 25, 0x800088)
-	control(change, "BUTTON", "应用改键", 226, 353, 162, 30, 0)
+	control(change, "BUTTON", "应用", 226, 353, 70, 30, 0)
+	control(quit, "BUTTON", "退出程序", 300, 353, 88, 30, 0)
 	send(raw, 0xc5, 120, 0)
 	send(meaning, 0xc5, 300, 0)
 	send(letter, 0xc5, 1, 0)
@@ -283,6 +285,8 @@ func command(id, code int) {
 		return
 	}
 	switch id {
+	case quit:
+		ui("DestroyWindow", window)
 	case search:
 		lookup()
 	case speak:
@@ -511,6 +515,8 @@ func main() {
 						command(change, 0)
 					case controls[target], controls[choose]:
 						command(choose, 0)
+					case controls[quit]:
+						command(quit, 0)
 					case controls[export]:
 						doExport()
 					case controls[speak]:
