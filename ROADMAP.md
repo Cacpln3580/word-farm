@@ -1,10 +1,10 @@
 # 词野｜路线图
 
+2026-12-19 核对 [main · v0.11.3](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8)，已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。v0.11.4 阅读候选版待审核，未部署。实测范围见 [更新记录](CHANGELOG.md)。
+
 ## WF-024 A · Windows 本机验证版 · 待审核
 
 桌面助手与网页分开审核。先做 WF-024 A 的兼容性和内存实测，再进入 B。
-
-2026-12-19 核对 [main · v0.11.3](https://github.com/Cacpln3580/word-farm/commit/48cfc11585ffe99176c2c2d561895bb9e504a8b8)，已合入 [#17](https://github.com/Cacpln3580/word-farm/pull/17)。v0.11.4 阅读候选版待审核，未部署。实测范围见 [更新记录](CHANGELOG.md)。
 
 ## P0 · 同步速度与存档可靠性
 

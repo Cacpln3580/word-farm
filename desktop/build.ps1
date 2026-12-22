@@ -15,7 +15,7 @@ try {
     0..11 | ForEach-Object { Copy-Item "../reader/dict/v1-$_.bin" "$dest/dict" }
     if ($env:GITHUB_ACTIONS -eq 'true') {
         $env:WF_TEST_EXE = (Resolve-Path "$dest/WordFarmLookup.exe").Path
-        go test -v -count=1 -run '^TestPortable$'
+        go test -v -count=1 -run '^Test(Portable|Probe)$'
         if ($LASTEXITCODE) { throw "portable integration failed" }
     }
     Copy-Item ../reader/ECDICT-LICENSE.txt, README.md, measure.ps1 $dest
