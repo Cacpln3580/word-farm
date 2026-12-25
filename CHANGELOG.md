@@ -1,5 +1,11 @@
 # 词野｜更新记录
 
+## WF-022 · v0.11.6 · 待审核
+
+承接网页优化，独立实现 #19。库存与收益算法保留，新增随行策略和上批毛收获。PWA v0116-1。详见 [经营报告](docs/operations.md)。
+
+本轮复核 #24。main e746bd6 与 #23 文件一致，保留原经营提交。WF_BASE 指向 v0.11.5，operations、migration、steward、production、pond、energy、frontier-ui、production-ui、pwa、sync 十组通过。覆盖 90 天三档、旧档、双端模拟及离线升级，未部署。
+
 ## WF-023 与 WF-008 A6 · v0.11.5 · 待审核
 
 基于 main 371b634 和策划 #21。网页更新至 v0.11.5，缓存 v0115-1，存档及经济参数不变。回退时恢复旧页面、阅读模块与缓存版本。Chromium 实测见 [网页报告](docs/web115.md)。
