@@ -134,6 +134,7 @@ async function benchmark(browser,size){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
+  if(process.env.ONLY_LAKE){await lakeSync(browser);await invitations(browser,true);return}
   if(!baseline)await reading(browser);
   if(process.env.ONLY_READER)return;
   for(const size of [12,5000])await benchmark(browser,size);
@@ -217,8 +218,9 @@ async function regression(browser){
  console.log('PASS migration, touch/keyboard, queued sync, slow network, retry, restart, concurrent clients, backups');
 }
 
-async function invitations(browser){
+async function invitations(browser,lake=false){
  const d=fixture(12),s=d.farm.state;
+ if(lake)s.frontier.world.open=true;
  s.frontier.serial=1;s.frontier.loot=[{id:'forest',serial:1,state:'invite'}];
  s.challenge.randomPending=s.challenge.randomSerial=1;
  const p=await pageFor(browser,d);
@@ -229,6 +231,7 @@ async function invitations(browser){
   if(mode==='expedition'){
    await p.tap('#homePending [data-frontier=invite]');await p.tap('#expeditionAccept');
   }else await p.tap('#homeRandomStart');
+  if(lake&&mode==='expedition')await p.tap('#lakeSwitch');
   const words=new Set();
   for(let i=0;i<10;i++){
    const en=await p.textContent('#quizWord');words.add(en);
@@ -252,7 +255,10 @@ async function invitations(browser){
  assert.equal(state.rewards.gems,gems+4);assert(state.rewards.chests>=chests+1);
  assert.equal(state.challenge.rounds,2);assert.equal(state.challenge.correct,20);
  assert.equal(state.reviewWords,20);assert.equal(state.newWords,0);
- assert.equal(state.adventure.state.words,20);
+ if(lake){
+  assert.equal(state.adventure?.state.words||0,0);
+  assert.equal(state.fishing.count,3);assert.equal(state.fishing.points,4);
+ }else assert.equal(state.adventure.state.words,20);
  assert.equal(await p.evaluate(key=>localStorage.getItem(key),prefix+'prefs'),before);
  await p.close();
  console.log('PASS both invitations, smart fallback, 20 correct, rewards and preferences');
@@ -475,4 +481,34 @@ async function reading(browser){
   await p.close();
   console.log('PASS reader offline/reconnect, account reset; books/wrong',books,wrong);
  }
+}
+
+async function lakeSync(browser){
+ const d=fixture(12);d.farm.state.frontier.world.open=true;
+ const a=await pageFor(browser,d,390);
+ await a.tap('#lakeHome');
+ await a.waitForSelector('#lakeArt',{state:'visible'});
+ await idle(a);
+ d.offline=true;
+ await answer(a,12);
+ await a.tap('#quizExit');await idle(a);
+ assert.equal(d.farm.state.fishing.count,0);
+ await a.reload();await idle(a);
+ d.offline=false;
+ const flush=async p=>{await p.evaluate(()=>t.flushContinuous(true));await idle(p)};
+ await flush(a);
+ assert.equal(d.farm.state.fishing.count,1);
+ assert.equal(d.farm.state.reviewWords,12);
+ const b=await pageFor(browser,d,1366);
+ await b.click('#lakeHome');await idle(b);
+ assert.match(await b.textContent('#lakeNotice'),/金币/);
+ await answer(b,6);await answer(b,6);await flush(b);
+ assert.equal(d.farm.state.fishing.count,2);
+ await flush(a);assert.equal(d.farm.state.fishing.count,2);
+ assert.equal(d.farm.state.reviewWords,24);
+ await b.evaluate(()=>t.switchUser('second'));
+ assert.equal(await b.locator('#challengeDialog[open]').count(),0);
+ assert.equal(await b.locator('#lakeHome.active').count(),0);
+ await a.close();await b.close();
+ console.log('PASS offline fishing, recovery, second client, no replay, switch user');
 }
