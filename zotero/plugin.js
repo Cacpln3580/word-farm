@@ -42,7 +42,11 @@ async function lookup(w){
  return matches;
 }
 function storage(){
- const win=Zotero.getMainWindow(), paths=win.PathUtils, io=win.IOUtils;
+ // Zotero 10 injects these into the plugin sandbox. A standalone reader
+ // may outlive the main library window. Keep a fallback for older hosts.
+ const paths=typeof PathUtils!=='undefined'?PathUtils:Zotero.getMainWindow()?.PathUtils;
+ const io=typeof IOUtils!=='undefined'?IOUtils:Zotero.getMainWindow()?.IOUtils;
+ if(!paths?.profileDir||!io)throw Error('profile unavailable');
  return {io,path:paths.join(paths.profileDir,'word-farm-reader.json')};
 }
 function check(data){

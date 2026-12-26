@@ -2,6 +2,13 @@
 const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=require('fs'),{execFileSync}=require('child_process');
 const dir=fs.mkdtempSync(require('path').join(require('os').tmpdir(),'wf-'));
 execFileSync('unzip',['-q','zotero/word-farm.xpi','-d',dir]);
+const manifest=JSON.parse(fs.readFileSync(dir+'/manifest.json','utf8'));
+const target=manifest.applications.zotero;
+assert.equal(manifest.version,'0.1.1');
+assert.equal(target.id,'reader@word-farm.local');
+assert.equal(target.strict_min_version,'7.0');
+assert.equal(target.strict_max_version,'10.*');
+assert.equal(fs.readdirSync(dir+'/dict').length,64);
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--enable-precise-memory-info']});
  try{
@@ -15,7 +22,9 @@ execFileSync('unzip',['-q','zotero/word-farm.xpi','-d',dir]);
   window.IOUtils={exists:()=>!!window.saved,readJSON:()=>structuredClone(window.saved),
    writeJSON:(path,d)=>{if(window.fail)throw Error();window.saved=structuredClone(d)},
    writeUTF8:(path,data)=>window.txt=data};
-  window.Zotero={getMainWindow:()=>window,getMainWindows:()=>[],Reader:{
+  const menu=document.createElement('div');menu.id='menu_ToolsPopup';menu.hidden=true;document.body.append(menu);
+  document.createXULElement=name=>document.createElement(name);
+  window.Zotero={getMainWindow:()=>window.noMain?null:window,getMainWindows:()=>[window],Reader:{
    registerEventListener:(type,fn)=>{if(type==='renderTextSelectionPopup')window.hook=fn},
    unregisterEventListener:()=>window.hook=null},
    File:{getContentsFromURLAsync:async path=>{if(window.broken)throw Error();return read(path)},pathToFile:()=>({reveal(){}})}};
@@ -25,10 +34,11 @@ execFileSync('unzip',['-q','zotero/word-farm.xpi','-d',dir]);
  const mem=async()=>{await p.requestGC();return p.evaluate(()=>performance.memory.usedJSHeapSize)};
  await p.evaluate(()=>startup({id:'test',rootURI:''}));
  const before=await mem();
- await p.evaluate(()=>pick('“Equations”'));
+ await p.evaluate(()=>{window.noMain=true;pick('“Equations”')});
  const input=p.locator('.wf-reader input');
  await input.waitFor();
  assert.match(await input.inputValue(),/方程式/);
+ await p.evaluate(()=>{window.noMain=false});
  await p.screenshot({path:'docs/screens/zotero-contract.png'});
  const first=await mem();
  await p.evaluate(()=>{pick('equations');pick('deposits')});
@@ -73,6 +83,24 @@ execFileSync('unzip',['-q','zotero/word-farm.xpi','-d',dir]);
  await p.evaluate(async()=>{pick('');await shutdown()});
  assert.equal(await p.evaluate(()=>hook),null);
  console.log('100/100 [median,p95,parts]',result,'JS heap bytes',before,first,after,await mem());
+ assert.equal(await p.locator('#wordfarm-reader-tools').count(),0);
+ await p.evaluate(async()=>{
+  await startup({id:'test',rootURI:''});
+  onMainWindowLoad({window});
+ });
+ const tools=p.locator('#wordfarm-reader-tools');
+ assert.equal(await tools.count(),1);
+ await tools.dispatchEvent('command');
+ const panel=p.locator('#wordfarm-reader-tools-panel');
+ const field=panel.getByPlaceholder('手动输入一个英文词');
+ await field.fill('equations');await field.press('Enter');
+ const definition=panel.locator('.wf-reader input');
+ await definition.waitFor();
+ assert.match(await definition.inputValue(),/方程式/);
+ await p.evaluate(()=>shutdown());
+ assert.equal(await panel.count(),0);
+ assert.equal(await tools.count(),0);
+ console.log('PASS packaged manifest 7–10, standalone storage, menu lookup and cleanup');
  const txt=await p.evaluate(()=>window.txt);
  const game=await b.newPage();
  await game.route('**/*',r=>r.fulfill({body:fs.readFileSync('index.html','utf8').replace('wordInit();cloudUI();pendingUI();render();','window.parseTest=parseWordText;wordInit();cloudUI();pendingUI();render();'),contentType:'text/html;charset=utf-8'}));
