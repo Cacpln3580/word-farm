@@ -31,9 +31,17 @@ with TemporaryDirectory(dir=base) as tmp:
             archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
         write('manifest.json', (base / 'manifest.json').read_bytes())
         write('ECDICT-LICENSE.txt', (reader / 'ECDICT-LICENSE.txt').read_bytes())
-        write('bootstrap.js', rules.replace('export const ', 'const ') + (base / 'plugin.js').read_text('utf8'))
-        for i, part in enumerate(parts):
-            write(f'dict/{i}.json', json.dumps(part, ensure_ascii=False, separators=(',', ':')))
+        # XPI resource reads can fail inside a reader sandbox. Encode the
+        # data as literal strings, never executable JS derived from a word.
+        # Each factory returns only its own JSON, parsed lazily on lookup.
+        def shard_literal(part):
+            raw = json.dumps(part, ensure_ascii=False, separators=(',', ':'))
+            return json.dumps(raw, ensure_ascii=False).replace(chr(8232), r'\u2028').replace(chr(8233), r'\u2029')
+
+        factories = ',\n'.join('()=>'+shard_literal(part) for part in parts)
+        write('bootstrap.js', rules.replace('export const ', 'const ')
+              + 'const dictionaryParts = [\n' + factories + '\n];\n'
+              + (base / 'plugin.js').read_text('utf8'))
     with ZipFile(package) as check:
         if check.testzip() is not None:
             raise ValueError('Invalid plugin archive')
