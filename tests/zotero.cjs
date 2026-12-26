@@ -4,7 +4,22 @@ const dir=fs.mkdtempSync(require('path').join(require('os').tmpdir(),'wf-'));
 execFileSync('unzip',['-q','zotero/word-farm.xpi','-d',dir]);
 const manifest=JSON.parse(fs.readFileSync(dir+'/manifest.json','utf8'));
 const target=manifest.applications.zotero;
-assert.equal(manifest.version,'0.1.1');
+// Regression for the generic 'incompatible' dialog in Zotero 10.0.11.
+// https://github.com/zotero/zotero/blob/10.0.11/app/scripts/fetch_xulrunner#L246-L254
+function requiredFields(m){
+ return ['id','update_url','strict_max_version']
+  .filter(k=>!m.applications?.zotero?.[k])
+  .map(k=>'applications.zotero.'+k+' not provided');
+}
+assert.deepEqual(requiredFields(manifest),[]);
+const previous=structuredClone(manifest);
+delete previous.applications.zotero.update_url;
+assert.deepEqual(requiredFields(previous),['applications.zotero.update_url not provided']);
+assert.equal(manifest.version,'0.1.2');
+assert.equal(target.update_url,'https://raw.githubusercontent.com/Cacpln3580/word-farm/68367587134f43c07218cf2d14f12ea226cf4f36/zotero/updates.json');
+const feed=JSON.parse(fs.readFileSync('zotero/updates.json','utf8'));
+assert.deepEqual(feed.addons[target.id].updates,[]);
+console.log('PASS Zotero 10.0.11 required fields and pinned empty update manifest');
 assert.equal(target.id,'reader@word-farm.local');
 assert.equal(target.strict_min_version,'7.0');
 assert.equal(target.strict_max_version,'10.*');
