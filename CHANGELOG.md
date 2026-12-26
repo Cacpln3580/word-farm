@@ -16,6 +16,10 @@
 
 从 2026-12-13 起维护。按时间倒序记录实际变化，规划见 [路线图](ROADMAP.md)。历史源码、当时的测试报告与本次验证分别注明。
 
+## WF-024 A · Windows 本机验证版 · 待审核
+
+依据 #22 独立开发桌面原型。Go 跨平台逻辑与网页导入测试通过，Windows Server 2025 上三轮各 100 次查询，最终 EXE 主进程私有工作集采样最高 9.27 MiB，Chrome 和 Edge 合成正文取词成功，输入框结果不稳定，三轮正常退出。外部软件与长时指标见 [实测记录](docs/WF-024-tests.md)。无网页、PWA 或存档变更。见 [构建与验收](desktop/README.md)。
+
 ## 2026-12-19 · v0.11.4 候选版 · WF-008 阅读（待审核）
 
 - 从 #18 引入需求。先提交 [A1–A4](https://github.com/Cacpln3580/word-farm/commit/f75beac0c0b2c57f041d5551e25d009bbc232d8e)，再提交 [A5](https://github.com/Cacpln3580/word-farm/commit/7ab08e0d03b715eb0e8cbd7135f5124946967985)。新增学习页阅读、文本整理、分片英汉查词、指定词书收藏和临时复习。PDF.js 本机按页显示，扫描页手动查词。只在答题时参与原学习和奖励流程。

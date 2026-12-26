@@ -1,0 +1,29 @@
+name: Windows lookup check
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/lookup-windows.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Check isolated controls and build portable test copy
+        shell: pwsh
+        run: ./desktop/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WordFarmLookup-test-x64
+          path: desktop/out/WordFarmLookup.zip
+          if-no-files-found: error
+          retention-days: 7
