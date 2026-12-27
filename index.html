@@ -255,17 +255,36 @@
 #receiptRegions small{display:block}
 #fishCareer details{margin:6px 0}
 @media(max-width:480px){#advQuizSync{max-height:1.3em;font-size:10px}#challengeDialog .adv-switch button{font-size:10px;padding-inline:5px}#rodActions button{font-size:11px;padding-inline:2px}}
-</style><link rel="stylesheet" href="./reader/reader.css"></head><body><main><header><div><h1>🌿 词野</h1><div class="muted">自动庄园 · WORD FARM v0.11.8</div></div><div class="account-head"><button type="button" class="secondary account-name" id="accountName" title="账户设置">本地玩家</button><div class="pill" id="status">管家托管中</div></div></header>
+#challengeDialog[data-phase=result] .quiz-bottom{display:flex;gap:8px}
+#quizReturn{flex:none;font-size:14px}
+#receiptAreas,#receiptForge,#receiptLearning{display:block;white-space:pre-line;margin-top:6px;line-height:1.6}
+#segments details{margin:6px 0;padding:8px;background:#f4f7eb;border-radius:8px}
+#challengeDialog[data-phase=result] #advPanel,#challengeDialog[data-phase=result] .adv-switch,#challengeDialog[data-phase=result] #fishing{display:none!important}
+#heroControls{padding:0;min-width:0;border:0}
+#role,#smithy,#smithHome{padding:12px;background:#e9f0df;border-radius:12px;margin:10px 0;color:#294637;overflow-wrap:anywhere}
+#role summary{cursor:pointer;font-weight:700}
+#role select,#smithy select,#smithy input[type=number]{min-width:0;max-width:100%;padding:6px;border-radius:8px}
+#role p,#smithy p{margin:6px 0;font-size:14px}
+#loadout,#bossAtlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,206px),1fr));gap:8px;margin:10px 0}
+#role article{background:#fffdf6;border-radius:10px;padding:10px;border:1px solid #cad9be}
+#role article button{padding:5px 8px;font-size:13px;min-height:34px}
+#role article small{display:block;margin:6px 0}
+#role .actions,#smithy .actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#role .actions label,#smithy .actions label{display:flex;white-space:nowrap;align-items:center;gap:4px;font-size:14px}
+#smithy input[type=checkbox],#role input[type=checkbox]{width:18px;height:18px}
+#smithHome button{margin:6px 0 0}
+#challengeDialog #advStory{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style><link rel="stylesheet" href="./reader/reader.css"></head><body><main><header><div><h1>🌿 词野</h1><div class="muted">自动庄园 · WORD FARM v0.12.0</div></div><div class="account-head"><button type="button" class="secondary account-name" id="accountName" title="账户设置">本地玩家</button><div class="pill" id="status">管家托管中</div></div></header>
 <section class="hero"><div class="line"><h2 id="stage">庄园发展</h2><span class="muted" id="dayCount"></span></div><p id="desc">你的庄园不需要你亲自播种。</p><div class="bar"><i id="progress"></i></div><small id="milestone"></small><p id="buildGoal" class="build-goal"></p></section>
 <div class="stats"><div class="stat"><span>🪙 庄园金币</span><strong id="gold">—</strong><small>自动出售剩余物资</small></div><div class="stat"><span>⚡ 学习能量</span><strong id="energy">—</strong><small id="boostTime">—</small></div><div class="stat"><span id="studyLabel">今日学识</span><strong id="study">—</strong><small id="totalWords">—</small></div><div class="stat"><span>🏡 已建设施</span><strong id="facilityCount">—</strong><small id="nextTick">—</small></div></div>
 <section id="studyReceipt" class="panel" hidden aria-label="本次收获" tabindex="-1">
  <div class="line"><h2 id="receiptTitle"></h2><button id="receiptDismiss" class="secondary" type="button">收起</button></div>
  <div id="receiptGrid"><section><b id="receiptSource"></b><p id="receiptStats"></p><small id="receiptLearning"></small></section><section><b id="receiptBattle"></b>
- <small id="receiptAreas"></small><div id="receiptLoot"></div><div id="receiptRegions"></div></section></div>
- <small id="receiptState" role="status"></small>
+ <small id="receiptAreas"></small><div id="receiptLoot"></div><small id="receiptForge"></small><div id="receiptRegions"></div></section></div>
+ <div id="segments"></div><small id="receiptState" role="status"></small>
 </section>
 <nav class="tabs" aria-label="庄园导航"><button class="active" data-tab="home">总览</button><button data-tab="industry">经营</button><button data-tab="words" id="wordTab" class="hidden">学习</button><button data-tab="collection">成就</button><button data-tab="settings">设置</button></nav><nav id="businessNav" class="tabs hidden" aria-label="经营子导航"><button data-tab="industry" class="active">产业</button><button data-tab="town">城镇</button><button data-tab="frontier">科技与探索</button><button data-tab="rewards">商店 <span id="rewardDot"></span></button></nav>
-<section id="home" class="tab"><div class="hidden" id="homeChallenge"><button type="button" id="homeChallengeStart" >📚 直接速刷</button><small id="enterHint"></small><div class="actions"><button type="button" class="secondary" id="advFocusHome" title="隐藏战斗画面，可保留背词攻击">纯净背词</button><button type="button" class="secondary" id="advVisualHome">冒险</button><button type="button" class="secondary" id="lakeHome">钓鱼</button><button id="forestHome" class="secondary">林间采集</button><button type="button" class="secondary" id="advHome">⚔ 冒险大厅</button></div><small id="advHomeStatus"></small></div><div class="panel" id="homePending" hidden><h2>📬 待处理事件 <small id="homePendingCount"></small></h2><div id="homePendingList"></div><p class="toast" id="homePendingMsg" role="status"></p></div><details class="panel" id="homeStudy" open><summary>📖 学习登记</summary><details class="rules"><summary>登记规则</summary><p>填写外部背词软件当日累计的新词和复习数。站内速刷自动计入。可以补填或修改过去的登记，奖励按差额调整。</p></details><form id="studyForm"><label>日期<input type="date" id="date" required></label><label>新学单词<input type="number" id="new" min="0" max="100000" step="1" required inputmode="numeric"></label><label>复习单词<input type="number" id="review" min="0" max="100000" step="1" required inputmode="numeric"></label><button type="submit">保存学习记录</button></form><div class="actions"><button class="secondary" id="todayBtn" type="button">今天</button><button class="secondary" id="yesterdayBtn" type="button">昨天</button></div><div class="toast" id="studyMsg" role="status"></div><p class="muted" id="studyBreakdown"></p><small>新词 2 学识 + 2 能量；复习 1 学识 + 1 能量。站内首次答错或查看答案计新学，首次答对计复习。基础每小时消耗 10 能量，图书馆可降低消耗。</small></details>
+<section id="home" class="tab"><div class="hidden" id="homeChallenge"><button type="button" id="homeChallengeStart" >📚 直接速刷</button><small id="enterHint"></small><div class="actions"><button type="button" class="secondary" id="advFocusHome" title="隐藏战斗画面，可保留背词攻击">纯净背词</button><button type="button" class="secondary" id="advVisualHome">冒险</button><button type="button" class="secondary" id="lakeHome">钓鱼</button><button id="forestHome" class="secondary">林间采集</button><button type="button" class="secondary" id="advHome">⚔ 冒险大厅</button></div><small id="advHomeStatus"></small></div><div class="panel" id="homePending" hidden><h2>📬 待处理事件 <small id="homePendingCount"></small></h2><div id="homePendingList"></div><p class="toast" id="homePendingMsg" role="status"></p></div><section id="smithHome" hidden><b>⚒ 锻造进度</b><p id="smithBrief"></p><button class="secondary" id="forgeHome">查看产业</button></section><details class="panel" id="homeStudy"  open><summary>📖 学习登记</summary><details class="rules"><summary>登记规则</summary><p>填写外部背词软件当日累计的新词和复习数。站内速刷自动计入。可以补填或修改过去的登记，奖励按差额调整。</p></details><form id="studyForm"><label>日期<input type="date" id="date" required></label><label>新学单词<input type="number" id="new" min="0" max="100000" step="1" required inputmode="numeric"></label><label>复习单词<input type="number" id="review" min="0" max="100000" step="1" required inputmode="numeric"></label><button type="submit">保存学习记录</button></form><div class="actions"><button class="secondary" id="todayBtn" type="button">今天</button><button class="secondary" id="yesterdayBtn" type="button">昨天</button></div><div class="toast" id="studyMsg" role="status"></div><p class="muted" id="studyBreakdown"></p><small>新词 2 学识 + 2 能量；复习 1 学识 + 1 能量。站内首次答错或查看答案计新学，首次答对计复习。基础每小时消耗 10 能量，图书馆可降低消耗。</small></details>
 <div class="panel"><h2>☀️ 庄园简报</h2><div id="report" class="report"></div><p class="note">基础效率 60%；有学习能量时 160%，另有庄园等级加成。即使不学习，也不会停产、枯萎或丢失资产。</p><button class="secondary" id="refresh">刷新庄园</button>
 <details id="steward"><summary>管家设置 <span id="stewardModeLabel"></span></summary>
 <form id="stewardForm">
@@ -326,7 +345,12 @@
  </select>
  <small>每 15 分钟优先供应基础产业，深加工只用余料。果酱先供甜品，再额外留 5 小时用量。暂停单座工坊会停止它的建设和生产，库存仍按策略出售。</small>
  <div role="status" id="processingMsg"></div>
-</div><section id="gardenIndustry"><div id="gardenSummary"></div><button id="gardenHome" class="secondary">查看园艺田</button></section><div id="pondIndustry"></div><small id="pondMsg" role="status"></small><div class="subgrid" id="facilities" style="margin-top:12px"></div></div><div class="panel"><h2>仓库</h2><p class="muted">优先储备下游加工所需原料，余量自动出售；不用手动收获。</p><div class="resource-grid" id="inventory" style="margin-top:10px"></div></div></section>
+</div><section id="smithy"><h2>⛏ 矿场与铁匠铺</h2><p id="smithSummary"></p><p id="smithDetails"></p>
+<div class="actions"><button id="mineBuild"></button><button id="forgeBuild"></button></div>
+<div class="actions"><label>下批<select id="forgeTarget"></select></label><label>额外留板上限<input type="number" min="0" max="12" id="forgeCap"></label></div>
+<div class="actions"><label><input type="checkbox" data-smith="build">随管家建设</label><label><input type="checkbox" data-smith="auto">自动打造</label><label><input type="checkbox" data-smith="minePause">暂停采矿</label><label><input type="checkbox" data-smith="pause">暂停锻造</label></div>
+<small>智能补齐依次优先地区首件、空位、同款合成。指定款式会持续打造。开工扣料，暂停保留进度。首批种植与鱼塘收成分别降低树灵弓和潮汐戒指成本。</small>
+<div class="actions"><button id="smithStart">打造一件</button><button class="secondary" id="smithMill">去木工坊</button></div><small id="smithMsg" role="status"></small></section><section id="gardenIndustry"><div id="gardenSummary"></div><button id="gardenHome" class="secondary">查看园艺田</button></section><div id="pondIndustry"></div><small id="pondMsg" role="status"></small><div class="subgrid" id="facilities" style="margin-top:12px"></div></div><div class="panel"><h2>仓库</h2><p class="muted">优先储备下游加工所需原料，余量自动出售；不用手动收获。</p><div class="resource-grid" id="inventory" style="margin-top:10px"></div></div></section>
 <section id="frontier" class="tab hidden">
  <div class="panel" id="frontierDesk">
   <div class="line"><h2>探索进度</h2><small id="frontierBalance"></small></div>
@@ -402,10 +426,17 @@
  <div id="catchBox"><b id="lakeCount"></b><span id="lakeNotice" role="status"></span></div>
  <div id="rodActions"><button id="rodAuto" type="button"></button><button id="rodPull" type="button">收竿</button><button id="rodGuide" type="button"></button><button type="button" id="sceneToggle">隐藏</button></div>
 </section>
-<section id="advPanel" hidden><div class="advline"><strong id="advStage"></strong><span id="advStats"></span></div><div id="battleStrip"><small id="battleInfo"></small><canvas id="advCanvas" width="320" height="106" aria-label="勇者冒险战斗"></canvas><small id="battleGain"></small></div><details id="battleSummary"><summary>技能与本次收获</summary><span></span></details><progress id="advHP" value="100" max="100"></progress><div class="advline"><span id="advStory"></span><span id="advBuff"></span></div><div id="advChoices" class="advcontrols" hidden></div><div class="advcontrols"><button id="advMode" type="button">随机远征</button><button id="advPause" type="button">暂停</button><button id="advTrain" type="button">强化</button></div></section><div class="quiz-wordline"><h3 id="quizWord" class="quiz-word"></h3><button id="quizSpeak" class="secondary hidden" type="button" title="朗读英文" aria-label="朗读英文">🔊</button></div><small id="quizAudioStatus" class="muted" aria-live="polite"></small><a id="quizAudioCredit" class="muted hidden" target="_blank" rel="noopener noreferrer">录音来源</a><small id="quizKeys" style="display:block">1–4 选择 · 空格 / Enter 下一题</small><div id="quizOptions" class="quiz-options"></div><p id="quizFeedback" class="toast" aria-live="polite"></p></div><div class="quiz-bottom"><button id="quizNext" type="button" class="reveal">看答案</button></div></dialog>
-<dialog id="reauthDialog"><h2>重新验证账号</h2><p id="reauthEmail"></p><p class="muted" id="reauthHint">只更新当前账号的登录凭据，不清除本机冒险、学习或庄园记录。</p><form id="reauthForm" class="cloudform"><label>游戏密码<input id="reauthPassword" type="password" autocomplete="current-password" required></label><p id="reauthMsg" role="status"></p><div class="actions"><button id="reauthSubmit" type="submit">验证并同步</button><button id="reauthCancel" type="button" class="secondary">取消</button></div></form></dialog><dialog id="advLobby"><div class="line"><h2>⚔ 冒险大厅</h2><button id="advLobbyClose" class="secondary" type="button">返回</button></div><p id="advLobbyStats"></p><p id="advLobbySync" class="muted" role="status"></p><button id="advReauth" type="button" class="secondary hidden">重新验证登录 · 保留进度</button><div class="actions"><button id="advLobbyStart" type="button">开始冒险学习</button><button id="advSyncNow" type="button" class="secondary">同步冒险</button></div><div id="advConflict" class="panel" hidden><strong>两台设备的冒险进度有冲突</strong><p class="muted">两份进度均已保留在本机备份。选择继续使用哪份，不会自动合并资源。</p><div class="actions"><button id="advUseCloud" type="button">使用云端</button><button id="advUseLocal" type="button" class="secondary">保留本机</button></div></div><h3>主线地图</h3><div class="adv-map" id="advMap"></div><div class="actions"><button id="advLobbyStory" class="secondary" type="button">继续主线</button><button id="advLobbyRun" class="secondary" type="button">随机远征</button></div><h3>装备与托管</h3><p id="advGearInfo"></p><button id="advLobbyTrain" type="button">装备强化</button><label><input id="advAutoTrain" type="checkbox">自动强化</label><label>保留材料 <input id="advReserve" type="number" min="0" max="1000000" step="1"></label><label><input id="advAutoSkill" type="checkbox">自动选择技能</label><label><input id="advAutoRound" type="checkbox">自动开启下一轮</label><button id="advNewRound" type="button" class="secondary">结束本轮 / 开始下一轮</button><h3>待选技能</h3><div class="actions" id="advLobbyChoices"></div><h3>最近战报</h3><div id="advReports"></div></dialog><script>/* Word Farm 0.5 — deterministic, data-driven engine. No browser dependencies. */
+<section id="advPanel" hidden><div class="advline"><strong id="advStage"></strong><span id="advStats"></span></div><div id="battleStrip"><small id="battleInfo"></small><canvas id="advCanvas" width="320" height="106" aria-label="勇者冒险战斗"></canvas><small id="battleGain"></small></div><details id="battleSummary"><summary>技能与本次收获</summary><span></span></details><progress id="advHP" value="100" max="100"></progress><div class="advline"><span id="advStory"></span><span id="advBuff"></span></div><div id="advChoices" class="advcontrols" hidden></div><div class="advcontrols"><button id="advMode" type="button">随机远征</button><button id="advPause" type="button">暂停</button><button id="advTrain" type="button">强化</button></div></section><div class="quiz-wordline"><h3 id="quizWord" class="quiz-word"></h3><button id="quizSpeak" class="secondary hidden" type="button" title="朗读英文" aria-label="朗读英文">🔊</button></div><small id="quizAudioStatus" class="muted" aria-live="polite"></small><a id="quizAudioCredit" class="muted hidden" target="_blank" rel="noopener noreferrer">录音来源</a><small id="quizKeys" style="display:block">1–4 选择 · 空格 / Enter 下一题</small><div id="quizOptions" class="quiz-options"></div><p id="quizFeedback" class="toast" aria-live="polite"></p></div><div class="quiz-bottom"><button hidden class="secondary" id="quizReturn">返回庄园</button><button id="quizNext" type="button" class="reveal">看答案</button></div></dialog>
+<dialog id="reauthDialog"><h2>重新验证账号</h2><p id="reauthEmail"></p><p class="muted" id="reauthHint">只更新当前账号的登录凭据，不清除本机冒险、学习或庄园记录。</p><form id="reauthForm" class="cloudform"><label>游戏密码<input id="reauthPassword" type="password" autocomplete="current-password" required></label><p id="reauthMsg" role="status"></p><div class="actions"><button id="reauthSubmit" type="submit">验证并同步</button><button id="reauthCancel" type="button" class="secondary">取消</button></div></form></dialog><dialog id="advLobby"><div class="line"><h2>⚔ 冒险大厅</h2><button id="advLobbyClose" class="secondary" type="button">返回</button></div><details id="role"><summary>角色 · 装备与伙伴</summary>
+<fieldset id="heroControls">
+<div class="actions"><label>选技<select id="schoolChoice"><option value="rotate">轮换流派</option><option value="manual">手动选择</option></select></label>
+<label>伙伴<select id="battlePet"></select></label></div><p id="schoolInfo"></p><p id="petStatus"></p>
+<div class="actions"><label><input data-policy="auto" type="checkbox">自动穿戴</label><label><input data-policy="fuse" type="checkbox">自动合成</label><label><input data-policy="recycle" type="checkbox">分解多余副本</label></div>
+<small>普通 → 优秀 → 稀有 → 史诗 → 传说。各档需同款 2、2、4、5 件。锁定保护整个装备位。自动合成时仅分解重复传说，否则每档留一件。</small>
+<p id="gearNote"></p><div id="loadout"></div></fieldset>
+<h3>地区首领 · 图纸</h3><div id="bossAtlas"></div><button id="toForge">前往铁匠铺</button></details><p id="advLobbyStats"></p><p id="advLobbySync" class="muted" role="status"></p><button id="advReauth" type="button" class="secondary hidden">重新验证登录 · 保留进度</button><div class="actions"><button id="advLobbyStart" type="button">开始冒险学习</button><button id="advSyncNow" type="button" class="secondary">同步冒险</button></div><div id="advConflict" class="panel" hidden><strong>两台设备的冒险进度有冲突</strong><p class="muted">两份进度均已保留在本机备份。选择继续使用哪份，不会自动合并资源。</p><div class="actions"><button id="advUseCloud" type="button">使用云端</button><button id="advUseLocal" type="button" class="secondary">保留本机</button></div></div><h3>主线地图</h3><div class="adv-map" id="advMap"></div><div class="actions"><button id="advLobbyStory" class="secondary" type="button">继续主线</button><button id="advLobbyRun" class="secondary" type="button">随机远征</button></div><h3>装备与托管</h3><p id="advGearInfo"></p><button id="advLobbyTrain" type="button">装备强化</button><label><input id="advAutoTrain" type="checkbox">自动强化</label><label>保留材料 <input id="advReserve" type="number" min="0" max="1000000" step="1"></label><label><input id="advAutoSkill" type="checkbox">自动选择技能</label><label><input id="advAutoRound" type="checkbox">自动开启下一轮</label><button id="advNewRound" type="button" class="secondary">结束本轮 / 开始下一轮</button><h3>待选技能</h3><div class="actions" id="advLobbyChoices"></div><h3>最近战报</h3><div id="advReports"></div></dialog><script>/* Word Farm 0.5 — deterministic, data-driven engine. No browser dependencies. */
 const WF = (() => {
- const VERSION=19, STEP=15*60*1000, DT=.25, ENERGY_RATE=10, BASE=.6, BOOST=1.6;
+ const VERSION=20, STEP=15*60*1000, DT=.25, ENERGY_RATE=10, BASE=.6, BOOST=1.6;
  const resources={wheat:'小麦',wood:'木材',flour:'面粉',eggs:'鸡蛋',bread:'面包',milk:'牛奶',cheese:'奶酪',apple:'苹果',jam:'果酱',plank:'木板',driedFish:'鱼干',dessert:'甜品'};
  const price={wheat:1.4,wood:2,flour:3.2,eggs:5,bread:9,milk:5,cheese:14,apple:4,jam:10,plank:5,driedFish:4,dessert:17};
  // Topological order: raw materials before processors; limited capacity, no exponential growth.
@@ -455,7 +486,120 @@ const WF = (() => {
  const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
  const nonneg=v=>Number.isFinite(v)&&v>=0&&v<=1e15?v:0;
  const day=(time=Date.now())=>{return new Date(time+8*3600000).toISOString().slice(0,10)};
- function fresh(now=Date.now()){return {version:VERSION,garden:emptyGarden(),fishing:emptyFishing(),created:now,last:now,gold:65,energy:0,debt:0,study:0,newWords:0,reviewWords:0,inventory:Object.fromEntries(keys.map(k=>[k,0])),levels:Object.fromEntries(ids.map(k=>[k,k==='field'?1:0])),xp:Object.fromEntries(ids.map(k=>[k,0])),processing:{keep:2,paused:[]},auto:true,focus:'balanced',daily:{},events:[],totalSales:0,activeHours:0,boostHours:0,buildCount:0,collections:[],lastReport:null,tutorialSeen:false,rewards:{gems:0,chests:0,day:"",claimed:[],bag:{energy:0,bigEnergy:0,materials:0,harvest:0,mastery:0},opened:0},town:townFresh(),buffs:buffFresh(),challenge:{rounds:0,correct:0,days:{},reviewDaily:{},newDaily:{},seenWords:{},gemDays:{},randomSerial:0,randomPending:0,randomAfter:0},pond:{level:1,paused:false,auto:true,keep:0,choice:'auto',stock:'carp',hours:0},payout:{story:0,runs:0,words:0,drops:0},energyAuto:{enabled:false,reserve:100,budget:48,target:'both',date:'',spent:0},gemAuto:{enabled:false,reserve:50},frontier:frontierFresh(),ops:[]};}
+ // Fixed-size counters bridge the farm clock and the independently versioned hero.
+ const slots=['武器','头盔','护甲','靴子','戒指','魔法书'],limits=[1,3,3,5,8,8];
+ const outfits=[
+  ['blade','旅人剑',0,'学习攻击'],['helm','学者帽',1,'击败经验'],['mail','坚石甲',2,'首领伤害'],
+  ['boots','风行靴',3,'自动攻击'],['ring','拾光戒',4,'击败材料'],['book','晨星卷',5,'技能伤害'],
+  ['bow','树灵弓',0,'每 8 词穿透箭','forest'],['shell','晶壳护甲',2,'首击碎晶','ridge'],
+  ['swift','驿站快靴',3,'联动远征整轮 +1 木材','town'],['tide','潮汐戒指',4,'5 次有效湖畔首领 +1 鱼苗','lake']
+ ].map(([id,name,slot,effect,zone])=>({id,name,slot,effect,zone}));
+ const fusion=[2,2,4,5],topCopies=fusion.reduce((n,x)=>n*x,1);
+ const kitBy=id=>outfits.find(x=>x.id===id);
+ const counter=()=>Object.fromEntries(outfits.map(x=>[x.id,0]));
+ function smithFresh(){
+  return {mine:0,forge:false,ore:0,stopped:0,auto:true,build:true,pause:false,minePause:false,target:'auto',cap:4,
+   job:null,last:'',made:counter(),found:counter(),blue:[],pond:false,wood:0,fry:0,planks:0};
+ }
+ function readSmith(v){
+  if(v===undefined)return smithFresh();
+  const nat=x=>Number.isSafeInteger(x)&&x>=0,ok=x=>kitBy(x.id);
+  if(!v||!nat(v.mine)||v.mine>3||!Number.isInteger(v.ore*8)||v.ore<0||v.ore>48||
+   !nat(v.stopped*4)||![v.wood,v.fry,v.planks].every(nat)||!nat(v.cap)||v.cap>12||
+   !['forge','auto','minePause','pause','pond','build'].every(k=>typeof v[k]==='boolean')||
+   !(v.target==='auto'||kitBy(v.target))||v.last&&!kitBy(v.last)||
+   !Array.isArray(v.blue)||v.blue.length>4||!v.blue.every(k=>Object.hasOwn(regions,k))||
+   !outfits.every(x=>nat(v.made?.[x.id])&&nat(v.found?.[x.id]))||
+   v.job&&(!ok(v.job)||!nat(v.job.left*4)||v.job.left<=0||v.job.left>4))throw Error('锻造记录异常，停止覆盖');
+  return structuredClone(v);
+ }
+ function recipe(s,x){
+  const discount=x.id==='bow'&&Object.values(s.garden.plots).some(p=>p.harvest>0)||x.id==='tide'&&s.smith.pond;
+  return {ore:(x.zone?8:4)-Number(discount),plank:x.zone?2:1,discount};
+ }
+ function forgeGoal(s){
+  const v=s.smith;
+  if(v.target!=='auto')return kitBy(v.target);
+  const list=outfits.filter(x=>!x.zone||v.blue.includes(x.zone));
+  const count=x=>v.made[x.id]+v.found[x.id];
+  return list.find(x=>x.zone&&!count(x))||list.find(x=>!count(x)&&!list.some(y=>y.slot===x.slot&&count(y)))||
+   list.filter(x=>count(x)<topCopies).sort((x,y)=>count(x)-count(y))[0];
+ }
+ function planBuild(s,kind){
+  const v=s.smith,shop=kind==='forge',done=s.frontier.done;
+  const lock=shop?v.forge?'已建成':!v.mine?'需要矿场':!done.includes('tools')?'需要工具制造':'':
+   v.mine>=3?'已满级':!done.includes('camp')?'需要山地营地':'';
+  const c=shop?{gold:1200,wood:0}:v.mine?cost({base:800,wood:20},v.mine,s):{gold:800,wood:20};
+  return {...c,plank:shop?4:0,lock};
+ }
+ function nextBuild(s){
+  const v=s.smith;
+  if(!s.auto||!v.build||!s.frontier.done.includes('camp'))return '';
+  return v.mine&&!v.forge&&s.frontier.done.includes('tools')?'forge':v.mine<3?'mine':'';
+ }
+ function smithBuild(s,kind,auto,t){
+  const v=s.smith,c=planBuild(s,kind);
+  if(c.lock)return false;
+  let gold=0,wood=0;
+  if(auto){
+   const tech=nextReservedResearch(s)?.cost,w=s.frontier.world;
+   // The current town upgrade has already had priority. Reserving the next full price too would starve the mine.
+   gold=TOWN_RESERVE+(tech?.gold||0)+(w.open&&w.camp<5?lakeUpgradeCost(s).gold:lakeReserve(s,'gold'));
+   wood=55+(tech?.wood||0)+lakeReserve(s,'wood');
+   for(const b of priority(s)){const r=buildTarget(s,b);gold=Math.max(gold,r.gold);if(c.wood)wood=Math.max(wood,r.wood)}
+  }
+  if(s.gold<gold+c.gold||s.inventory.wood<wood+c.wood||c.plank&&s.inventory.plank<c.plank+(auto?s.processing.keep:0))return false;
+  s.gold-=c.gold;s.inventory.wood-=c.wood;s.inventory.plank-=c.plank;
+  if(kind==='mine')v.mine++;else v.forge=true;
+  s.buildCount++;log(s,t,kind==='mine'?'矿场 Lv.'+v.mine:'建成铁匠铺');return true;
+ }
+ function forgeStart(s){
+  const v=s.smith,x=forgeGoal(s);
+  if(!v.forge||v.job||v.pause||!x||x.zone&&!v.blue.includes(x.zone))return false;
+  const r=recipe(s,x);
+  if(v.ore<r.ore||s.inventory.plank<s.processing.keep+r.plank)return false;
+  v.ore-=r.ore;s.inventory.plank-=r.plank;v.planks+=r.plank;
+  v.job={id:x.id,left:4};return true;
+ }
+ function smithTick(s,h,t,report){
+  const v=s.smith;
+  if(!v.mine)return;
+  for(let i=0;i<h*4;i++){
+   if(i===0&&v.auto&&!v.job)forgeStart(s);
+   if(!v.minePause){
+    if(v.ore>=48)v.stopped+=.25;
+    const q=Math.min(48-v.ore,(v.mine+1)/8);
+    v.ore+=q;if(q)report.produced.ore=(report.produced.ore||0)+q;
+   }
+   if(!v.pause&&v.job&&(v.job.left-=.25)===0){
+    const id=v.last=v.job.id;v.made[id]++;v.job=null;
+    log(s,t,'锻造完工 · '+kitBy(id).name+' → 角色背包');
+   }
+   if(v.auto&&!v.job)forgeStart(s);
+  }
+ }
+ function smithAction(s,op,now){
+  const v=s.smith,k=op.field;
+  if(['mine','forge'].includes(k)){
+   if(v.mine!==op.level||!smithBuild(s,k,false,now))throw Error('条件或库存有变化，请核对建造需求');
+  }else if(k==='start'){
+   if(!forgeStart(s))throw Error('未能开工，请检查设施、暂停状态与余料');
+  }else if(['auto','build','pause','minePause'].includes(k)&&typeof op.value==='boolean')v[k]=op.value;
+  else if(k==='target'&&(kitBy(op.value)||op.value==='auto'))v.target=op.value;
+  else if(k==='cap'&&Number.isInteger(op.value)&&op.value>=0&&op.value<=12)v.cap=op.value;
+  else throw Error('无效的锻造操作');
+  return '已保存 · 当前批次配方不变';
+ }
+ function deliverGear(s,k){
+  if(!k)return false;
+  const v=s.smith;
+  for(const area of Object.keys(regions))if(k.boss[area]&&!v.blue.includes(area))v.blue.push(area);
+  for(const {id} of outfits)v.found[id]=Math.max(v.found[id],k.found[id]);
+  const wood=Math.max(0,k.wood-v.wood),fry=Math.max(0,k.fry-v.fry);
+  s.inventory.wood+=wood;s.fishing.fry+=fry;v.wood+=wood;v.fry+=fry;
+  return !!(wood||fry);
+ }
+ function fresh(now=Date.now()){return {version:VERSION,smith:smithFresh(),garden:emptyGarden(),fishing:emptyFishing(),created:now,last:now,gold:65,energy:0,debt:0,study:0,newWords:0,reviewWords:0,inventory:Object.fromEntries(keys.map(k=>[k,0])),levels:Object.fromEntries(ids.map(k=>[k,k==='field'?1:0])),xp:Object.fromEntries(ids.map(k=>[k,0])),processing:{keep:2,paused:[]},auto:true,focus:'balanced',daily:{},events:[],totalSales:0,activeHours:0,boostHours:0,buildCount:0,collections:[],lastReport:null,tutorialSeen:false,rewards:{gems:0,chests:0,day:"",claimed:[],bag:{energy:0,bigEnergy:0,materials:0,harvest:0,mastery:0},opened:0},town:townFresh(),buffs:buffFresh(),challenge:{rounds:0,correct:0,days:{},reviewDaily:{},newDaily:{},seenWords:{},gemDays:{},randomSerial:0,randomPending:0,randomAfter:0},pond:{level:1,paused:false,auto:true,keep:0,choice:'auto',stock:'carp',hours:0},payout:{story:0,runs:0,words:0,drops:0},energyAuto:{enabled:false,reserve:100,budget:48,target:'both',date:'',spent:0},gemAuto:{enabled:false,reserve:50},frontier:frontierFresh(),ops:[]};}
  function log(s,t,msg){s.events.unshift({t,msg});s.events=s.events.slice(0,35)}
  function cost(b,l,s){return {gold:Math.round(b.base*(1+.65*l)*(1-.01*townLevel(s||{},'guild'))),wood:Math.round(b.wood*(1+.35*l))}}
  function stage(s){return stages.filter(x=>s.study>=x.n).at(-1).name}
@@ -491,10 +635,15 @@ const WF = (() => {
    const dessert=byId(processors,'patisserie');
    return s.processing.keep+(paused(s,dessert)?0:5*dessert.input.jam*s.levels.patisserie);
   }
-  if(['plank','driedFish','dessert'].includes(k))return s.processing.keep;
+  if(k==='plank'){
+   const v=s.smith,x=v.forge&&v.auto&&forgeGoal(s);
+   return s.processing.keep+Math.min(v.cap,nextBuild(s)==='forge'?4:x?recipe(s,x).plank:0);
+  }
+  if(['driedFish','dessert'].includes(k))return s.processing.keep;
   if(k==='wood'){
    let target=55;
    for(const b of buildings)if(canPlan(s,b))target=Math.max(target,buildTarget(s,b).wood);
+   if(nextBuild(s)==='mine')target+=planBuild(s,'mine').wood+(nextReservedResearch(s)?.cost?.wood||0)+lakeReserve(s,'wood');
    return target;
   }
   const p=s.frontier.pets;
@@ -548,6 +697,7 @@ const WF = (() => {
    }
    s.inventory[k]+=amount;report.produced[k]=(report.produced[k]||0)+amount;
   }s.xp[b.id]=Math.min(16000,s.xp[b.id]+q*10*xpBoost)}
+  smithTick(s,h,t,report);
   for(const b of basicBuildings)produce(b);
   if(s.frontier.mode==='smart'){
    craftEcology(s,'pack',true);
@@ -559,6 +709,8 @@ const WF = (() => {
   for(const k of keys){const excess=Math.max(0,s.inventory[k]-reserve(s,k));if(excess>0){s.inventory[k]-=excess;s.gold+=excess*price[k];s.totalSales+=excess*price[k];report.sold+=excess*price[k]}}
   if(s.auto){for(const b of priority(s)){if(upgrade(s,b,t)){report.builds++;break;}}const town=townNext(s);if(town&&upgradeTown(s,town,t,true))report.builds++;}
   if(s.auto&&s.pond.auto&&!s.pond.paused&&lakeAuto(s))upgradePond(s,t,true);
+  const plan=nextBuild(s);
+  if(plan&&smithBuild(s,plan,true,t))report.builds++;
   checkCollections(s,t);
  }
  const tech = [
@@ -1009,7 +1161,7 @@ const WF = (() => {
    p.stock=nextStock(s).id;
   }
   if(count){
-   w.fish+=count;r.produced.fish=(r.produced.fish||0)+count;
+   s.smith.pond=true;w.fish+=count;r.produced.fish=(r.produced.fish||0)+count;
    log(s,t,'鱼塘收获 · 鱼类 +'+count);
   }
  }
@@ -1469,11 +1621,13 @@ const WF = (() => {
   if(p>=0){const pay=Math.min(s.debt,p);s.debt-=pay;s.energy+=p-pay;}else{const take=Math.min(s.energy,-p);s.energy-=take;s.debt+=-p-take;}
   log(s,now,`${date} 学习记录更新：${n} 新词 / ${r} 复习 · 学识 ${p>=0?'+':''}${p}`);checkCollections(s,now);if(p>0)reconsiderTraining(s,now);return p;
  }
- function preview(s){const copy={...s,garden:structuredClone(s.garden),fishing:{...s.fishing},pond:{...s.pond},energyAuto:{...s.energyAuto},frontier:{...s.frontier,stock:{...s.frontier.stock},world:{...s.frontier.world}},rewards:{...s.rewards,bag:{...s.rewards.bag}},inventory:{...s.inventory},levels:{...s.levels},xp:{...s.xp},events:[...s.events],collections:[...s.collections],town:{...s.town,levels:{...s.town.levels}},buffs:{harvest:{...s.buffs.harvest},mastery:{...s.buffs.mastery}}},r={produced:{},sold:0,builds:0,boost:0};tick(copy,DT,copy.last+STEP,r);return r.produced;}
+ function preview(s){const copy={...s,smith:structuredClone(s.smith),garden:structuredClone(s.garden),fishing:{...s.fishing},pond:{...s.pond},energyAuto:{...s.energyAuto},frontier:{...s.frontier,stock:{...s.frontier.stock},world:{...s.frontier.world}},rewards:{...s.rewards,bag:{...s.rewards.bag}},inventory:{...s.inventory},levels:{...s.levels},xp:{...s.xp},events:[...s.events],collections:[...s.collections],town:{...s.town,levels:{...s.town.levels}},buffs:{harvest:{...s.buffs.harvest},mastery:{...s.buffs.mastery}}},r={produced:{},sold:0,builds:0,boost:0};tick(copy,DT,copy.last+STEP,r);return r.produced;}
  function load(raw,now=Date.now()){
-  if(!raw||typeof raw!=='object'||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,VERSION].includes(raw.version))throw Error('存档版本不兼容');
+  if(!raw||typeof raw!=='object'||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,VERSION].includes(raw.version))throw Error('存档版本不兼容');
   const s=fresh(now);for(const k of ['gold','energy','debt','study','newWords','reviewWords','totalSales','activeHours','boostHours','buildCount'])s[k]=nonneg(raw[k]);
   if(!Number.isFinite(raw.created)||!Number.isFinite(raw.last)||raw.created>raw.last||raw.created<0||raw.last>now+86400000)throw Error('存档时间异常');s.created=raw.created;s.last=raw.last;s.fishing=readFishing(raw.fishing);s.garden=readGarden(raw.garden);
+  if(raw.version>=20&&!raw.smith)throw Error('锻造记录缺失，未覆盖存档');
+  s.smith=readSmith(raw.smith);
   for(const k of keys)s.inventory[k]=nonneg(raw.inventory?.[k]);for(const b of buildings){s.levels[b.id]=clamp(Math.floor(nonneg(raw.levels?.[b.id])),b.id==='field'?1:0,b.max);s.xp[b.id]=clamp(nonneg(raw.xp?.[b.id]),0,16000)}
   if([0,2,10].includes(raw.processing?.keep))s.processing.keep=raw.processing.keep;
   if(Array.isArray(raw.processing?.paused))s.processing.paused=processors.map(b=>b.id).filter(id=>raw.processing.paused.includes(id));
@@ -1484,6 +1638,7 @@ const WF = (() => {
   const rr=raw.rewards||{};for(const k of ['gems','chests','opened'])s.rewards[k]=Math.floor(nonneg(rr[k]));s.rewards.day=validDate(rr.day)?rr.day:'';s.rewards.claimed=Array.isArray(rr.claimed)?rr.claimed.filter(x=>x==='a'||x==='b'):[];for(const k of Object.keys(s.rewards.bag))s.rewards.bag[k]=Math.floor(nonneg(rr.bag?.[k]));s.ops=Array.isArray(raw.ops)?raw.ops.filter(v=>typeof v==='string'&&v.length<=100).slice(-64):[];
   s.town.auto=raw.town?.auto!==false;s.town.spent=nonneg(raw.town?.spent);for(const b of townBuildings)s.town.levels[b.id]=clamp(Math.floor(nonneg(raw.town?.levels?.[b.id])),0,b.max);
   for(const k of ['harvest','mastery']){const v=raw.buffs?.[k];if(Number.isFinite(v?.start)&&Number.isFinite(v?.end)&&v.start>=0&&v.end>=v.start&&v.end-v.start<=72*3600000&&v.start<=now+86400000)s.buffs[k]={start:v.start,end:v.end};}
+  if(Array.isArray(raw.claims))s.claims=raw.claims.filter(c=>typeof c?.id==='string'&&c.id.length<=100&&typeof c.text==='string'&&c.text.length<500).slice(-8);
   const ch=raw.challenge||{};
   if(Array.isArray(ch.receipts))s.challenge.receipts=ch.receipts.slice(-8).filter(x=>typeof x==='string'&&/^[a-z0-9-]{8,64}$/.test(x));
   s.challenge.randomSerial=Number.isSafeInteger(ch.randomSerial)&&ch.randomSerial>=0?ch.randomSerial:0;s.challenge.randomPending=ch.randomPending===s.challenge.randomSerial?s.challenge.randomSerial:0;s.challenge.randomAfter=Number.isSafeInteger(ch.randomAfter)&&ch.randomAfter>=0&&ch.randomAfter<=now+3600000?ch.randomAfter:0;s.challenge.rounds=Math.floor(nonneg(ch.rounds));s.challenge.correct=Math.floor(nonneg(ch.correct));for(const [d,v] of Object.entries(ch.days||{}).sort((a,b)=>(a[0]<b[0]?-1:a[0]>b[0]?1:0)).slice(-32))if(validDate(d)&&d<=day(now)&&Number.isSafeInteger(v)&&v>=0)s.challenge.days[d]=v;
@@ -1600,7 +1755,7 @@ const WF = (() => {
   return count+activities;
  }
  function rewardAction(s,op,now=Date.now()){
-  if(op.kind==='garden')return gardenAction(s,op);if(op.kind==='buyEnergy'){exchange(s,op.item,now);return shop[op.item].name+'已入背包，剩余 '+Math.floor(s.energy)+' 能量'}
+  if(op.kind==='smith')return smithAction(s,op,now);if(op.kind==='garden')return gardenAction(s,op);if(op.kind==='buyEnergy'){exchange(s,op.item,now);return shop[op.item].name+'已入背包，剩余 '+Math.floor(s.energy)+' 能量'}
   if(op.kind==='energySettings'){setEnergyPolicy(s,op);return '自动兑换设置已保存'}
   if(frontierOps.includes(op.kind))return frontierAction(s,op,now);const r=s.rewards;rewardsCheck(s,now);if(op.kind==='challenge'){const d=op.date,score=op.score,count=op.count??10;if(!Number.isInteger(count)||count<1||count>10||!validDate(d)||d>day(now)||Date.parse(d)<Date.parse(day(now))-31*86400000||!Number.isInteger(score)||score<0||score>count)throw Error('挑战记录无效或已过期');const c=s.challenge,random=op.mode==='random';if(random){if(!c.randomPending||c.randomPending!==op.serial)throw Error('该随机挑战已处理');c.randomPending=0;c.randomAfter=now+Math.max(15,Math.min(60,Number(op.interval)||30))*60000;}c.rounds++;c.correct+=score;c.days[d]=(c.days[d]||0)+1;c.reviewDaily[d]=(c.reviewDaily[d]||0)+count;const learned=(Array.isArray(op.words)?op.words.slice(0,count):[]).reduce((n,e)=>n+classifyWord(s,d,e),0);s.reviewWords+=count-learned;s.study+=count+learned;for(const k of Object.keys(c.days).sort().slice(0,-32))delete c.days[k];let energy=Math.floor((random?15:5)*count/10)+(random?2:1)*score;let gems=0;if(random){gems=count===10&&score>=8?3:0;if(count===10&&score===10)r.chests++}else if(count===10&&score>=8&&(c.gemDays[d]||0)<3){gems=1;c.gemDays[d]=(c.gemDays[d]||0)+1}grantEnergy(s,count+energy+learned);reconsiderTraining(s,now);r.gems+=gems;checkCollections(s,now);const msg=`${op.origin||(random?'随机挑战':'主动挑战')} ${score}/${count} · 新学 +${learned} · 复习 +${count-learned} · 能量 +${count+energy+learned}${gems?' · 宝石 +'+gems:''}${random&&count===10&&score===10?' · 宝箱 +1':''}`;log(s,now,msg);return msg}if(op.kind==='gemSettings'){if(!Number.isInteger(op.reserve)||op.reserve<0||op.reserve>1000000)throw Error('保留宝石数量无效');s.gemAuto={enabled:op.enabled===true,reserve:op.reserve};return '宝石管家设置已保存'}if(op.kind==='townAuto'){s.town.auto=op.enabled===true;return s.town.auto?'城镇自动建设已开启':'城镇自动建设已关闭'}if(op.kind==='townUpgrade'){const b=townBuildings.find(x=>x.id===op.item);if(!b||!upgradeTown(s,b,now))throw Error('金币不足或建筑已满级');return '城镇已升级：'+b.name+' Lv.'+townLevel(s,b.id)}if(op.kind==='buyGold'){if(!Object.hasOwn(goldShop,op.item)||s.gold<goldShop[op.item])throw Error('金币不足或道具无效');s.gold-=goldShop[op.item];r.bag[op.item]++;return '购买 '+shop[op.item].name+' ×1'}if(op.kind==='buy'){const it=shop[op.item];if(!Object.hasOwn(shop,op.item)||r.gems<it.cost)throw Error('宝石不足或道具无效');r.gems-=it.cost;r.bag[op.item]++;return '兑换 '+it.name+' ×1'}if(op.kind==='use'){if(!Object.hasOwn(shop,op.item)||r.bag[op.item]<1)throw Error('道具不足');if(op.item==='harvest'||op.item==='mastery')activateBuff(s,op.item,op.item==='harvest'?4:8,now);else if(op.item==='materials'){s.inventory.wood+=20;s.inventory.wheat+=30}else grantEnergy(s,op.item==='energy'?30:100);r.bag[op.item]--;return '使用 '+shop[op.item].name+' ×1'}if(op.kind==='open'){const count=Math.min(r.chests,op.count==='all'?r.chests:1,500);if(!count)throw Error('没有可开启的宝箱');let gold=0,materials=0,energy=0,gems=0,big=0;for(let i=0;i<count;i++){const roll=hash(s.created+':box:'+r.opened++)%100;if(roll<30)gold+=100;else if(roll<55)materials++;else if(roll<80)energy++;else if(roll<95)gems+=10;else big++}r.chests-=count;s.gold+=gold;r.gems+=gems;r.bag.materials+=materials;r.bag.energy+=energy;r.bag.bigEnergy+=big;return '开启 '+count+' 个宝箱：'+[gold?'金币 +'+gold:'',materials?'建材礼包 ×'+materials:'',energy?'能量药剂 ×'+energy:'',gems?'宝石 +'+gems:'',big?'大型药剂 ×'+big:''].filter(Boolean).join('、')}throw Error('未知奖励操作')}
  // Each region uses existing inventories. The combat stage still determines
@@ -1655,7 +1810,8 @@ const WF = (() => {
   const stages=story-from,rounds=runs-before;
   f.story=s.payout.story=story;f.runs=f.paid=s.payout.runs=runs;
   const goods=collectCargo(s.payout,f);
-  if(!stages&&!rounds&&!Object.values(goods).some(Boolean))return false;
+  const special=deliverGear(s,a.kit);
+  if(!stages&&!rounds&&!Object.values(goods).some(Boolean))return special;
   const loot=earnings(goods,stages,rounds,Math.floor(story/3)-Math.floor(from/3),Math.floor(runs/20)-Math.floor(before/20));
   s.gold+=loot.gold;s.inventory.wood+=loot.wood;
   s.frontier.stock.essence+=loot.essence;s.frontier.stock.crystal+=loot.crystal;
@@ -1665,7 +1821,7 @@ const WF = (() => {
    (goods.words?goods.words+' 词 · ':'')+lootText(loot));
   return true;
  }
- return {plants,breedCost,rodSteps,fishRank,legendLeft,nextStock,species,tiers,regionStep,pondAllowed,cropBatch,regions,cargo,earnings,lootText,pondFish,pondCost,fishTypes,settleAdventure,energyShop,shopFloor,careStatus,sampleGoal,productionBudget,careBudget,feedEnabled,feedDecision,processors,lockReason,paused,buildTarget,hatchEnabled,hatchDecision,commissionEnabled,commissionDecision,lakeFinds,lakeCost,lakeFragments,lakeEligible,lakeAuto,lakeCanOpen,lakeTripReady,lakeUpgradeCost,slowReady,trainingCatalog,cropNames,cropYield,petTier,petEffect,trainingName,trainingOptions,trainingDecision,trainingResearchReserve,applyContinuous,manorLevel,manorBonus,reputationBonus,trainingReserve,trainingReady,tech,trails,pets,orders,stockAmount,recipeOffers,recipeReady,cropPlan,researchDecision,explorationDecision,gemDecision,trainingRank,bondRank,tripOffer,ecologyNames,frontierOps,dayStudy,gemManager,shop,goldShop,townBuildings,TOWN_RESERVE,townLevel,townCost,townNext,townPriority,energyRate,efficiency,buffActive,tasks,rewardsCheck,rewardAction,VERSION,STEP,ENERGY_RATE,BASE,BOOST,resources,price,buildings,stages,day,fresh,settle,addStudy,load,cost,stage,mastery,reserve,rateFactor,preview,priority};
+ return {fusion,slots,limits,outfits,kitBy,counter,forgeGoal,planBuild,nextBuild,recipe,smithTick,plants,breedCost,rodSteps,fishRank,legendLeft,nextStock,species,tiers,regionStep,pondAllowed,cropBatch,regions,cargo,earnings,lootText,pondFish,pondCost,fishTypes,settleAdventure,energyShop,shopFloor,careStatus,sampleGoal,productionBudget,careBudget,feedEnabled,feedDecision,processors,lockReason,paused,buildTarget,hatchEnabled,hatchDecision,commissionEnabled,commissionDecision,lakeFinds,lakeCost,lakeFragments,lakeEligible,lakeAuto,lakeCanOpen,lakeTripReady,lakeUpgradeCost,slowReady,trainingCatalog,cropNames,cropYield,petTier,petEffect,trainingName,trainingOptions,trainingDecision,trainingResearchReserve,applyContinuous,manorLevel,manorBonus,reputationBonus,trainingReserve,trainingReady,tech,trails,pets,orders,stockAmount,recipeOffers,recipeReady,cropPlan,researchDecision,explorationDecision,gemDecision,trainingRank,bondRank,tripOffer,ecologyNames,frontierOps,dayStudy,gemManager,shop,goldShop,townBuildings,TOWN_RESERVE,townLevel,townCost,townNext,townPriority,energyRate,efficiency,buffActive,tasks,rewardsCheck,rewardAction,VERSION,STEP,ENERGY_RATE,BASE,BOOST,resources,price,buildings,stages,day,fresh,settle,addStudy,load,cost,stage,mastery,reserve,rateFactor,preview,priority};
 })();
 // Display-only statistics and construction hints. No new save fields.
 const WFView = (()=>{
@@ -1766,7 +1922,7 @@ const continuousPrefix='word-farm.continuous.';
  }
  function queueContinuous(correct,word){const owner=wordProfile;if(owner!==continuousOwner||!continuousStream){continuousOwner=owner;continuousStream=(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));continuousSeq=0;}const seq=continuousSeq+1,e={stream:continuousStream,seq,date:F.day(),correct,...word,at:Date.now()};const key=continuousPrefix+owner+'.'+e.stream+'.'+seq;localStorage.setItem(key,JSON.stringify(e));continuousSeq=seq;return key;}
  function acknowledgeContinuous(entries,state){for(const e of entries)if((state.challenge.continuousStreams?.[e.stream]||0)>=e.seq){
-  for(const r of new Set([lastReceipt,quiz?.receipt])){
+  for(const r of liveReceipts()){
    if(!r)continue;
    // A lost PATCH response can be verified against its batch ID without replaying rewards.
    const memo=r.forecast.get(e.key)?.memo;
@@ -1776,12 +1932,12 @@ const continuousPrefix='word-farm.continuous.';
    if(r.forecast.delete(e.key)){
     if(e.drops)tally(r.regions[e.area],e.area,e.drops);
     else (r.unverified??=new Set()).add(e.area);
-    if(r===lastReceipt)showReceipt(r);
+    if(r===lastReceipt)showReceipt(r);else refreshSegments();
    }
    if(!r.keys.delete(e.key))continue;
    if(e.credit){r.energy+=e.credit.gain;r.gems+=e.credit.gems;r.actualNew+=e.credit.isNew}
    else r.unknown=true;
-   if(r===lastReceipt)showReceipt(r);
+   if(r===lastReceipt)showReceipt(r);else refreshSegments();
   }
   try{localStorage.removeItem(e.key)}catch{}
  }}
@@ -1796,7 +1952,8 @@ const continuousPrefix='word-farm.continuous.';
   }catch(e){continuousStatus=e.message||'同步失败，已本地保存';continuousRetry=Date.now()+15000;if(lastReceipt)showReceipt(lastReceipt);}
   finally{continuousFlushing=false;quizSyncUI();if(continuousForce)void flushContinuous(true)}
  }
- function applyOp(target,op){if(target.ops.includes(op.id))return '操作已同步，无重复奖励。';let msg;if(op.kind==='study'){const old=target.daily[op.date]||{n:0,r:0};if(old.n===op.n&&old.r===op.r)msg='该记录已保存，无额外奖励。';else{if(old.n!==op.expected.n||old.r!==op.expected.r)throw Error('另一设备已修改同一日期，请重新选择日期后提交。');const p=F.addStudy(target,op.date,op.n,op.r);msg='已保存 · 学识 '+(p>=0?'+':'')+p}}else msg=F.rewardAction(target,op);target.ops.push(op.id);target.ops=target.ops.slice(-64);return msg}
+ function applyOp(target,op){if(target.ops.includes(op.id))return '操作已同步，无重复奖励。';let msg;if(op.kind==='study'){const old=target.daily[op.date]||{n:0,r:0};if(old.n===op.n&&old.r===op.r)msg='该记录已保存，无额外奖励。';else{if(old.n!==op.expected.n||old.r!==op.expected.r)throw Error('另一设备已修改同一日期，请重新选择日期后提交。');const p=F.addStudy(target,op.date,op.n,op.r);msg='已保存 · 学识 '+(p>=0?'+':'')+p}}else msg=F.rewardAction(target,op);if(['challenge','exploreChallenge'].includes(op.kind))target.claims=[...(target.claims||[]).slice(-7),{id:op.id,text:msg}];
+ target.ops.push(op.id);target.ops=target.ops.slice(-64);return msg}
 async function enqueue(op){if((busy&&!saveFlight)||recovering)return;if(session){if(getPending()){$('studyMsg').textContent='请先等待上一项操作同步。';$(opMessageId(op)).textContent='请先等待上一项操作同步。';return}op.id=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();if(!storePending(op)){$('studyMsg').textContent='本地缓存不可用，无法安全排队，请检查浏览器设置。';return}pendingUI();await sync();}else{try{update();op.id=Date.now()+'-'+Math.random();const msg=applyOp(s,op);F.rewardsCheck(s);if(op.kind==='study'){fillStudy();$('studyMsg').textContent=msg}else $(opMessageId(op)).textContent=msg;cache();render()}catch(e){$(opMessageId(op)).textContent=e.message}}}
 $('discardPending').onclick=()=>{if(!busy&&getPending()&&confirm('取消本机待同步操作？已经提交到云端的操作不会被撤销。')){storePending(null);pendingUI();$('studyMsg').textContent='已取消本机待同步操作。';sync()}};
 // farm_saves has one revision per account. Collect same-turn requests before
@@ -1875,7 +2032,7 @@ async function syncRow({action,create}){
     if(continuousChanged&&continuous.some(e=>e.drops)){
      const ticket=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
      next.challenge.receipts=[...(next.challenge.receipts||[]).slice(-7),ticket];
-     for(const r of new Set([lastReceipt,quiz?.receipt]))if(r)for(const {key,drops,credit} of continuous){
+     for(const r of liveReceipts())if(r)for(const {key,drops,credit} of continuous){
       const pending=r.forecast.get(key);
       if(pending&&drops)pending.memo={ticket,drops,credit};
      }
@@ -1892,7 +2049,9 @@ async function syncRow({action,create}){
     if(invalid)message=invalid;
     else if(queued.kind==='study'&&$('date').value===queued.date&&Number($('new').value)===queued.n&&Number($('review').value)===queued.r)formDirty=false
    }
-   s=next;onlineGood=true;syncedAt=Date.now();merge(r);cache();if(lakeView)lakeUI();
+   s=next;
+   if(lastReceipt?.parts?.some(r=>r.pending&&confirmReward(r)))refreshSegments();
+   onlineGood=true;syncedAt=Date.now();merge(r);cache();if(lakeView)lakeUI();
    if(!formDirty&&![$('date'),$('new'),$('review')].includes(document.activeElement))fillStudy();
    cloudUI('已同步 · '+new Date().toLocaleTimeString()+' · '+(session.user.email||''));
    $('syncTime').textContent='最近确认：'+new Date(syncedAt).toLocaleString();
@@ -2034,7 +2193,7 @@ function fieldView(produced){
  return '<details class="rules" id="cropDetail" '+($('cropDetail')?.open?'open':'')+'><summary>本批折算 /h · '+summary(Object.fromEntries(['wheat','herb','tea'].map(k=>[k,4*produced[k]])))+'</summary>'+
   rows+'<small>上批毛收获 · '+(f.lastCrop?summary(f.lastCrop):'暂无')+'，未扣后续消耗</small><div class="actions"><button data-link="train">育种</button><button data-link="stock">生态仓库</button><button data-link="mix">调配</button></div></details>';
 }
-function render(){lakeHome();wordStatus();if(!$('frontier').classList.contains('hidden'))renderFrontier();renderSteward();const oldY=window.scrollY;const now=Date.now(),today=F.dayStudy(s,F.day());$('status').textContent=session?(onlineGood?'云端已同步':'云端待同步'):(s.auto?'管家托管中':'生产中 · 暂停建设');$('stage').textContent='庄园 Lv.'+F.manorLevel(s);$('dayCount').textContent=`经营第 ${Math.max(1,Math.floor((now-s.created)/86400000)+1)} 天`;$('desc').textContent=`今日新学 ${fmt(today.n)} · 复习 ${fmt(today.r)} · 当前生产效率 ${Math.round(F.efficiency(s,now)*100)}%${F.buffActive(s,'harvest',now)?'（含丰收）':''}`;renderGrowth();$('gold').textContent=fmt(s.gold)+' G';$('energy').textContent=f1(s.energy);const saving=F.productionBudget(s);
+function render(){receiveItems();paintSmith();lakeHome();wordStatus();if(!$('frontier').classList.contains('hidden'))renderFrontier();renderSteward();const oldY=window.scrollY;const now=Date.now(),today=F.dayStudy(s,F.day());$('status').textContent=session?(onlineGood?'云端已同步':'云端待同步'):(s.auto?'管家托管中':'生产中 · 暂停建设');$('stage').textContent='庄园 Lv.'+F.manorLevel(s);$('dayCount').textContent=`经营第 ${Math.max(1,Math.floor((now-s.created)/86400000)+1)} 天`;$('desc').textContent=`今日新学 ${fmt(today.n)} · 复习 ${fmt(today.r)} · 当前生产效率 ${Math.round(F.efficiency(s,now)*100)}%${F.buffActive(s,'harvest',now)?'（含丰收）':''}`;renderGrowth();$('gold').textContent=fmt(s.gold)+' G';$('energy').textContent=f1(s.energy);const saving=F.productionBudget(s);
  $('boostTime').textContent=s.debt>0?`待抵扣 ${f1(s.debt)} 能量`:
   saving&&s.energy<=saving?'积攒中 · 基础生产':
   `${saving?'余量':''}可加速 ${f1((s.energy-saving)/F.energyRate(s))} 小时`;renderStudyStats();studyBreakdown();$('facilityCount').textContent=Object.values(s.levels).filter(x=>x>0).length+' / '+F.buildings.length;$('nextTick').textContent=`下次结算 ${Math.max(0,Math.ceil((s.last+F.STEP-now)/60000))} 分钟后`;
@@ -2095,7 +2254,7 @@ function renderEnergyShop(){
 function renderRewards(){renderEnergyShop();const r=s.rewards;$('gemCount').textContent=fmt(r.gems);$('chestCount').textContent=fmt(r.chests);$('rewardDot').textContent=r.chests?'·'+r.chests:'';$('loginReward').textContent=r.day===F.day()?'今日已领取 +5':'每日首次进入 +5';$('rewardTasks').innerHTML=F.tasks(s).map(q=>{const done=r.day===F.day()&&r.claimed.includes(q.id);return `<div class="log"><div class="line"><strong>${q.name}</strong><small>${done?'✓ 宝箱已发':'宝箱 ×1'}</small></div><div class="bar"><i style="width:${Math.min(100,100*q.value/q.target)}%"></i></div><small>${Math.min(q.value,q.target)} / ${q.target}</small></div>`}).join('');$('shopGold').textContent=fmt(s.gold)+' G';$('goldShop').innerHTML=Object.entries(F.goldShop).map(([k,c])=>{const it=F.shop[k];return `<div class="facility"><h3>${it.icon} ${it.name}</h3><small>${it.desc} · ${fmt(c)} G</small><br><button data-reward="buyGold" data-item="${k}" ${s.gold<c?'disabled':''}>购买</button></div>`}).join('');$('buffStatus').textContent=['harvest','mastery'].map(k=>{const b=s.buffs[k];return b.end>Date.now()?`${F.shop[k].name}：${b.start>Date.now()?'等待下一批开始 · ':''}剩余 ${f1((b.end-Math.max(Date.now(),b.start))/3600000)} 小时`:''}).filter(Boolean).join('；')||'当前无临时增益。';$('rewardShop').innerHTML=Object.entries(F.shop).map(([k,it])=>`<div class="facility"><h3>${it.icon} ${it.name}</h3><small>${it.desc} · ${it.cost} 宝石</small><br><button data-reward="buy" data-item="${k}" ${r.gems<it.cost?'disabled':''}>兑换</button></div>`).join('');$('rewardBag').innerHTML=Object.entries(F.shop).map(([k,it])=>`<div class="facility"><h3>${it.icon} ${it.name} ×${r.bag[k]}</h3><button data-reward="use" data-item="${k}" ${!r.bag[k]?'disabled':''}>使用</button></div>`).join('');document.querySelectorAll('[data-reward="open"]').forEach(el=>el.disabled=!r.chests)}
 const townSupport={library:'学习攻击 +',guild:'强化费用 −',school:'击败经验 +'};
 function renderTown(){const t=s.town,next=F.townNext(s);$('townLevel').textContent=Object.values(t.levels).reduce((a,b)=>a+b,0);$('townSpent').textContent=fmt(t.spent)+' G';$('townSummary').textContent=next?`下一目标：${next.name} Lv.${F.townLevel(s,next.id)+1} · ${fmt(F.townCost(next,F.townLevel(s,next.id)))} G；${s.gold>=F.townCost(next,F.townLevel(s,next.id))+F.TOWN_RESERVE?'资金充足':'等待闲置资金'}`:!t.auto||!s.auto?'自动城镇建设暂停，仍可手动建设。':F.priority(s).some(b=>!b.requires)?'农场优先建设中，城镇等待。':'城镇建筑均已满级。';$('townBuildings').innerHTML=F.townBuildings.map(b=>{const l=F.townLevel(s,b.id),c=F.townCost(b,l),max=l>=b.max;return `<div class="facility"><div class="line"><h3>${b.icon} ${b.name}</h3><small>Lv.${l} / ${b.max}</small></div><p>${b.desc} ${f1(l*b.step)}%</p>${townSupport[b.id]?'<small>勇者 · '+townSupport[b.id]+l/2+'%</small>':''}<div class="bar"><i style="width:${l/b.max*100}%"></i></div><small>${max?'已达上限':`下一级 ${f1((l+1)*b.step)}% · ${fmt(c)} G`}</small><br><button data-town="${b.id}" ${max||s.gold<c?'disabled':''}>${l?'升级':'建设'}</button></div>`}).join('');}
-function opMessageId(op){if(op?.kind==='garden')return 'gardenMsg';if(['energySettings','buyEnergy'].includes(op?.kind))return 'exchangeMsg';if(op?.kind==='processing')return 'processingMsg';if(op?.kind==='pond')return 'pondMsg';if(op?.kind?.startsWith('lake'))return 'worldMsg';if(['trainingStart','trainingAuto'].includes(op?.kind))return 'trainingStatusMsg';if(['randomOffer','randomSkip'].includes(op?.kind))return 'homePendingMsg';if(['exploreClaim','exploreSkip'].includes(op?.kind)&&!$('home').classList.contains('hidden'))return 'homePendingMsg';if(['steward','gemSettings','townAuto','frontierSettings'].includes(op?.kind))return 'stewardMsg';if(F.frontierOps.includes(op?.kind))return op.kind==='exploreChallenge'?'challengeMsg':'frontierMsg';return op?.kind==='challenge'?'challengeMsg':!op||op.kind==='study'?'studyMsg':op.kind==='townUpgrade'||op.kind==='townAuto'?'townMsg':'rewardMsg'}
+function opMessageId(op){if(op?.kind==='smith')return 'smithMsg';if(op?.kind==='garden')return 'gardenMsg';if(['energySettings','buyEnergy'].includes(op?.kind))return 'exchangeMsg';if(op?.kind==='processing')return 'processingMsg';if(op?.kind==='pond')return 'pondMsg';if(op?.kind?.startsWith('lake'))return 'worldMsg';if(['trainingStart','trainingAuto'].includes(op?.kind))return 'trainingStatusMsg';if(['randomOffer','randomSkip'].includes(op?.kind))return 'homePendingMsg';if(['exploreClaim','exploreSkip'].includes(op?.kind)&&!$('home').classList.contains('hidden'))return 'homePendingMsg';if(['steward','gemSettings','townAuto','frontierSettings'].includes(op?.kind))return 'stewardMsg';if(F.frontierOps.includes(op?.kind))return op.kind==='exploreChallenge'?'challengeMsg':'frontierMsg';return op?.kind==='challenge'?'challengeMsg':!op||op.kind==='study'?'studyMsg':op.kind==='townUpgrade'||op.kind==='townAuto'?'townMsg':'rewardMsg'}
 $('town').addEventListener('click',e=>{const b=e.target.closest('[data-town]');if(b&&!b.disabled)enqueue({kind:'townUpgrade',item:b.dataset.town})});
 let inviteReceipt=null;
  const resourceNames={fish:'鱼类',...F.resources,...F.ecologyNames,gold:'金币',energy:'能量',samples:'探索样本'};
@@ -2204,6 +2363,7 @@ let inviteReceipt=null;
   }).join(' · ');
   const entries=[['建设',build],['城镇',townStatus],['研究',researchSummary()],['探索',explorationSummary()],['采购',buy],['补给制作',craft],
    ['自动领奖',f.autoClaim?'开启 · 已完成的行程自动结算':'手动领取'],['长期研修',(f.training.auto?'开启 · ':'关闭 · ')+F.trainingDecision(s).reason],['自动孵化',(F.hatchEnabled(s)?'开启 · ':'关闭 · ')+F.hatchDecision(s).reason],['自动喂养',(F.feedEnabled(s)?'开启 · ':'')+F.feedDecision(s).reason],['自动委托',F.commissionEnabled(s)?'开启 · '+F.orders.map(o=>o.name+'：'+F.commissionDecision(s,o).reason).join(' · '):'已关闭'],['种植',crops.map(k=>resourceNames[k]+' '+mix[k]+'%').join(' · ')]];
+  if(s.smith.mine||s.frontier.done.includes('camp'))entries.push(['采矿与锻造',forgeInfo()]);
   const floor=F.productionBudget(s);
   entries.push(['生产加速','能量 '+f1(s.energy)+' · 保护 '+f1(floor)+'（科研与研修调度） · 可加速 '+f1(Math.max(0,s.energy-floor))],
    ['效率','基础 '+Math.round(F.BASE*100)+'% · 庄园 +'+Math.round(F.manorBonus(s)*100)+'% · 加速 +'+(s.energy>floor?Math.round(100*(F.BOOST-F.BASE)):0)+'% · 丰收 ×'+(F.buffActive(s,'harvest',Date.now())?'1.2':'1')],
@@ -2626,7 +2786,7 @@ document.addEventListener('keydown',event=>{
  if(event.key!=='Enter'||event.repeat||event.isComposing||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
  if($('home').classList.contains('hidden')||$('homeChallenge').classList.contains('hidden')||(busy&&!saveFlight)||recovering||quiz||getPending()||document.querySelector('dialog[open]'))return;
  const focused=document.activeElement;
- if(focused!==document.body&&focused!==document.documentElement)return;
+ if(focused!==document.body&&focused!==document.documentElement&&focused!==$('studyReceipt'))return;
  event.preventDefault();
  const invite=firstInvite();
  if(invite){
@@ -2638,15 +2798,21 @@ document.addEventListener('keydown',event=>{
 // sell wood and the steward can spend energy while the player is studying.
 let lastReceipt=null;
 function sessionReward(){
- return {id:Date.now(),goods:F.cargo(),xp:0,materials:0,stages:0,runs:0,harvest:0,mastery:0,kills:0,areas:[],energy:0,gems:0,keys:new Set(),actualNew:0,used:new Set(),forecast:new Map(),regions:{lake:{},forest:{}}};
+ return {id:Date.now(),finds:{},goods:F.cargo(),xp:0,materials:0,stages:0,runs:0,harvest:0,mastery:0,kills:0,areas:[],energy:0,gems:0,keys:new Set(),actualNew:0,used:new Set(),forecast:new Map(),regions:{lake:{},forest:{}}};
 }
 function trackBattle(action,receipt=quiz?.receipt){
  if(!receipt)return action();
  const f=adv.farm,goods={...f.goods},xp=adv.xp,story=adv.storyProgress,runs=f.runs;
+ const location=F.regions[AE.region(adv)].name;
  const result=action();
+ if(receipt.location!==location){receipt.areas.push('勇者 · '+location);receipt.location=location}
  receipt.xp+=adv.xp-xp;receipt.materials+=result.materials||0;receipt.kills+=result.kills;
  receipt.stages+=adv.storyProgress-story;receipt.runs+=f.runs-runs;
+ for(const line of result.events||[]){
+  if(/^(图纸|首领掉落|驿站快靴|潮汐戒指)/.test(line))receipt.finds[line]=(receipt.finds[line]||0)+1;
+ }
  receipt.areas.push(...(result.events||[]));
+ if(receipt.areas.length>96)receipt.areas.splice(0,receipt.areas.length-96,'近期战报');
  receipt.harvest+=Math.floor(f.runs/20)-Math.floor(runs/20);
  receipt.mastery+=Math.floor(adv.storyProgress/3)-Math.floor(story/3);
  for(const k of Object.keys(goods)){
@@ -2660,15 +2826,52 @@ function sessionLoot(r){return F.lootText(F.earnings(r.goods,r.stages,r.runs,r.m
 function receiptStatus(){
  if(!lastReceipt||$('studyReceipt').hidden)return;
  if(!lastReceipt.linked){$('receiptState').textContent='';return}
- const pending=advMeta?.inbox.filter(e=>e.receipt===lastReceipt.id).length;
+ const pending=advMeta?.inbox.filter(e=>(lastReceipt.parts||[lastReceipt]).some(x=>x.id===e.receipt)).length;
  $('receiptState').textContent=pending?pending+' 词等待应用到冒险':
   advMeta?.conflict?'存在冒险冲突，请在大厅确认存档。收益以确认结果为准。':
   session?'本次战利品 · '+(advMeta?.dirty||advMeta?.pending?'等待同步确认':'冒险已同步'):
   adv&&AE.unclaimed(adv,true)?'等待入库，请检查本机存储':'本次战利品已在本机结算';
 }
+function sumSegments(parts){
+ const sum=sessionReward(),totals=new Map();
+ sum.parts=parts;sum.source='连续挑战';sum.total=sum.correct=sum.learned=sum.done=0;
+ for(const r of parts){
+  for(const k of ['total','correct','learned','xp','materials','kills','stages','runs','harvest','mastery'])sum[k]+=r[k]||0;
+  for(const [label,count] of Object.entries(r.finds))sum.finds[label]=(sum.finds[label]||0)+count;
+  for(const k in sum.goods)sum.goods[k]+=r.goods[k];
+  sum.linked||=r.linked;if(r.unverified)for(const area of r.unverified)(sum.unverified??=new Set()).add(area);sum.areas.push(...r.areas);
+  for(const area of r.used)sum.used.add(area);
+  if(!r.paid)continue;
+  sum.done++;
+  for(const m of r.message.matchAll(/([^ ·]+) [+]([0-9.]+)/g)){
+   if(['新学','复习'].includes(m[1]))continue;
+   const key=(['能量','宝石','宝箱'].includes(m[1])?'学习':'奇遇')+' · '+m[1];
+   totals.set(key,(totals.get(key)||0)+Number(m[2]));
+  }
+ }
+ const groups=['已完成 '+sum.done+' 段'];
+ for(const source of ['学习','奇遇']){
+  const list=[...totals].filter(([k,v])=>k.startsWith(source)&&v).map(([k,v])=>k.slice(5)+' +'+v);
+  if(list.length)groups.push(source+' · '+list.join('、'));
+ }
+ if(parts.some(x=>x.pending))groups.push('待确认 · '+parts.filter(x=>x.pending).map(x=>x.source).join('、'));
+ sum.message=groups.join('\n');
+ return sum;
+}
+function liveReceipts(){return new Set([...(lastReceipt?.parts||[lastReceipt]),...(quiz?.parts||[]),quiz?.receipt].filter(Boolean))}
+function refreshSegments(){
+ if(lastReceipt?.parts)showReceipt(sumSegments(lastReceipt.parts));
+}
 function showReceipt(r){
  if(!r?.total)return;
  lastReceipt=r;
+ $('segments').replaceChildren(...(r.parts||[]).map((x,i)=>{
+  const d=document.createElement('details'),h=document.createElement('summary');
+  h.textContent='第 '+(i+1)+' 段 · '+x.source+' · '+x.correct+'/'+x.total;
+  d.append(h,x.message||'未完成',x.linked?' ｜ 冒险 '+sessionLoot(x)+' '+x.areas.join(' → '):'');
+  for(const area of x.used)d.append(' ｜ '+Object.entries(regionTotals(x,area).totals).map(([k,n])=>k+' ×'+n).join(' · '));
+  return d;
+ }));
  $('receiptSource').textContent='学习 · '+r.source+(r.manual?' · '+(r.keys.size?continuousStatus?'等待重试':'待同步':'已确认'):'');
  $('receiptLearning').textContent=r.message||(r.manual?
   (r.energy?'能量 +'+r.energy:'')+(r.gems?' · 宝石 +'+r.gems:'')+(r.keys.size?' · '+r.keys.size+' 题待确认':'')+(r.unknown?' · 部分已结算，请核对记录':''):'未完成 · 未领取挑战奖励');
@@ -2678,16 +2881,18 @@ function showReceipt(r){
  $('receiptStats').textContent='新学 '+r.learned+' · 复习 '+(r.total-r.learned)+' · 答对 '+r.correct+' 题'+
   (r.runs?' · 完成远征 '+r.runs+' 轮':'')+(r.stages?' · 首通 '+r.stages+' 关':'');
  regionalSummary(r);
- const items=[r.xp?'经验 +'+r.xp:'',r.materials?'强化材料 +'+r.materials:'',...sessionLoot(r).split(' · ')];
+ const items=[r.xp?'经验 +'+r.xp:'',r.materials?'强化材料 +'+r.materials:'',...sessionLoot(r).split(' · '),...Object.entries(r.finds).map(([label,n])=>label+(n>1?' ×'+n:''))];
  $('receiptLoot').replaceChildren(...items.filter(Boolean).map(text=>{
   const el=document.createElement('span');el.textContent=text;return el;
  }));
- $('receiptAreas').textContent=[...r.areas].join(' → ');
+ const places=[...new Set(r.areas.filter(x=>x.startsWith('勇者 · ')||x.startsWith('首通 · ')))];
+ $('receiptAreas').textContent=r.parts?places.join(' → '):r.areas.join(' → ');
+ $('receiptForge').textContent=Object.keys(r.finds).some(x=>x.startsWith('图纸'))?'⚒ '+forgeInfo():'';
  $('studyReceipt').hidden=false;receiptStatus();
 }
 $('receiptDismiss').onclick=()=>{$('studyReceipt').hidden=true;lastReceipt=null};
 function startQuiz(mode='manual',serial=null,readerId=null){if(!wordPrefs.enabled||recovering||(mode!=='manual'&&((busy&&!saveFlight)||getPending()))||quiz||document.querySelector('dialog[open]')){if(getPending())$('challengeMsg').textContent='请等待上一项云同步完成再挑战。';return}try{const data=loadWordData(),q=makeQuiz(data,readerId||wordPrefs.source,readerId?'random':mode==='expedition'?'smart':wordPrefs.strategy);quiz={owner:wordProfile,readerId,receipt:{...sessionReward(),source:readerId?"阅读复习":originName(mode,serial),manual:mode==="manual",linked:advLinked&&!lakeMode},mode,serial,items:q,index:0,correct:0,total:0,answered:false,finished:false};wordNext=Date.now()+wordPrefs.interval*60000;$('challengeDialog').showModal();paintQuiz();advBegin();return true}catch(e){$('challengeMsg').textContent=e.message;if(mode==='expedition'){$('expeditionInviteMsg').textContent=e.message;if($('words').classList.contains('hidden')){wordData=null;wordProgress=null}}else alert(e.message);return false}}
-function paintQuiz(){stopWordAudio();voiceMessage('quiz','');const w=quiz.items[quiz.index],dialog=$('challengeDialog'),next=$('quizNext');dialog.dataset.phase='question';$('quizTitle').textContent=quiz.receipt.source;dialog.dataset.continuous=String(quiz.mode==='manual');$('quizSyncRow').hidden=quiz.mode!=='manual';$('quizSessionStats').hidden=quiz.mode!=='manual';$('quizSpeak').classList.toggle('hidden',wordPrefs.speech==='off');$('quizKeys').textContent='1–4 选择 · 空格 / Enter 看答案或继续';$('quizProgress').textContent=`${quiz.index+1} / ${quiz.items.length}`;$('quizBar').max=quiz.items.length;$('quizBar').value=quiz.index;quizSyncUI();$('quizWord').textContent=w.en;$('quizFeedback').textContent='';$('quizFeedback').className='toast';$('quizOptions').replaceChildren();next.className='reveal';next.textContent='看答案';next.disabled=false;$('quizExit').disabled=false;quiz.answered=false;for(const [i,op] of w.options.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=`${'ABCD'[i]}. ${op}`;b.onclick=()=>answerQuiz(i);$('quizOptions').append(b)}$('quizBody').scrollTop=0;$('quizOptions').firstElementChild?.focus({preventScroll:true});if(wordPrefs.speech==='auto')speakWord()}
+function paintQuiz(){$('quizReturn').hidden=true;stopWordAudio();voiceMessage('quiz','');const w=quiz.items[quiz.index],dialog=$('challengeDialog'),next=$('quizNext');dialog.dataset.phase='question';$('quizTitle').textContent=quiz.receipt.source;dialog.dataset.continuous=String(quiz.mode==='manual');$('quizSyncRow').hidden=quiz.mode!=='manual';$('quizSessionStats').hidden=quiz.mode!=='manual';$('quizSpeak').classList.toggle('hidden',wordPrefs.speech==='off');$('quizKeys').textContent='1–4 选择 · 空格 / Enter 看答案或继续';$('quizProgress').textContent=`${quiz.index+1} / ${quiz.items.length}`;$('quizBar').max=quiz.items.length;$('quizBar').value=quiz.index;quizSyncUI();$('quizWord').textContent=w.en;$('quizFeedback').textContent='';$('quizFeedback').className='toast';$('quizOptions').replaceChildren();next.className='reveal';next.textContent='看答案';next.disabled=false;$('quizExit').disabled=false;quiz.answered=false;for(const [i,op] of w.options.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=`${'ABCD'[i]}. ${op}`;b.onclick=()=>answerQuiz(i);$('quizOptions').append(b)}$('quizBody').scrollTop=0;$('quizOptions').firstElementChild?.focus({preventScroll:true});if(wordPrefs.speech==='auto')speakWord()}
 function answerQuiz(i){if(!quiz||quiz.answered||quiz.finished)return;const w=quiz.items[quiz.index],correct=i>=0&&w.options[i]===w.zh;let queuedKey=null,entry;try{const key=wordFingerprint(w);entry={word:key,isNew:!correct&&!stateFor(w)&&!s.challenge.seenWords?.[key]};if(lakeMode)Object.assign(entry,{area:forestMode?'forest':'lake',manual:!autoReel});
  if(quiz.mode==='manual')queuedKey=queueContinuous(correct,entry);
  else if(lakeMode)queuedKey=queueContinuous(correct,{area:entry.area,activityOnly:true,manual:!autoReel});
@@ -2699,19 +2904,66 @@ function answerQuiz(i){if(!quiz||quiz.answered||quiz.finished)return;const w=qui
   feedback.textContent+='\n本次累计 '+quiz.total+' 词 · '+(loot||'答对 '+quiz.correct+' 题');
  }
  if(feedback.getBoundingClientRect().bottom>body.getBoundingClientRect().bottom)body.scrollTop=Math.max(0,Math.min(feedback.offsetTop-body.offsetTop,body.scrollHeight-body.clientHeight))}
-async function nextQuiz(){if(!quiz||$('quizNext').disabled)return;if(quiz.mode==='manual'){if(!quiz.answered){answerQuiz(-1);return}if(quiz.index<quiz.items.length-1){quiz.index++;paintQuiz();return}try{const q=quiz.readerId?makeQuiz(currentWordData(),quiz.readerId,'random'):makeQuiz(loadWordData(),wordPrefs.source);quiz.items=q;quiz.index=0;paintQuiz()}catch(e){$('quizFeedback').textContent=e.message+'；可退出或切换词书。';}return;}if(quiz.finished){if(quiz.mode==='manual'&&!busy&&!getPending()){try{const q=makeQuiz(loadWordData(),wordPrefs.source);quiz={owner:wordProfile,mode:'manual',items:q,index:0,correct:0,answered:false,finished:false};wordNext=Date.now()+wordPrefs.interval*60000;paintQuiz()}catch(e){$('quizFeedback').textContent=e.message}}else if(quiz.mode!=='manual'&&!$('quizExit').disabled)closeQuiz();return}if(!quiz.answered){answerQuiz(-1);return}if(quiz.index<quiz.items.length-1){quiz.index++;paintQuiz();return}if((busy&&!saveFlight)||recovering||getPending()){$('quizFeedback').textContent='正在同步，请稍后再领取奖励。';return}const completed=quiz;quiz.finished=true;lakeStop();stopWordAudio();voiceMessage('quiz','');const score=quiz.correct,before=s.challenge.rounds;$('challengeDialog').dataset.phase='result';$('quizNext').disabled=true;$('quizNext').textContent='正在保存…';$('quizExit').disabled=false;$('quizTitle').textContent='挑战完成';$('quizProgress').textContent=`${quiz.items.length} / ${quiz.items.length}`;$('quizWord').textContent=`答对 ${score} / ${quiz.items.length}`;$('quizSpeak').classList.add('hidden');$('quizOptions').replaceChildren();$('quizFeedback').className='toast';$('quizFeedback').textContent='正在保存挑战记录…';$('quizKeys').textContent='';$('quizBody').scrollTop=0;$('challengeMsg').textContent='';try{await enqueue({kind:quiz.mode==='expedition'?'exploreChallenge':'challenge',serial:quiz.serial,date:F.day(),score,count:quiz.items.length,words:quiz.words||[],mode:quiz.mode,interval:wordPrefs.interval});if(quiz===completed)$('quizFeedback').textContent=$('challengeMsg').textContent||(getPending()?'奖励已排队，联网后重试。':s.challenge.rounds>before?'挑战记录已保存。':'记录未确认，请检查同步状态。')}finally{if(quiz===completed){
- const r=quiz.receipt;
- r.message=$('quizFeedback').textContent;
- const learned=r.message.match(/新学 [+](\d+)/);
- if(learned)quiz.learned=Number(learned[1]);
- $('quizFeedback').textContent=r.message+'\n'+(r.linked?'冒险联动 · 经验 +'+r.xp+' · 强化材料 +'+r.materials+' · '+sessionLoot(r)+'\n'+r.areas.join(' → '):'')+(r.caught?' 湖畔钓鱼 · '+r.caught+' 尾 · 金币 +'+r.fishGold:r.lastSeed|| (r.linked?'':'本组未联动'));
- $('quizExit').disabled=false;$('quizNext').disabled=false;$('quizNext').textContent=quiz.mode==='manual'?'继续下一组':'返回庄园';$('quizKeys').textContent='空格 / Enter 继续';$('quizNext').focus({preventScroll:true});wordStatus();renderBooks();wordCloudSync(true)}}}
+async function nextQuiz(){if(!quiz||$('quizNext').disabled)return;if(quiz.mode==='manual'){if(!quiz.answered){answerQuiz(-1);return}if(quiz.index<quiz.items.length-1){quiz.index++;paintQuiz();return}try{const q=quiz.readerId?makeQuiz(currentWordData(),quiz.readerId,'random'):makeQuiz(loadWordData(),wordPrefs.source);quiz.items=q;quiz.index=0;paintQuiz()}catch(e){$('quizFeedback').textContent=e.message+'；可退出或切换词书。';}return;}if(quiz.finished){continueRewards();return}if(!quiz.answered){answerQuiz(-1);return}if(quiz.index<quiz.items.length-1){quiz.index++;paintQuiz();return}if((busy&&!saveFlight)||recovering||getPending()){$('quizFeedback').textContent='正在同步，请稍后再领取奖励。';return}const completed=quiz;quiz.finished=true;lakeStop();stopWordAudio();voiceMessage('quiz','');const score=quiz.correct;$('challengeDialog').dataset.phase='result';$('quizNext').disabled=true;$('quizNext').textContent='正在保存…';$('quizExit').disabled=false;$('quizTitle').textContent='挑战完成';$('quizProgress').textContent=`${quiz.items.length} / ${quiz.items.length}`;$('quizWord').textContent=`答对 ${score} / ${quiz.items.length}`;$('quizSpeak').classList.add('hidden');$('quizOptions').replaceChildren();$('quizFeedback').className='toast';$('quizFeedback').textContent='正在保存挑战记录…';$('quizKeys').textContent='';$('quizBody').scrollTop=0;$('challengeMsg').textContent='';$('quizReturn').hidden=false;
+ quiz.op={kind:quiz.mode==='expedition'?'exploreChallenge':'challenge',serial:quiz.serial,date:F.day(),score,count:quiz.items.length,words:quiz.words||[],mode:quiz.mode,interval:wordPrefs.interval};
+ if(advOn)advStop();
+ await saveReward(completed);
+}
+function nextReward(){
+ const e=firstInvite();
+ return e?['expedition',e.serial,'下一段奇遇']:s.challenge.randomPending?['random',s.challenge.randomPending,'随机挑战']:null;
+}
+function confirmReward(r){
+ const claim=s.claims?.find(x=>x.id===r.opId);
+ if(!claim)return false;
+ r.message=claim.text;r.paid=true;r.pending=false;
+ r.learned=Number(r.message.match(/新学 [+](\d+)/)?.[1]||0);return true;
+}
+async function saveReward(q){
+ q.saving=true;
+ $('quizWord').tabIndex=-1;$('quizWord').focus({preventScroll:true});
+ const r=q.receipt;
+ Object.assign(r,{total:q.items.length,correct:q.correct,learned:q.learned||0,pending:true});
+ $('quizNext').disabled=true;
+ const task=q.op.id&&session?sync():enqueue(q.op);
+ r.opId=q.op.id;
+ await task;
+ if(q.owner!==wordProfile)return;
+ q.saving=false;
+ const paid=confirmReward(r);
+ if(!paid){
+  q.intent=false;r.pending=!!getPending();
+  r.message=r.pending?'奖励待确认，联网后重试。':$('challengeMsg').textContent||'本段没有重复领奖。';
+ }
+ if(quiz!==q){refreshSegments();return}
+ q.learned=r.learned;
+ const next=nextReward(),round=sumSegments([...(q.parts||[]),r]);
+ $('quizFeedback').textContent=r.message+'\n'+(r.linked?'冒险联动 · 经验 +'+r.xp+' · 强化材料 +'+r.materials+' · '+sessionLoot(r)+'\n'+r.areas.join(' → '):r.lastSeed||'')+
+  '\n本轮累计 '+round.total+' 题 · 答对 '+round.correct+' · '+round.message+
+  (r.areas.some(x=>x.includes('图纸'))?'\n⚒ '+forgeInfo():'')+
+  (r.pending?'':next?'\n还有奖励挑战':'\n本轮奖励已完成');
+ $('quizNext').disabled=false;
+ $('quizNext').textContent=r.pending?'重试确认':next?.[2]||'返回庄园';
+ $('quizReturn').hidden=!next&&!r.pending;
+ $('quizKeys').textContent='Enter 继续 · Esc 返回庄园';
+ $('quizNext').focus({preventScroll:true});wordStatus();renderBooks();void wordCloudSync(true);
+ if(q.intent&&paid)continueRewards();
+}
+function continueRewards(){
+ const q=quiz;
+ if(q.saving){q.intent=true;return}
+ if(q.receipt.pending){void saveReward(q);return}
+ const next=nextReward(),parts=[...(q.parts||[]),q.receipt];
+ closeQuiz();
+ if(next&&startQuiz(next[0],next[1]))quiz.parts=parts;
+}
+$('quizReturn').onclick=()=>closeQuiz();
 function closeQuiz(){if(!quiz||$('quizExit').disabled)return;if(quiz.mode!=='manual'&&!quiz.finished&&!confirm('结束本组？已记录的掌握进度保留，未完成的挑战没有奖励。'))return;if(quiz.mode==='manual'||quiz.receipt.used.size)void flushContinuous(true);lakeStop();stopWordAudio();if(advOn)advStop();else if(adv)advPersist(true);
  $('challengeDialog').close();
  const manual=quiz.mode==='manual',r=quiz.receipt;
  if(r){
   r.total=manual?quiz.total:quiz.words?.length||0;r.learned=quiz.learned||0;r.correct=quiz.correct;
-  if(r.total){showReceipt(r);if(!quiz.readerId){$('studyReceipt').focus({preventScroll:true});$('studyReceipt').scrollIntoView({block:'nearest'});}}
+  if(r.total||quiz.parts?.length){showReceipt(manual?r:sumSegments([...(quiz.parts||[]),...(r.total?[r]:[])]));if(!quiz.readerId){$('studyReceipt').focus({preventScroll:true});$('studyReceipt').scrollIntoView({block:'nearest'});}}
  }
  if(quiz.readerId)reader?.resume(r?.total);
  quiz=null;$('quizOptions').replaceChildren();$('quizWord').textContent='';$('quizFeedback').textContent='';if(!manual)void wordCloudSync(true);wordNext=Date.now()+wordPrefs.interval*60000;if(!$('words').classList.contains('hidden'))renderBooks();else{wordData=null;wordProgress=null}}
@@ -2772,7 +3024,11 @@ $('homeTrainingLink').onclick=()=>visitFrontier('train');
 $('trainingPanel').addEventListener('click',e=>{const b=e.target.closest('[data-training]');if(b&&!b.disabled&&!busy&&!recovering)enqueue({kind:'trainingStart',activity:b.dataset.training,target:b.dataset.target,slow:b.dataset.slow==='1'})});
 
 function wordHeartbeat(now){if(now<wordCheck)return;wordCheck=now+15000;if(!wordPrefs.enabled||!wordPrefs.interval||s.challenge.randomPending||now<s.challenge.randomAfter||now<wordNext||!$('settings').classList.contains('hidden')||!$('words').classList.contains('hidden')||busy||recovering||quiz||getPending()||document.hidden||!document.hasFocus()||document.querySelector('dialog[open]')||formDirty||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;wordNext=now+wordPrefs.interval*60000;try{makeQuiz(loadWordData(),wordPrefs.source)}catch{return}finally{wordData=null;wordProgress=null}enqueue({kind:'randomOffer'})}
-function wordInit(){wordAccountChanged();$('quizSyncNow').onclick=()=>{void flushContinuous(true)};$('wordEnabled').onchange=()=>{wordPrefs.enabled=$('wordEnabled').value==='yes';if(!wordPrefs.enabled){leaveReader(true);stopWordAudio();recordingCache.clear();quiz=null;wordData=null;wordProgress=null;if($('challengeDialog').open)$('challengeDialog').close();if($('challengeInvite').open)$('challengeInvite').close()}wordConfigSave();wordStatus();if(wordPrefs.enabled)wordCloudSync(true)};$('challengeSource').onchange=()=>{wordPrefs.source=$('challengeSource').value;wordConfigSave();wordRefreshSettings()};$('challengeInterval').onchange=()=>{wordPrefs.interval=Number($('challengeInterval').value);wordConfigSave()};$('homeChallengeStart').onclick=()=>startQuiz('manual');$('wordsStart').onclick=()=>startQuiz('manual');$('quizSpeak').onclick=speakWord;$('quizWord').onclick=speakWord;$('wordSpeech').onchange=()=>{stopWordAudio();wordPrefs.speech=$('wordSpeech').value;wordConfigSave()};$('wordAudioSource').onchange=()=>{stopWordAudio();wordPrefs.audioSource=$('wordAudioSource').value;wordConfigSave()};$('wordVoice').onchange=()=>{stopWordAudio();wordPrefs.voiceURI=$('wordVoice').value;wordConfigSave()};$('voicePreview').onclick=()=>playEnglish('pronunciation','settings');window.speechSynthesis?.addEventListener('voiceschanged',()=>{if(wordPrefs.enabled&&!$('words').classList.contains('hidden'))refreshVoiceOptions()});$('wordAccent').onchange=()=>{stopWordAudio();wordPrefs.accent=$('wordAccent').value;wordConfigSave();refreshVoiceOptions()};$('wordRate').onchange=()=>{stopWordAudio();wordPrefs.rate=Number($('wordRate').value);wordConfigSave()};$('cloudBooks').onchange=()=>{wordPrefs.cloudBooks=$('cloudBooks').value==='yes';wordConfigSave();wordCloudSync(true)};$('cloudWrong').onchange=()=>{wordPrefs.cloudWrong=$('cloudWrong').value==='yes';wordConfigSave();wordCloudSync(true)};$('wordSync').onclick=()=>wordCloudSync(true,true);$('wordsSettings').onclick=()=>{$('challengeDetails').open=!$('challengeDetails').open;if($('challengeDetails').open)$('challengeDetails').scrollIntoView({block:'nearest'})};document.querySelectorAll('[data-study-pane]').forEach(b=>b.onclick=()=>studySwitch(b.dataset.studyPane));$('challengeStrategy').onchange=()=>{wordPrefs.strategy=$('challengeStrategy').value;wordConfigSave();wordRefreshSettings()};$('bookFilter').onchange=()=>{bookPage=0;renderBookEntries()};$('bookPrev').onclick=()=>{bookPage=Math.max(0,bookPage-1);renderBookEntries()};$('bookNext').onclick=()=>{bookPage++;renderBookEntries()};$('bookView').onchange=()=>{bookPage=0;if(studyPane==='books')lastBookView=$('bookView').value;const data=loadWordData();$('deleteBook').disabled=!data.books.some(b=>b.id===$('bookView').value);$('exportBook').disabled=!viewEntries(data,$('bookView').value).length;renderBookEntries()};$('bookSearch').oninput=()=>{bookPage=0;renderBookEntries()};$('newBook').onclick=()=>{const name=prompt('词书名称','我的词书');if(name===null)return;try{const id=createBook(name);renderBooks(id);$('bookMsg').textContent='词书已创建。'}catch(e){$('bookMsg').textContent=e.message}};$('deleteBook').onclick=()=>{const id=$('bookView').value;if(!confirm('删除该自定义词书？生词本不会清空。'))return;try{const data=structuredClone(loadWordData());data.books=data.books.filter(b=>b.id!==id);writeWordData(data);if(wordPrefs.source===id){wordPrefs.source='wrong';wordConfigSave()}renderBooks('wrong');$('bookMsg').textContent='词书已删除。'}catch(e){$('bookMsg').textContent=e.message}};$('exportBook').onclick=()=>{try{const data=loadWordData(),id=$('bookView').value,entries=viewEntries(data,id),name=wordSources(data).find(b=>b.id===id)?.name||'words';const url=URL.createObjectURL(new Blob([entries.map(w=>`${w.en}\t${w.zh}`).join('\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){$('bookMsg').textContent=e.message}};$('wordAdd').onsubmit=e=>{e.preventDefault();try{const id=importTarget(),w=wordEntry($('wordEn').value,$('wordZh').value);if(!w)throw Error('请输入英文及中文释义');addEntries(id,[w]);$('wordEn').value='';$('wordZh').value='';$('bookMsg').textContent='词条已保存。'}catch(e){$('bookMsg').textContent=e.message}};$('importWords').onclick=async()=>{if(bookLoading)return;bookLoading=true;const owner=wordProfile;try{const id=importTarget(),file=$('wordFile').files[0];if(!file)throw Error('请选择 TXT 或 CSV 文件');if(file.size>WORD_BYTES)throw Error('文件过大');const text=await file.text();if(owner!==wordProfile||!wordPrefs.enabled)return;importTextTo(id,text);$('wordFile').value=''}catch(e){$('bookMsg').textContent=e.message}finally{bookLoading=false;if($('words').classList.contains('hidden')&&!quiz)wordData=null}};$('fetchWords').onclick=async()=>{if(bookLoading)return;bookLoading=true;const owner=wordProfile;try{const id=importTarget();$('bookMsg').textContent='正在拉取词书…';const text=await fetchWordText($('wordUrl').value.trim());if(owner!==wordProfile||!wordPrefs.enabled)return;importTextTo(id,text)}catch(e){$('bookMsg').textContent='拉取失败：'+e.message+'（可能不支持跨域，可下载文件后导入）'}finally{bookLoading=false;if($('words').classList.contains('hidden')&&!quiz)wordData=null}};$('inviteSkip').onclick=()=>{$('challengeInvite').close();wordNext=Date.now()+wordPrefs.interval*60000};$('inviteStart').onclick=()=>{$('challengeInvite').close();if(s.challenge.randomPending)startQuiz('random',s.challenge.randomPending)};$('challengeInvite').addEventListener('cancel',()=>{wordNext=Date.now()+wordPrefs.interval*60000});$('quizNext').onclick=nextQuiz;$('quizExit').onclick=closeQuiz;$('challengeDialog').addEventListener('keydown',e=>{if(!quiz||e.target.id==='quizSyncNow'||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;if(e.repeat){e.preventDefault();return}if(quiz.finished&&(e.key===' '||e.key==='Enter')){e.preventDefault();nextQuiz();return}if(!quiz.answered&&/^[1-4]$/.test(e.key)){e.preventDefault();answerQuiz(Number(e.key)-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();nextQuiz()}});$('challengeDialog').addEventListener('cancel',e=>{e.preventDefault();if(!$('quizExit').disabled)closeQuiz()})}
+function wordInit(){wordAccountChanged();$('quizSyncNow').onclick=()=>{void flushContinuous(true)};$('wordEnabled').onchange=()=>{wordPrefs.enabled=$('wordEnabled').value==='yes';if(!wordPrefs.enabled){leaveReader(true);stopWordAudio();recordingCache.clear();quiz=null;wordData=null;wordProgress=null;if($('challengeDialog').open)$('challengeDialog').close();if($('challengeInvite').open)$('challengeInvite').close()}wordConfigSave();wordStatus();if(wordPrefs.enabled)wordCloudSync(true)};$('challengeSource').onchange=()=>{wordPrefs.source=$('challengeSource').value;wordConfigSave();wordRefreshSettings()};$('challengeInterval').onchange=()=>{wordPrefs.interval=Number($('challengeInterval').value);wordConfigSave()};$('homeChallengeStart').onclick=()=>startQuiz('manual');$('wordsStart').onclick=()=>startQuiz('manual');$('quizSpeak').onclick=speakWord;$('quizWord').onclick=speakWord;$('wordSpeech').onchange=()=>{stopWordAudio();wordPrefs.speech=$('wordSpeech').value;wordConfigSave()};$('wordAudioSource').onchange=()=>{stopWordAudio();wordPrefs.audioSource=$('wordAudioSource').value;wordConfigSave()};$('wordVoice').onchange=()=>{stopWordAudio();wordPrefs.voiceURI=$('wordVoice').value;wordConfigSave()};$('voicePreview').onclick=()=>playEnglish('pronunciation','settings');window.speechSynthesis?.addEventListener('voiceschanged',()=>{if(wordPrefs.enabled&&!$('words').classList.contains('hidden'))refreshVoiceOptions()});$('wordAccent').onchange=()=>{stopWordAudio();wordPrefs.accent=$('wordAccent').value;wordConfigSave();refreshVoiceOptions()};$('wordRate').onchange=()=>{stopWordAudio();wordPrefs.rate=Number($('wordRate').value);wordConfigSave()};$('cloudBooks').onchange=()=>{wordPrefs.cloudBooks=$('cloudBooks').value==='yes';wordConfigSave();wordCloudSync(true)};$('cloudWrong').onchange=()=>{wordPrefs.cloudWrong=$('cloudWrong').value==='yes';wordConfigSave();wordCloudSync(true)};$('wordSync').onclick=()=>wordCloudSync(true,true);$('wordsSettings').onclick=()=>{$('challengeDetails').open=!$('challengeDetails').open;if($('challengeDetails').open)$('challengeDetails').scrollIntoView({block:'nearest'})};document.querySelectorAll('[data-study-pane]').forEach(b=>b.onclick=()=>studySwitch(b.dataset.studyPane));$('challengeStrategy').onchange=()=>{wordPrefs.strategy=$('challengeStrategy').value;wordConfigSave();wordRefreshSettings()};$('bookFilter').onchange=()=>{bookPage=0;renderBookEntries()};$('bookPrev').onclick=()=>{bookPage=Math.max(0,bookPage-1);renderBookEntries()};$('bookNext').onclick=()=>{bookPage++;renderBookEntries()};$('bookView').onchange=()=>{bookPage=0;if(studyPane==='books')lastBookView=$('bookView').value;const data=loadWordData();$('deleteBook').disabled=!data.books.some(b=>b.id===$('bookView').value);$('exportBook').disabled=!viewEntries(data,$('bookView').value).length;renderBookEntries()};$('bookSearch').oninput=()=>{bookPage=0;renderBookEntries()};$('newBook').onclick=()=>{const name=prompt('词书名称','我的词书');if(name===null)return;try{const id=createBook(name);renderBooks(id);$('bookMsg').textContent='词书已创建。'}catch(e){$('bookMsg').textContent=e.message}};$('deleteBook').onclick=()=>{const id=$('bookView').value;if(!confirm('删除该自定义词书？生词本不会清空。'))return;try{const data=structuredClone(loadWordData());data.books=data.books.filter(b=>b.id!==id);writeWordData(data);if(wordPrefs.source===id){wordPrefs.source='wrong';wordConfigSave()}renderBooks('wrong');$('bookMsg').textContent='词书已删除。'}catch(e){$('bookMsg').textContent=e.message}};$('exportBook').onclick=()=>{try{const data=loadWordData(),id=$('bookView').value,entries=viewEntries(data,id),name=wordSources(data).find(b=>b.id===id)?.name||'words';const url=URL.createObjectURL(new Blob([entries.map(w=>`${w.en}\t${w.zh}`).join('\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){$('bookMsg').textContent=e.message}};$('wordAdd').onsubmit=e=>{e.preventDefault();try{const id=importTarget(),w=wordEntry($('wordEn').value,$('wordZh').value);if(!w)throw Error('请输入英文及中文释义');addEntries(id,[w]);$('wordEn').value='';$('wordZh').value='';$('bookMsg').textContent='词条已保存。'}catch(e){$('bookMsg').textContent=e.message}};$('importWords').onclick=async()=>{if(bookLoading)return;bookLoading=true;const owner=wordProfile;try{const id=importTarget(),file=$('wordFile').files[0];if(!file)throw Error('请选择 TXT 或 CSV 文件');if(file.size>WORD_BYTES)throw Error('文件过大');const text=await file.text();if(owner!==wordProfile||!wordPrefs.enabled)return;importTextTo(id,text);$('wordFile').value=''}catch(e){$('bookMsg').textContent=e.message}finally{bookLoading=false;if($('words').classList.contains('hidden')&&!quiz)wordData=null}};$('fetchWords').onclick=async()=>{if(bookLoading)return;bookLoading=true;const owner=wordProfile;try{const id=importTarget();$('bookMsg').textContent='正在拉取词书…';const text=await fetchWordText($('wordUrl').value.trim());if(owner!==wordProfile||!wordPrefs.enabled)return;importTextTo(id,text)}catch(e){$('bookMsg').textContent='拉取失败：'+e.message+'（可能不支持跨域，可下载文件后导入）'}finally{bookLoading=false;if($('words').classList.contains('hidden')&&!quiz)wordData=null}};$('inviteSkip').onclick=()=>{$('challengeInvite').close();wordNext=Date.now()+wordPrefs.interval*60000};$('inviteStart').onclick=()=>{$('challengeInvite').close();if(s.challenge.randomPending)startQuiz('random',s.challenge.randomPending)};$('challengeInvite').addEventListener('cancel',()=>{wordNext=Date.now()+wordPrefs.interval*60000});$('quizNext').onclick=nextQuiz;$('quizExit').onclick=closeQuiz;$('challengeDialog').addEventListener('keydown',e=>{if(!quiz)return;
+ if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey){if(['Enter',' '].includes(e.key))e.preventDefault();return}
+ if(e.target.closest('button,input,select,summary')&&!e.target.closest('#quizNext,#quizOptions')&&!/^[1-4]$/.test(e.key))return;
+ if(quiz.saving&&e.key==='Enter'){e.preventDefault();quiz.intent=true;return}
+ if(quiz.finished&&(e.key===' '||e.key==='Enter')){e.preventDefault();nextQuiz();return}if(!quiz.answered&&/^[1-4]$/.test(e.key)){e.preventDefault();answerQuiz(Number(e.key)-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();nextQuiz()}});$('challengeDialog').addEventListener('cancel',e=>{e.preventDefault();if(!$('quizExit').disabled)closeQuiz()})}
 
 
 // Vocabulary rows share a revision check. Optimistic revision guards all writes.
@@ -2889,6 +3145,113 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 // Adventure engine. Snapshot v3 is synced inside the farm save.
 
 const AE=(function makeAdventureEngine(town,available){
+ const schools=[
+  ['雷火','fire','thunder','fox'],['冰霜','ice','star','owl'],['召唤','pet','sword','goat'],
+  ['剑术','sword','fire','fox'],['星辰','scholar','star','owl'],['寻宝','loot','pet','rabbit']
+ ];
+ const fauna={town:['史莱姆','盗粮鼠','巨型史莱姆'],forest:['荆棘兽','树妖','远古树灵'],
+  ridge:['岩石傀儡','晶石精灵','遗迹守卫'],lake:['水元素','湖怪','深水巨兽']};
+ const rarity=['普通','优秀','稀有','史诗','传说'];
+ const enemyName=a=>fauna[region(a)][a.wave===4?2:a.enemy%2];
+ function initKit(a,v){
+  const k=a.kit={school:0,policy:'rotate',deck:[],reason:'',note:'',pet:'auto',auto:true,fuse:true,recycle:false,
+   worn:Array(6).fill(''),lock:Array(6).fill(false),stacks:{},found:F.counter(),crafted:F.counter(),
+   boss:{town:0,forest:0,ridge:0,lake:0},dry:0,drops:0,wood:0,fry:0,tide:0,bow:0,fox:0,owl:0,rabbit:0,
+   petHits:0,bonus:0,carry:0,salvage:0};
+  for(const x of F.outfits)k.stacks[x.id]=[0,0,0,0,0];
+  if(v===undefined)return;
+  if(!v)throw Error("角色记录缺失");
+  const ok=i=>Number.isSafeInteger(i)&&i>=0;
+  const bad=()=>{throw Error('角色记录异常，保留原存档')};
+  for(const key in k)if(typeof k[key]==='number'&&!ok(v[key]))bad();
+  if(!Array.isArray(v.deck)||v.deck.length>6||!v.deck.every(i=>ok(i)&&i<6)||v.school>5||
+   !(v.policy==='rotate'||ok(v.policy)&&v.policy<6)||!['auto','off',...F.pets.map(x=>x.id)].includes(v.pet)||
+   !Array.isArray(v.lock)||v.lock.length!==6||!Array.isArray(v.worn)||v.worn.length!==6||
+   !['auto','fuse','recycle'].every(x=>typeof v[x]==='boolean')||!Object.keys(fauna).every(x=>ok(v.boss?.[x])))bad();
+  for(const {id} of F.outfits){
+   const z=v.stacks?.[id];
+   if(!Array.isArray(z)||z.length!==5||!z.every(ok)||!ok(v.crafted?.[id])||!ok(v.found?.[id]))bad();
+  }
+  if(v.worn.some((id,i)=>id&&(F.kitBy(id)?.slot!==i||!v.stacks[id].some(Boolean))))bad();
+  a.kit=JSON.parse(JSON.stringify(v));
+ }
+ function rotate(a){
+  const k=a.kit;
+  if(k.policy!=='rotate'){k.school=k.policy;return}
+  if(!k.deck.length){
+   const d={seed:(a.seed^Math.imul(a.round,2246822519))>>>0};
+   const pool=schools.map((_,i)=>i);
+   while(pool.length)k.deck.push(pool.splice(Math.floor(rng(d,4294967296)*pool.length/4294967296),1)[0]);
+   if(a.round>1&&k.deck[0]===k.school)[k.deck[0],k.deck[1]]=[k.deck[1],k.deck[0]];
+  }
+  k.school=k.deck.shift();
+ }
+ function companion(a){
+  const k=a.kit,owned=s.frontier.pets.owned;
+  const id=k.pet==='auto'?schools[k.school][3]:k.pet;
+  return Object.hasOwn(owned,id)?id:k.pet==='auto'?Object.keys(owned).sort((x,y)=>owned[y]-owned[x])[0]:'';
+ }
+ const grade=(a,id)=>a.kit.stacks[id].findLastIndex(n=>n>0)+1;
+ const wearing=(a,id)=>a.kit.worn.includes(id)?grade(a,id):0;
+ function manage(a){
+  const k=a.kit;
+  for(const x of F.outfits){
+   const {slot,id}=x,z=k.stacks[id];
+   if(k.lock[slot]||!z.some(Boolean))continue;
+   if(k.fuse)for(let i=0;i<4;i++){const need=F.fusion[i];z[i+1]+=Math.floor(z[i]/need);z[i]%=need}
+   if(k.auto&&!k.worn[slot]&&level(a)>=F.limits[slot])k.worn[slot]=id;
+   if(k.recycle){
+    // Keep one of every grade until fusion is enabled. Never consume the equipped piece.
+    for(let i=k.fuse?4:0;i<5;i++)if(z[i]>1){
+     const recovered=(z[i]-1)*2**i;k.salvage+=recovered;gain(a,recovered);z[i]=1;
+    }
+   }
+  }
+ }
+ function collectForge(a){
+  const k=a.kit,m=s.smith;if(!m)return false;
+  let changed=false;
+  for(const {id,name,slot} of F.outfits){
+   const count=m.made[id]-k.crafted[id];if(count<=0)continue;
+   k.crafted[id]+=count;k.stacks[id][0]+=count;changed=true;
+   manage(a);
+   k.note=name+' ×'+count+(wearing(a,id)?' 已穿戴':k.lock[slot]?' 已入库 · 装备位锁定':' 已入库');
+  }
+  return changed;
+ }
+ function wear(a,id){
+  const x=F.kitBy(id);
+  if(!x||a.kit.lock[x.slot]||level(a)<F.limits[x.slot]||!grade(a,id))return false;
+  const prev=a.kit.worn[x.slot],off=prev===id;
+  a.kit.worn[x.slot]=off?'':id;
+  if(off)a.kit.lock[x.slot]=true;
+  a.kit.note=(F.kitBy(prev)?.name||'空位')+' → '+(off?'空位（锁定）':x.name);return true;
+ }
+ function bossWin(a,key,events){
+  const k=a.kit,x=F.outfits.find(x=>x.zone===key);
+  if(++k.boss[key]===1)events.push('图纸 · '+x.name);
+  if(!a.engaged)return;
+  if(key==='lake'&&wearing(a,'tide')&&++k.tide===5){k.tide=0;k.fry++;events.push('潮汐戒指 · 鱼苗 +1')}
+  const dice={seed:(a.seed^Math.imul(a.clears+1,2654435761))>>>0};
+  if(k.drops&&++k.dry<5&&rng(dice,4294967296)>=858993459)return;
+  k.dry=0;k.drops++;
+  const base=F.outfits.slice(0,6),missing=base.filter(x=>!k.stacks[x.id].some(Boolean));
+  const pool=missing.length?missing:base,item=pool[Math.floor(rng(dice,4294967296)*pool.length/4294967296)];
+  k.stacks[item.id][0]++;k.found[item.id]++;
+  manage(a);events.push('首领掉落 · '+item.name+(wearing(a,item.id)?' 已装备':' 入库'));
+ }
+ function extras(a,events){
+  const k=a.kit,id=companion(a),tier=id?F.petTier(s,id):0;
+  let plus=0,pet=0;
+  if(a.weak){plus+=45;a.weak=false;events.push('弱点 +45')}
+  if(wearing(a,'bow')&&++k.bow===8){k.bow=0;const d=55+15*grade(a,'bow');plus+=d;events.push('穿透箭 +'+d)}
+  if(id==='rabbit'&&++k.rabbit>=30){k.rabbit=0;gain(a,2+tier);k.petHits++;events.push('兔子小包 +'+(2+tier)+' 材料')}
+  if(id==='fox'&&++k.fox>=5){k.fox=0;pet=35+10*tier}
+  if(id==='owl'&&++k.owl>=10){k.owl=0;pet=80+20*tier}
+  if(id==='goat'&&a.wave===4&&!a.rammed){a.rammed=true;pet=65+15*tier}
+  if(pet){k.petHits++;plus+=pet;events.push(({fox:'狐火',owl:'星光',goat:'冲撞'})[id]+' +'+pet)}
+  return plus;
+ }
  function cleanRoute(raw){
   return Array.isArray(raw)&&raw.length===3&&raw.every(k=>Object.hasOwn(F.regions,k))?[...raw]:[];
  }
@@ -2907,7 +3270,8 @@ const AE=(function makeAdventureEngine(town,available){
  function region(a){return a.mode==='story'?(a.stage<5?'town':'forest'):a.route[a.leg]}
  function unclaimed(a,flush=false){
   const f=a.farm;
-  return a.storyProgress>f.story||f.runs>f.paid||
+  return a.kit.wood>s.smith.wood||a.kit.fry>s.smith.fry||Object.keys(fauna).some(key=>a.kit.boss[key]&&!s.smith.blue.includes(key))||
+   F.outfits.some(x=>a.kit.found[x.id]>s.smith.found[x.id])||a.storyProgress>f.story||f.runs>f.paid||
    Object.keys(F.regions).some(k=>f.goods[k]>f.receipt[k])||
    (flush&&f.goods.words>f.receipt.words);
  }
@@ -2918,13 +3282,14 @@ const AE=(function makeAdventureEngine(town,available){
  function rng(a,max){a.seed=(Math.imul(a.seed,1664525)+1013904223)>>>0;return a.seed%max}
  function level(a){return 1+Math.floor(Math.sqrt(a.xp/30))}
  function maxHP(a){return Math.round((a.mode==='story'?240+a.stage*120:550+a.stage*65+Math.min(2600,a.round*35))*(a.wave===4?1.65:1)*(1+a.enemy*.12))}
- function snapshot(a){return {stage:a.stage,wave:a.wave,hp:a.hp,enemy:a.enemy,skills:{...a.skills},choices:[...a.choices],leg:a.leg,roundWords:a.roundWords,roundLoot:a.roundLoot,roundKills:a.roundKills,finished:a.finished}}
- function cleanSnap(o){return {stage:n(o?.stage,11),wave:n(o?.wave,4),hp:n(o?.hp,10000000),enemy:n(o?.enemy,3),skills:skillmap(o?.skills),choices:[...new Set(Array.isArray(o?.choices)?o.choices.filter(k=>ids.includes(k)):[])].slice(0,3),leg:n(o?.leg,2),roundWords:n(o?.roundWords),roundLoot:n(o?.roundLoot),roundKills:n(o?.roundKills),finished:o?.finished===true}}
+ function snapshot(a){return {engaged:a.engaged,rammed:a.rammed,phase:a.phase,weak:a.weak,crystal:a.crystal,stage:a.stage,wave:a.wave,hp:a.hp,enemy:a.enemy,skills:{...a.skills},choices:[...a.choices],leg:a.leg,roundWords:a.roundWords,roundLoot:a.roundLoot,roundKills:a.roundKills,finished:a.finished}}
+ function cleanSnap(o){return {engaged:!!o?.engaged,rammed:!!o?.rammed,phase:!!o?.phase,weak:!!o?.weak,crystal:!!o?.crystal,stage:n(o?.stage,11),wave:n(o?.wave,4),hp:n(o?.hp,10000000),enemy:n(o?.enemy,3),skills:skillmap(o?.skills),choices:[...new Set(Array.isArray(o?.choices)?o.choices.filter(k=>ids.includes(k)):[])].slice(0,3),leg:n(o?.leg,2),roundWords:n(o?.roundWords),roundLoot:n(o?.roundLoot),roundKills:n(o?.roundKills),finished:o?.finished===true}}
  function normalize(old,now=Date.now()){
   const a={v:3,seed:n(old?.seed,4294967295)||((now>>>0)||1),mode:old?.mode==='endless'?'endless':'story',xp:n(old?.xp),loot:n(old?.loot),gear:n(old?.gear,100),words:n(old?.words),clears:n(old?.clears),round:n(old?.round),storyDone:old?.storyDone===true,storyProgress:n(old?.storyProgress,12),paused:old?.paused===true,bank:n(old?.bank),autoSkill:old?.autoSkill!==false,autoTrain:old?.autoTrain===true,autoRound:old?.autoRound!==false,reserve:n(old?.reserve??20,1000000),last:n(old?.last,now)||now,story:null,run:null,reports:[],...cleanSnap(old)};
   if(old?.v===3){a.story=old.story?cleanSnap(old.story):null;a.run=old.run?cleanSnap(old.run):null;a.reports=(Array.isArray(old.reports)?old.reports:[]).slice(0,12).map(r=>({round:n(r.round),words:n(r.words),loot:n(r.loot),kills:n(r.kills),at:n(r.at,now),farm:n(r.farm),route:cleanRoute(r.route)}));}
   else if(old){const legacy=o=>{const q=cleanSnap(o);q.skills[['fire','sword','loot'][n(o?.perk,2)]]=n(o?.buff,3);return q};Object.assign(a,legacy(old));a.story=old.story?legacy(old.story):null;a.run=old.run?legacy(old.run):null;a.storyProgress=a.storyDone?12:a.mode==='story'?a.stage:n(a.story?.stage,11);}
   if(a.mode==='story')a.storyProgress=Math.max(a.storyProgress,a.stage);if(a.storyDone)a.storyProgress=12;
+  initKit(a,old?.kit);
   a.xpCarry=n(old?.xpCarry,199);
   // Legacy progress sets the starting point. Never replay old reports.
   a.farm={story:n(old?.farm?.story??a.storyProgress,12),runs:n(old?.farm?.runs),paid:n(old?.farm?.paid)};
@@ -2938,21 +3303,37 @@ const AE=(function makeAdventureEngine(town,available){
  function gearCost(a){return Math.ceil((10+5*a.gear)*(200-town('guild'))/200)}
  function train(a,automatic=false){let count=0;while(a.gear<100&&a.loot-(automatic?a.reserve:0)>=gearCost(a)){a.loot-=gearCost(a);a.gear++;count++;if(!automatic)break}return count}
  function choices(a){const pool=ids.filter(k=>a.skills[k]<3);const out=[];while(pool.length&&out.length<3)out.push(pool.splice(rng(a,pool.length),1)[0]);a.choices=out}
- function pick(a,k){if(!a.choices.includes(k)||a.skills[k]>=3)return false;a.skills[k]++;a.choices=[];return true}
- function autoPick(a){const pref=['fire','thunder','star','ice','loot','scholar','pet','sword'];const k=pref.find(k=>a.choices.includes(k));return k?pick(a,k):false}
- function newRound(a){a.mode='endless';a.round++;a.route=drawRoute(a);a.leg=0;a.wave=0;a.enemy=rng(a,3);const limit=Math.max(1,Math.min(12,a.storyProgress+1));const prev=a.stage;a.stage=rng(a,limit);if(limit>1&&a.stage===prev)a.stage=(prev+1)%limit;a.skills=skillmap(null);a.choices=[];a.roundWords=0;a.roundLoot=0;a.roundKills=0;a.finished=false;a.hp=maxHP(a);choices(a);if(a.autoSkill)autoPick(a)}
+ function pick(a,k){if(!a.choices.includes(k)||a.skills[k]>=3)return false;a.skills[k]++;a.choices=[];a.kit.reason='手选 · '+skills.find(x=>x[0]===k)[1];return true}
+ function autoPick(a){const pref=['fire','thunder','star','ice','loot','scholar','pet','sword'];const core=a.mode==='endless'?schools[a.kit.school].slice(1,3):[];
+  const candidates=core.filter(k=>a.choices.includes(k)),missing=candidates.find(k=>!a.skills[k]);
+  const k=missing||candidates[0]||pref.find(k=>a.choices.includes(k));
+  if(!k||!pick(a,k))return false;
+  a.kit.reason=(missing?'补齐核心':candidates.length?'叠加核心':'通用优先')+' · '+skills.find(x=>x[0]===k)[1];return true}
+ function newRound(a){a.mode='endless';a.round++;rotate(a);a.engaged=a.phase=a.weak=a.crystal=a.rammed=false;a.route=drawRoute(a);a.leg=0;a.wave=0;a.enemy=rng(a,3);const limit=Math.max(1,Math.min(12,a.storyProgress+1));const prev=a.stage;a.stage=rng(a,limit);if(limit>1&&a.stage===prev)a.stage=(prev+1)%limit;a.skills=skillmap(null);a.choices=[];a.roundWords=0;a.roundLoot=0;a.roundKills=0;a.finished=false;a.hp=maxHP(a);choices(a);if(a.autoSkill)autoPick(a)}
  function switchMode(a,mode){if(a.mode===mode)return false;if(mode==='story'&&a.storyDone)return false;a[a.mode==='story'?'story':'run']=snapshot(a);a.mode=mode;const stored=a[mode==='story'?'story':'run'];if(stored)Object.assign(a,cleanSnap(stored));else if(mode==='endless')newRound(a);else{Object.assign(a,cleanSnap({stage:a.storyProgress}));a.hp=maxHP(a)}if(mode==='endless'&&!a.round)a.round=1;a.hp=Math.max(1,Math.min(a.hp||maxHP(a),maxHP(a)));return true}
  function gain(a,v){a.loot+=v;if(a.mode==='endless')a.roundLoot+=v}
  function hit(a,amount,now=Date.now()){
   const before=a.loot;
   const events=[];let left=n(amount),kills=0,notice='';
   if(a.paused||a.choices.length||a.finished){a.bank+=left;return {kills,notice}}
+  const k=a.kit,oldLevel=level(a);
+  function bossHit(){
+   if(a.wave!==4||!left)return;
+   left+=Math.floor(left*Math.min(.15,.03*wearing(a,'mail')));
+   if(!a.crystal&&wearing(a,'shell')){a.crystal=true;const q=60+15*grade(a,'shell');left+=q;events.push('碎晶 +'+q)}
+  }
+  bossHit();
   for(let guard=0;left>=a.hp&&guard<150;guard++){
    left-=a.hp;kills++;
-   a.xpCarry+=8*town('school');
+   a.xpCarry+=8*(town('school')+6*wearing(a,'helm'));
    a.xp+=8+Math.floor(a.xpCarry/200);a.xpCarry%=200;
-   gain(a,2+a.skills.loot);if(a.mode==='endless')a.roundKills++;a.wave++;
+   k.carry+=6*wearing(a,'ring');
+   const extra=a.skills.loot+Math.floor(k.carry/100);k.carry%=100;
+   if(extra)events.push('寻宝材料 +'+extra);
+   gain(a,2+extra);if(a.mode==='endless')a.roundKills++;a.wave++;
    if(a.wave>=5){
+    bossWin(a,region(a),events);
+    a.engaged=a.phase=a.weak=a.crystal=a.rammed=false;
     if(a.mode==='endless'){
      const key=region(a);a.farm.goods[key]++;
      events.push(F.regions[key].name+'过站 · '+F.regions[key].label+' +'+F.regions[key].qty);
@@ -2963,28 +3344,46 @@ const AE=(function makeAdventureEngine(town,available){
      if(a.stage===11){a.storyDone=true;switchMode(a,'endless');notice='主线全部通关 · 开启随机远征';}
      else {a.stage++;choices(a);if(a.autoSkill)autoPick(a)}
     }else if(a.leg===2){
+     if(a.roundWords&&wearing(a,'swift')){k.wood++;events.push('驿站快靴 · 木材 +1')}
      events.push('第 '+a.round+' 轮完成 · 金币 +4 · 木材 +1');gain(a,12);a.farm.runs++;a.reports.unshift({route:[...a.route],farm:a.farm.runs,round:a.round,words:a.roundWords,loot:a.roundLoot,kills:a.roundKills,at:now});a.reports=a.reports.slice(0,12);a.finished=true;notice='远征完成 · 第'+a.round+'轮';
      if(a.autoRound)newRound(a);
     }else{a.leg++;const limit=Math.max(1,Math.min(12,a.storyProgress+1)),prev=a.stage;a.stage=rng(a,limit);if(limit>1&&a.stage===prev)a.stage=(prev+1)%limit;choices(a);if(a.autoSkill)autoPick(a);notice='远征第 '+(a.leg+1)+' 关'}
    }
-   a.enemy=a.wave===4?3:rng(a,3);a.hp=maxHP(a);
+   a.enemy=a.wave===4?3:rng(a,3);a.hp=maxHP(a);bossHit();
    if(a.choices.length||a.finished){a.bank+=left;left=0;break}
   }
   if(left>=a.hp){a.bank+=left;left=0}
-  a.hp=Math.max(1,a.hp-left);const materials=a.loot-before;if(a.autoTrain)train(a,true);return {kills,notice,materials,events}
+  a.hp=Math.max(1,a.hp-left);
+  if(a.wave===4&&!a.phase&&a.hp*2<=maxHP(a)){a.phase=a.weak=true;events.push(enemyName(a)+' · 弱点显现')}
+  if(level(a)!==oldLevel)manage(a);
+  if(events.length)notice=events.slice(-3).join(' · ');
+  const materials=a.loot-before;if(a.autoTrain)train(a,true);return {kills,notice,materials,events}
  }
- function damage(a,base,isWord=false,isNew=false){const s=a.skills;let d=base;if(isWord){d*=1+.2*s.fire+(isNew?.35*s.scholar:0);if(a.words%5===0)d+=60*s.thunder+(s.fire&&s.thunder?80:0);if(a.words%10===0)d+=200+100*s.star+(s.scholar&&s.star?150:0)}else{d=(d+5*s.pet)*(1+.25*s.sword)+(s.pet&&s.sword?10:0)}return Math.max(1,Math.round(d*(isWord?1+town("library")/200:1)*(1+.05*a.gear+Math.min(1,(level(a)-1)*.025)+.08*s.ice)))}
+ function damage(a,base,isWord=false,isNew=false){const s=a.skills;let d=base;if(isWord){d*=1+.2*s.fire+(isNew?.35*s.scholar:0);if(a.words%5===0)d+=60*s.thunder+(s.fire&&s.thunder?80:0);if(a.words%10===0)d+=200+100*s.star+(s.scholar&&s.star?150:0)}else{d=(d+5*s.pet)*(1+.25*s.sword)+(s.pet&&s.sword?10:0)}const bonus=isWord?.03*wearing(a,'blade'):.03*wearing(a,'boots')+.01*wearing(a,'swift');
+  const skill=isWord&&a.words%10===0?.03*wearing(a,'book')+.01*wearing(a,'tide'):0;
+  d*=1+Math.min(.30,bonus+skill);
+  return Math.max(1,Math.round(d*(isWord?1+town("library")/200:1)*(1+.05*a.gear+Math.min(1,(level(a)-1)*.025)+.08*s.ice)))}
  function learn(a,correct,isNew,now){
   // Capture the location before damage can advance the party.
+  const beforeSkills={...a.skills};
   const key=region(a),drop=++a.farm.goods.words%10===0;
   if(drop)a.farm.goods[key]++;
-  a.words++;if(a.mode==='endless')a.roundWords++;const d=damage(a,correct?150:100,true,isNew);const result=hit(a,d,now);
+  a.words++;a.engaged=true;if(a.mode==='endless')a.roundWords++;
+  const events=[],before=a.loot,plus=extras(a,events),bonus=a.loot-before;
+  const d=damage(a,correct?150:100,true,isNew)+plus,result=hit(a,d,now);
+  result.materials=(result.materials||0)+bonus;
+  if(events.length){result.events=[...events,...(result.events||[])];result.notice=events.join(' · ')+(result.notice?' · '+result.notice:'')}
+  const fx=[];
+  if(beforeSkills.fire&&beforeSkills.sword)fx.push('火焰剑光');
+  if(a.words%5===0&&beforeSkills.fire&&beforeSkills.thunder)fx.push('雷火连击');
+  if(a.words%10===0&&beforeSkills.star)fx.push(beforeSkills.ice?'星辰冰晶':'星辰');
+  if(fx.length)result.notice=fx.join(' · ')+' '+(result.notice||'');
   if(drop)result.events=[F.regions[key].name+'满十词 · '+F.regions[key].label+' +'+F.regions[key].qty,...(result.events||[])];
   return {...result,damage:d}}
  function drain(a,now){if(a.paused||a.choices.length||a.finished||!a.bank)return {kills:0,notice:''};const d=Math.min(a.bank,Math.max(100,maxHP(a)));a.bank-=d;return hit(a,d,now)}
- return {region,unclaimed,gearCost,names,skills,normalize,level,maxHP,train,pick,autoPick,newRound,switchMode,hit,damage,learn,drain};
+ return {schools,fauna,enemyName,companion,grade,wearing,rarity,manage,collectForge,wear,region,unclaimed,gearCost,names,skills,normalize,level,maxHP,train,pick,autoPick,newRound,switchMode,hit,damage,learn,drain};
  })(id=>F.townLevel(s,id),()=>['town','forest',...(s.frontier.done.includes('camp')?['ridge']:[]),...(s.frontier.world.open?['lake']:[])]);
-const ADV_NAMES=AE.names,ADV_ENEMIES=['史莱姆','荆棘兽','晶石精灵','树灵'];
+const ADV_NAMES=AE.names;
 const ADV_STORY=['镇长：把信送到森林驿站。','麦田里出现了史莱姆。','桥下发现信使徽章。','驿站只剩一张旧地图。','守卫：森林深处有异动。','林间传来神秘声音。','溪边发现信使足迹。','木屋里留下半封信。','荆棘后藏着古老路标。','商人：树灵守着信件。','巨木间浮现一道光。','树灵：愿知识照亮远方。'];
 let adv=null,advOwner='',advMeta=null,advOn=false,advVisual=true,advLinked=true,advFrame=0,advHit=0,advDamage=0,advTravel=0,advNotice='',advSyncBusy=false,advNext=0,advTick=0,advStatus='',profileEpoch=0,advInitial=false;
 const advKey=(suffix='state')=>WORD_PREFIX+advOwner+'.adventure.v3.'+suffix;
@@ -3005,13 +3404,16 @@ function advPersist(flush=false){
   }
  }catch{advStatus='本机保存失败 · 请勿关闭页面'}
 }
+function receiveItems(){
+ if(adv&&advOwner===wordProfile&&advMeta&&!advMeta.conflict&&!advWaiting()&&AE.collectForge(adv))advSave();
+}
 function advLoad(){if(advOwner===wordProfile&&adv)return;advOwner=wordProfile;advNotice='';let local,old;try{local=JSON.parse(localStorage.getItem(advKey())||'null');old=JSON.parse(localStorage.getItem(wordStorage('adventure.v1'))||'null')}catch{}adv=AE.normalize(local?.state||old);advMeta={base:Number.isSafeInteger(local?.meta?.base)?local.meta.base:null,dirty:local?.meta?.dirty===true||(!local&&!!old),gen:Number.isSafeInteger(local?.meta?.gen)?local.meta.gen:0,pending:local?.meta?.pending||null,conflict:local?.meta?.conflict||null,confirmed:local?.meta?.confirmed||0,inbox:Array.isArray(local?.meta?.inbox)?local.meta.inbox.filter(x=>typeof x?.correct==='boolean'&&typeof x?.isNew==='boolean'):[]};advVisual=local?.visual!==false;advLinked=local?.linked!==false;advStatus=session?(advMeta.conflict?'冒险存档有冲突':advMeta.dirty?'冒险待同步':'冒险等待云端确认'):'冒险本机保存';advInitial=!!session&&!advMeta.dirty&&!advMeta.conflict;if(!session||advMeta.dirty)advOfflineTraining();advPersist(true);advUI()}
-function advOfflineTraining(){const now=Date.now(),hours=Math.min(168,Math.max(0,Math.floor((now-adv.last)/3600000)));if(hours){adv.xp+=hours*2;advNotice='公会离线训练 +'+hours*2+' 经验';advSave()}}
+function advOfflineTraining(){const now=Date.now(),hours=Math.min(168,Math.max(0,Math.floor((now-adv.last)/3600000)));if(hours){adv.xp+=hours*2;AE.manage(adv);advNotice='公会离线训练 +'+hours*2+' 经验';advSave()}}
 function advWaiting(){return !!session&&!advMeta.conflict&&(advInitial||(advMeta.base===null&&!advMeta.dirty))}
 function advApplyInbox(){if(!advMeta.inbox.length)return;const events=advMeta.inbox.splice(0);for(const e of events){
- const receipt=[quiz?.receipt,lastReceipt].find(r=>r&&r.id===e.receipt);
+ const receipt=[...liveReceipts()].find(r=>r&&r.id===e.receipt);
  trackBattle(()=>AE.learn(adv,e.correct,e.isNew),receipt||null);
- if(receipt&&receipt===lastReceipt)showReceipt(receipt);
+ if(receipt&&receipt===lastReceipt)showReceipt(receipt);else refreshSegments();
  }advSave()}
 function advSave(){if(!adv)return;adv.last=Date.now();advMeta.gen++;advMeta.dirty=true;if(session&&!advMeta.conflict)advStatus='冒险待同步';advPersist();advUI()}
 function advBackup(label,value){try{localStorage.setItem(advKey('backup.'+label),JSON.stringify(value));return true}catch{return false}}
@@ -3070,35 +3472,198 @@ function advSyncFailed(e){
  if(advInitial&&advMeta.base!==null){advInitial=false;advOfflineTraining();advApplyInbox()}
 }
 function advResolve(useLocal){if(!advMeta?.conflict)return;const remote=advMeta.conflict;if(!confirm(useLocal?'以本机进度替换云端？两份备份保留在本机。':'使用云端进度？本机冲突进度已备份。'))return;if(!advBackup('local',{state:adv,meta:advMeta})||!advBackup('cloud',remote)){advStatus='备份失败，未处理冲突';advUI();return}if(useLocal){advMeta.base=remote.rev;advMeta.conflict=null;advMeta.pending=null;advSave();void advSync(true)}else advAdopt(remote)}
-function advResult(result,damage){if(result.notice)advNotice=result.notice;if(result.kills)advTravel=Date.now()+650;if(damage){advDamage=damage;advHit=Date.now()}advSave()}
+let advFX='';
+function advResult(result,damage){advFX=result.notice||'';if(result.notice)advNotice=result.notice;if(result.kills)advTravel=Date.now()+650;if(damage){advDamage=damage;advHit=Date.now()}advSave()}
 function advLearn(correct,isNew){if(!advOn||!advLinked||!adv)return;if(advWaiting()){advMeta.inbox.push({correct,isNew,receipt:quiz?.receipt?.id});advPersist();advUI();void advSync();return}const oldWords=adv.words,blocked=adv.paused||adv.choices.length||adv.finished;const result=trackBattle(()=>AE.learn(adv,correct,isNew,Date.now()));advResult(result,blocked?0:result.damage);if(Math.floor(oldWords/10)!==Math.floor(adv.words/10))void advSync(true)}
-function advAttack(d){if(!advOn||!advVisual||!advLinked||advWaiting()||adv.paused||advMeta.conflict||document.hidden||adv.finished||adv.choices.length)return;const damage=AE.damage(adv,d);const r=trackBattle(()=>AE.hit(adv,damage));advResult(r,damage)}
+function advAttack(d){if(!advOn||!advVisual||!advLinked||advWaiting()||adv.paused||advMeta.conflict||document.hidden||adv.finished||adv.choices.length)return;const damage=AE.damage(adv,d);const r=trackBattle(()=>AE.hit(adv,damage));
+ if(adv.skills.sword)r.notice=(adv.skills.pet?'召唤协同':adv.skills.fire?'火焰连斩':'连斩')+' '+(r.notice||'');
+ advResult(r,damage)}
 function advChoose(k){if(advWaiting())return;if(AE.pick(adv,k)){advNotice='获得 '+AE.skills.find(x=>x[0]===k)[1];advSave();void advSync(true)}}
 function advSwitch(mode){if(advWaiting())return;if(AE.switchMode(adv,mode)){advNotice=mode==='story'?'继续主线':'进入随机远征';advSave();void advSync(true)}else if(mode==='story'&&adv.storyDone){advNotice='主线已全部完成';advUI()}}
 function showBattle(visible){
  $('advPanel').hidden=!visible;
  $('challengeDialog').classList.toggle('battle-visible',visible);
 }
+const gearIcons=['⚔','⛑','🛡','🥾','💍','📘'];
+function schoolLabel(a){
+ const [name,one,two]=AE.schools[a.kit.school],skills=a.skills;
+ const desc=id=>AE.skills.find(x=>x[0]===id)[1];
+ const active=skills[one]&&skills[two];
+ return (a.mode==='story'?'主线':name+' · '+(active?'已搭配':'待选 '+[one,two].filter(x=>!skills[x]).map(desc).join('/')))+
+  (skills.star?' · 星辰还差 '+(10-a.words%10)+' 词':'');
+}
+function partnerLabel(a){
+ const p=F.pets.find(x=>x.id===AE.companion(a));
+ if(!p)return a.kit.pet==='off'?'伙伴休息':'暂无伙伴';
+ const xp=s.frontier.pets.owned[p.id],t=F.petTier(s,p.id);
+ return p.icon+p.name+' Lv.'+F.bondRank(xp)+' · '+({rabbit:'30 词 +'+(2+t)+' 材料',fox:'5 词狐火 '+(35+t*10),owl:'10 词星光 '+(80+t*20),goat:'首领冲撞 '+(65+t*15)})[p.id];
+}
+function itemText(a,x){
+ const g=AE.grade(a,x.id);
+ const bonus=x.id==='bow'?' +'+(55+15*g):x.id==='shell'?' +'+(60+15*g):x.id==='tide'?' · 十词技能 +'+g+'%':x.id==='swift'?' · 自动攻击 +'+g+'%':x.id==='ring'?' 每次 +'+(g*.06).toFixed(2):' +'+3*g+'%';
+ return AE.rarity[g-1]+' '+x.name+' · '+x.effect+bonus;
+}
+function paintRole(){
+ const a=adv,k=a.kit,disabled=advWaiting()||advMeta.conflict;
+ $('heroControls').disabled=!!disabled;
+ $('schoolChoice').value=!a.autoSkill?'manual':String(k.policy);
+ $('schoolInfo').textContent=schoolLabel(a)+' · '+(k.reason||(a.mode==='story'?'主线过关选技':'每轮三次三选一'))+' ｜ '+(AE.skills.filter(([id])=>a.skills[id]).map(([id,name])=>name+' ×'+a.skills[id]).join(' · ')||'尚无技能');
+ const pets=F.pets.filter(x=>Object.hasOwn(s.frontier.pets.owned,x.id));
+ $('battlePet').innerHTML='<option value="auto">智能搭配</option><option value="off">关闭</option>'+pets.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
+ $('battlePet').value=k.pet;
+ const pet=AE.companion(a),tier=pet?F.petTier(s,pet):2;
+ $('petStatus').textContent=partnerLabel(a)+' · 累计触发 '+k.petHits+' 次'+(tier<2?' · 亲密 Lv.'+(tier?5:3)+' 再增 '+({fox:10,goat:15,owl:20,rabbit:1})[pet]:'');
+ for(const b of $('heroControls').querySelectorAll('[data-policy]'))b.checked=k[b.dataset.policy];
+ $('gearNote').textContent=(k.note||'同款优先高品质，跨款保留当前选择')+' · 分解累计 +'+k.salvage+' 材料';
+ $('loadout').innerHTML=F.slots.map((slot,i)=>{
+  const current=F.kitBy(k.worn[i]),open=AE.level(a)>=F.limits[i];
+  return '<article><div class="line"><b>'+gearIcons[i]+' '+slot+'</b><button data-lock="'+i+'" class="secondary">'+(k.lock[i]?'已锁定':'锁定')+'</button></div>'+
+   '<p>'+(open?current?itemText(a,current):'空位':'勇者 Lv.'+F.limits[i]+' 开放')+'</p>'+
+   F.outfits.filter(x=>x.slot===i).map(x=>{
+    const owned=AE.grade(a,x.id),worn=x===current;
+    const stock=k.stacks[x.id].map((n,j)=>n?AE.rarity[j]+' ×'+n:'').filter(Boolean).join('、');
+    return '<small>'+(x.zone?F.regions[x.zone].name+'图纸':'首领掉落 / 锻造')+' · '+x.name+' '+stock+'</small>'+
+     (owned?'<button data-wear="'+x.id+'" '+(open&&!k.lock[i]?'':'disabled')+' class="'+(worn?'secondary':'')+'">'+(worn?'卸下并锁空位':(current?'换为 ':'穿戴 ')+itemText(a,x))+'</button>':'');
+   }).join('')+'</article>';
+ }).join('');
+ $('bossAtlas').innerHTML=Object.entries(AE.fauna).map(([id,v])=>{
+  const item=F.outfits.find(x=>x.zone===id);
+  return '<article><b>'+v[2]+' ×'+k.boss[id]+'</b><p>'+F.regions[id].name+' · 第五波</p><small>'+(k.boss[id]?'✓ 已解锁 ':'首胜解锁 ')+item.name+'</small></article>';
+ }).join('');
+}
+function heroChange(fn){
+ if(!adv||advWaiting()||advMeta.conflict)return;
+ fn(adv.kit);advSave();void advSync(true);
+}
+$('schoolChoice').onchange=e=>heroChange(k=>{
+ const v=e.target.value;
+ adv.autoSkill=v!=='manual';
+ if(!adv.autoSkill)return;
+ k.policy=v==='rotate'?v:Number(v);
+ if(v!=='rotate')k.school=k.policy;
+ AE.autoPick(adv);
+});
+$('battlePet').onchange=e=>heroChange(k=>k.pet=e.target.value);
+$('heroControls').addEventListener('change',e=>{
+ const field=e.target.dataset.policy;
+ if(field)heroChange(k=>{k[field]=e.target.checked;AE.manage(adv)});
+});
+$('loadout').onclick=e=>{
+ const {lock,wear}=e.target.dataset;
+ if(lock!==undefined)heroChange(k=>{k.lock[lock]=!k.lock[lock];AE.manage(adv)});
+ if(wear)heroChange(()=>AE.wear(adv,wear));
+};
+$('toForge').onclick=()=>{$('advLobby').close();goIndustry();$('smithy').scrollIntoView({block:'start'})};
+function forgeInfo(){
+ const v=s.smith,x=F.forgeGoal(s),r=x&&F.recipe(s,x),job=v.job;
+ const missing=r?Math.max(0,r.ore-v.ore):0,boards=Math.max(0,s.inventory.plank-s.processing.keep);
+ const reason=v.pause?'锻造暂停':!v.mine?(s.frontier.done.includes('camp')?'待建设矿场':'需要山地营地科技'):!v.forge?(s.frontier.done.includes('tools')?'待建设铁匠铺':'需要工具制造科技'):
+  job?F.kitBy(job.id).name+' · 还需 '+job.left+' 小时':!x?'已达目标':
+  x.zone&&!v.blue.includes(x.zone)?'需击败'+AE.fauna[x.zone][2]:
+  boards<r.plank?'缺可用木板 '+fmt(r.plank-boards)+' · 前往木工坊':
+  missing?v.minePause?'采矿暂停':'约 '+(Math.ceil(8*missing/(v.mine+1))/4)+' 小时备齐铁矿':v.auto?'下一结算开工':'可手动开工';
+ return '铁矿 '+fmt(v.ore)+'/48 · '+reason+(x?' ｜ '+(job?'下批 ':'目标 ')+x.name+' · '+r.ore+' 铁矿'+(r.discount?'（工艺 −1）':'')+' / '+r.plank+' 木板（可用 '+fmt(boards)+'）':'')+
+  (v.last?' ｜ 上批 '+F.kitBy(v.last).name+(adv&&adv.kit.crafted[v.last]>=v.made[v.last]?AE.wearing(adv,v.last)?' 已装备':' 已入背包':' 待角色领取'):'');
+}
+function paintSmith(){
+ const v=s.smith;
+ $('smithBrief').textContent=forgeInfo();
+ $('smithHome').hidden=!v.mine&&!v.blue.length&&!s.frontier.done.includes('camp');
+ $('smithSummary').textContent=forgeInfo();
+ const auto=F.nextBuild(s);
+ $('smithDetails').textContent='矿场 Lv.'+v.mine+' · '+(v.minePause?'暂停':v.ore>=48?'仓满停采':v.mine?(v.mine+1)/2+' 铁矿/小时':'未建成')+
+  ' · 铁匠铺 '+(v.forge?'4 小时/件':'未建成')+' · 木板 '+fmt(s.inventory.plank)+'（原生产留 '+s.processing.keep+'）'+(auto?' · 管家待建'+(auto==='mine'?'矿场':'铁匠铺')+'，优先保留原建设与研究用量':'');
+ for(const id of ['mine','forge']){
+  const b=$(id+'Build'),c=F.planBuild(s,id);
+  b.disabled=!!c.lock||s.gold<c.gold||s.inventory.wood<c.wood||s.inventory.plank<c.plank;
+  b.textContent=(id==='mine'?'矿场':'铁匠铺')+' · '+(c.lock||c.gold+' G / '+(c.wood?c.wood+' 木材':c.plank+' 木板'));
+ }
+ for(const el of $('smithy').querySelectorAll('[data-smith]'))el.checked=v[el.dataset.smith];
+ const select=$('forgeTarget');
+ if(!select.matches(':focus')){
+  select.innerHTML='<option value="auto">智能补齐</option>'+F.outfits.map(x=>'<option value="'+x.id+'">'+x.name+(x.zone&&!v.blue.includes(x.zone)?' · 缺图纸':'')+'</option>').join('');
+  select.value=v.target;
+ }
+ if(document.activeElement!==$('forgeCap'))$('forgeCap').value=v.cap;
+ $('smithStart').disabled=!!v.job||!v.forge||v.pause;
+}
+function forgeOrder(field,value){void enqueue({kind:'smith',field,value,level:s.smith.mine})}
+$('smithy').onchange=e=>{
+ const x=e.target;
+ if(x.dataset.smith)forgeOrder(x.dataset.smith,x.checked);
+ if(x.id==='forgeTarget')forgeOrder('target',x.value);
+ if(x.id==='forgeCap')forgeOrder('cap',Number(x.value));
+};
+$('mineBuild').onclick=()=>forgeOrder('mine');
+$('forgeBuild').onclick=()=>forgeOrder('forge');
+$('smithStart').onclick=()=>forgeOrder('start');
+$('smithMill').onclick=()=>goIndustry('sawmill');
+$('forgeHome').onclick=()=>{goIndustry();$('smithy').scrollIntoView({block:'start'})};
+
+AE.schools.forEach(([name],i)=>$('schoolChoice').add(new Option('固定 · '+name,String(i))));
 function advUI(){if(!adv)return;receiptStatus();const mode=adv.mode==='story'?'主线':'远征 '+adv.round+' · '+(adv.leg+1)+'/3';const skills=AE.skills.filter(x=>adv.skills[x[0]]).map(x=>x[1]+' '+adv.skills[x[0]]).join(' · ');const status=(authNeedsLogin&&session?'登录已过期 · 请重新验证（进度已保留）':advStatus)+(advMeta?.inbox?.length?' · '+advMeta.inbox.length+'词待应用':'')+(advMeta?.confirmed?' · '+new Date(advMeta.confirmed).toLocaleTimeString():'');$('advStage').textContent=mode+' · '+(adv.mode==='story'?ADV_NAMES[adv.stage]:F.regions[AE.region(adv)].name)+' '+(adv.wave+1)+'/5';$('advStats').textContent='Lv.'+advLevel()+' · +'+adv.gear;$('advHP').max=advMax();$('advHP').value=adv.hp;$('advStory').textContent=(adv.finished?'本轮完成 · ':advNotice||(adv.mode==='story'?ADV_STORY[adv.stage]:'当地特产 · '+F.regions[AE.region(adv)].label))+' · HP '+adv.hp+'/'+advMax();$('advBuff').textContent=skills||'尚无技能';$('advBuff').title=skills;$('advPause').textContent=adv.paused?'继续':'暂停';$('advMode').textContent=adv.finished&&adv.mode==='endless'?'下一轮':adv.mode==='story'?'随机远征':'返回主线';$('advTrain').textContent=adv.gear>=100?'满级':'强化 '+(AE.gearCost(adv));$('advTrain').disabled=advWaiting()||adv.gear>=100||adv.loot<AE.gearCost(adv);$('advPause').disabled=advWaiting();$('advMode').disabled=advWaiting();showBattle(advOn&&advVisual);$('advView').textContent=advVisual&&advLinked?'隐藏战斗':'显示战斗';$('advView').disabled=!advLinked;$('advView').setAttribute('aria-pressed',String(advVisual&&advLinked));$('advLink').setAttribute('aria-pressed',String(advLinked));$('advLink').textContent=advLinked?'背词攻击：开':'背词攻击：关';$('advQuizSync').textContent=(adv.choices.length?'待选技能 · ':'')+(adv.bank?'待释放 '+adv.bank+' · ':'')+status;$('advHomeStatus').textContent='勇者 Lv.'+advLevel()+' · 主线 '+adv.storyProgress+'/12 · '+status;$('advFocusHome').classList.toggle('active',!lakeMode&&!advVisual);$('advVisualHome').classList.toggle('active',!lakeMode&&advVisual);
+ if(advOn&&advVisual&&!advFrame&&!document.hidden)advFrame=requestAnimationFrame(advDraw);
  if(quiz){
-  const r=quiz.receipt,info=$('advStage').textContent+' · 武器 +'+adv.gear+' · '+(skills||'尚无技能');
-  const gain='本次获得 · 经验 +'+r.xp+' · 强化材料 +'+r.materials+' · '+sessionLoot(r);
+  const r=quiz.receipt,info=$('advStage').textContent+' · 强化 +'+adv.gear+' · '+schoolLabel(adv)+' · '+(skills||'尚无技能')+' · '+adv.kit.reason+
+   ' · '+partnerLabel(adv)+' ×'+adv.kit.petHits+' · '+adv.kit.worn.filter(Boolean).map(id=>itemText(adv,F.kitBy(id))).join('、');
+  const gain='本次获得 · 经验 +'+r.xp+' · 强化材料 +'+r.materials+' · '+sessionLoot(r)+' · 本轮材料 '+adv.roundLoot;
   $('battleInfo').textContent=info;$('battleGain').textContent=gain;
   $('battleSummary').querySelector('span').textContent=info+' · '+gain;
  }
  const el=$('advChoices');el.hidden=!adv.choices.length;const key=adv.choices.join(',');if(el.dataset.key!==key){el.dataset.key=key;el.replaceChildren();for(const id of adv.choices){const k=AE.skills.find(x=>x[0]===id),b=document.createElement('button');b.type='button';b.textContent=k[1]+' · '+k[2];b.onclick=()=>advChoose(id);el.append(b)}}
- if($('advLobby').open){$('advLobbyStats').textContent='勇者 Lv.'+advLevel()+' · 经验 '+adv.xp+' · 材料 '+adv.loot+' · 累计 '+adv.words+' 词';$('advLobbyStats').textContent+='。城镇加成 · 学习攻击 +'+F.townLevel(s,'library')/2+'% · 击败经验 +'+F.townLevel(s,'school')/2+'% · 强化费用 −'+F.townLevel(s,'guild')/2+'%。首通每关 30 金币、2 木材，每 3 关另得熟练药剂。联动每词 2 金币，每 10 词及远征每过一关各获当地特产。整轮另得 4 金币、1 木材，每 20 轮另得丰收药剂。'+(adv.mode==='endless'?'当前路线 · '+adv.route.map(k=>F.regions[k].name+'（'+F.regions[k].label+'）').join(' → ')+'。':'')+(AE.unclaimed(adv,true)?'奖励待同步入库':'');$('advLobbySync').textContent=status;$('advReauth').classList.toggle('hidden',!session||!authNeedsLogin);$('advSyncNow').disabled=advSyncBusy;$('advSyncNow').textContent=advSyncBusy?'正在同步…':'同步冒险';$('advConflict').hidden=!advMeta.conflict;$('advGearInfo').textContent='装备 +'+adv.gear+' · 伤害 +'+adv.gear*5+'% · 下级 '+(AE.gearCost(adv))+' 材料';$('advLobbyTrain').disabled=advWaiting()||adv.gear>=100||adv.loot<AE.gearCost(adv);for(const id of ['advAutoTrain','advAutoSkill','advAutoRound','advReserve','advLobbyRun'])$(id).disabled=advWaiting();$('advAutoTrain').checked=adv.autoTrain;$('advAutoSkill').checked=adv.autoSkill;$('advAutoRound').checked=adv.autoRound;if(document.activeElement!==$('advReserve'))$('advReserve').value=adv.reserve;$('advLobbyStory').disabled=advWaiting()||adv.storyDone;$('advNewRound').disabled=advWaiting()||adv.mode!=='endless';$('advMap').replaceChildren(...ADV_NAMES.map((name,i)=>{const e=document.createElement('span');e.className=i<adv.storyProgress?'done':i===adv.storyProgress?'current':'locked';e.title='首通 30 金币、2 木材'+((i+1)%3?'':'、熟练药剂 ×1');e.textContent=(i<adv.storyProgress?'✓ ':i===adv.storyProgress?'▶ ':'🔒 ')+name;return e}));$('advLobbyChoices').replaceChildren(...(adv.choices.length?adv.choices.map(id=>{const k=AE.skills.find(x=>x[0]===id),b=document.createElement('button');b.type='button';b.textContent=k[1]+' · '+k[2];b.onclick=()=>advChoose(id);return b}):[document.createTextNode('暂无待选技能')]));$('advReports').replaceChildren(...(adv.reports.length?adv.reports.map(x=>{const p=document.createElement('p');p.textContent='第 '+x.round+' 轮 · '+x.words+' 词 · '+x.kills+' 敌 · '+x.loot+' 强化材料'+(x.route.length?' · '+x.route.map(k=>F.regions[k].name+' '+F.regions[k].label+' ×'+F.regions[k].qty).join(' → ')+' · 额外':'')+(x.farm?' · 4 金币、1 木材'+(x.farm%20?'':'、丰收药剂 ×1')+(x.farm>adv.farm.paid?'（待入库）':''):'');return p}):[document.createTextNode('完成远征后显示战报')]))}
+ if($('advLobby').open){paintRole();$('advLobbyStats').textContent='勇者 Lv.'+advLevel()+' · 经验 '+adv.xp+' · 材料 '+adv.loot+' · 累计 '+adv.words+' 词';$('advLobbyStats').textContent+='。城镇加成 · 学习攻击 +'+F.townLevel(s,'library')/2+'% · 击败经验 +'+F.townLevel(s,'school')/2+'% · 强化费用 −'+F.townLevel(s,'guild')/2+'%。首通每关 30 金币、2 木材，每 3 关另得熟练药剂。联动每词 2 金币，每 10 词及远征每过一关各获当地特产。整轮另得 4 金币、1 木材，每 20 轮另得丰收药剂。'+(adv.mode==='endless'?'当前路线 · '+adv.route.map(k=>F.regions[k].name+'（'+F.regions[k].label+'）').join(' → ')+'。':'')+(AE.unclaimed(adv,true)?'奖励待同步入库':'');$('advLobbySync').textContent=status;$('advReauth').classList.toggle('hidden',!session||!authNeedsLogin);$('advSyncNow').disabled=advSyncBusy;$('advSyncNow').textContent=advSyncBusy?'正在同步…':'同步冒险';$('advConflict').hidden=!advMeta.conflict;$('advGearInfo').textContent='装备 +'+adv.gear+' · 伤害 +'+adv.gear*5+'% · 下级 '+(AE.gearCost(adv))+' 材料';$('advLobbyTrain').disabled=advWaiting()||adv.gear>=100||adv.loot<AE.gearCost(adv);for(const id of ['advAutoTrain','advAutoSkill','advAutoRound','advReserve','advLobbyRun'])$(id).disabled=advWaiting();$('advAutoTrain').checked=adv.autoTrain;$('advAutoSkill').checked=adv.autoSkill;$('advAutoRound').checked=adv.autoRound;if(document.activeElement!==$('advReserve'))$('advReserve').value=adv.reserve;$('advLobbyStory').disabled=advWaiting()||adv.storyDone;$('advNewRound').disabled=advWaiting()||adv.mode!=='endless';$('advMap').replaceChildren(...ADV_NAMES.map((name,i)=>{const e=document.createElement('span');e.className=i<adv.storyProgress?'done':i===adv.storyProgress?'current':'locked';e.title='首通 30 金币、2 木材'+((i+1)%3?'':'、熟练药剂 ×1');e.textContent=(i<adv.storyProgress?'✓ ':i===adv.storyProgress?'▶ ':'🔒 ')+name;return e}));$('advLobbyChoices').replaceChildren(...(adv.choices.length?adv.choices.map(id=>{const k=AE.skills.find(x=>x[0]===id),b=document.createElement('button');b.type='button';b.textContent=k[1]+' · '+k[2];b.onclick=()=>advChoose(id);return b}):[document.createTextNode('暂无待选技能')]));$('advReports').replaceChildren(...(adv.reports.length?adv.reports.map(x=>{const p=document.createElement('p');p.textContent='第 '+x.round+' 轮 · '+x.words+' 词 · '+x.kills+' 敌 · '+x.loot+' 强化材料'+(x.route.length?' · '+x.route.map(k=>F.regions[k].name+' '+F.regions[k].label+' ×'+F.regions[k].qty).join(' → ')+' · 额外':'')+(x.farm?' · 4 金币、1 木材'+(x.farm%20?'':'、丰收药剂 ×1')+(x.farm>adv.farm.paid?'（待入库）':''):'');return p}):[document.createTextNode('完成远征后显示战报')]))}
 }
 function advModeUI(visual){advVisual=visual;advPersist();advUI();if(advOn&&advVisual&&!advFrame&&!document.hidden)advFrame=requestAnimationFrame(advDraw);if(!advVisual&&advFrame){cancelAnimationFrame(advFrame);advFrame=0}}
-function advBegin(){advLoad();advOn=advLinked&&!lakeMode;lakeUI();advUI();if(advOn&&advVisual&&!advFrame)advFrame=requestAnimationFrame(advDraw);advTick=Date.now();void advSync(true)}
+function advBegin(){advLoad();receiveItems();advOn=advLinked&&!lakeMode;lakeUI();advUI();if(advOn&&advVisual&&!advFrame)advFrame=requestAnimationFrame(advDraw);advTick=Date.now();void advSync(true)}
 function advStop(){if(!adv)return;advOn=false;if(advFrame)cancelAnimationFrame(advFrame);advFrame=0;showBattle(false);advPersist(true);if(advMeta.dirty||advMeta.inbox.length)void advSync(true)}
 function advHeartbeat(now){if(!adv||document.hidden)return;if(session&&!authNeedsLogin&&now>=advNext&&(advOn||advMeta.dirty||advMeta.inbox.length||$('advLobby').open||advMeta.base===null))void advSync();if(advOn&&$('challengeDialog').open&&now-advTick>=3000){advTick=now;if(advLinked&&!advWaiting()&&!adv.paused&&!advMeta.conflict){if(adv.bank&&!adv.choices.length&&!adv.finished){const old=adv.bank,r=trackBattle(()=>AE.drain(adv));advResult(r,old-adv.bank)}if(advVisual)advAttack(10)}}}
-function advLobbyOpen(){advLoad();$('advLobby').showModal();advUI();void advSync(true)}
+function advLobbyOpen(){advLoad();receiveItems();$('advLobby').showModal();advUI();void advSync(true)}
 function advTrainNow(){if(advWaiting())return;if(AE.train(adv))advSave()}
 function advNew(){if(advWaiting())return;if(adv.mode==='endless'&&(adv.finished||confirm('结束当前远征？已获材料、经验保留，临时技能重置。'))){AE.newRound(adv);advSave();void advSync(true)}}
-$('advHome').onclick=advLobbyOpen;$('advFocusHome').onclick=()=>{setLake(false);advModeUI(false)};$('advVisualHome').onclick=()=>{setLake(false);advLinked=true;advModeUI(true)};$('advView').onclick=()=>{advModeUI(!advVisual)};$('advLink').onclick=()=>{advLinked=!advLinked;advOn=advLinked;if(!advOn&&advFrame){cancelAnimationFrame(advFrame);advFrame=0}advModeUI(advVisual);if(!advOn)void advSync(true)};$('advPause').onclick=()=>{if(advWaiting())return;adv.paused=!adv.paused;advSave()};$('advTrain').onclick=advTrainNow;$('advMode').onclick=()=>adv.mode==='endless'&&adv.finished?advNew():advSwitch(adv.mode==='story'?'endless':'story');$('advLobbyClose').onclick=()=>$('advLobby').close();$('advLobbyStart').onclick=()=>{$('advLobby').close();setLake(false);advLinked=true;advModeUI(true);startQuiz('manual')};$('advSyncNow').onclick=()=>{if(authNeedsLogin){authPrompt();return}void advSync(true)};$('advReauth').onclick=authPrompt;$('reauthSettings').onclick=authPrompt;$('reauthCancel').onclick=()=>$('reauthDialog').close();$('reauthForm').onsubmit=async e=>{e.preventDefault();if(!session||$('reauthSubmit').disabled)return;const owner=session.user.id,email=session.user.email;const button=$('reauthSubmit');button.disabled=true;$('reauthMsg').textContent='正在验证…';try{const data=await request('/auth/v1/token?grant_type=password','POST',{email,password:$('reauthPassword').value});if(session?.user?.id!==owner||data.user?.id!==owner)throw Error('账号不一致，未改变存档');setSession(data);authNeedsLogin=false;authRejectedRefresh='';$('reauthPassword').value='';$('reauthDialog').close();cloudUI('重新验证成功 · 正在同步');advStatus='重新验证成功 · 正在同步';advUI();await sync(null,{create:true});void wordCloudSync(true)}catch(err){$('reauthMsg').textContent='验证失败：'+err.message}finally{button.disabled=false}};$('advLobbyStory').onclick=()=>advSwitch('story');$('advLobbyRun').onclick=()=>advSwitch('endless');$('advLobbyTrain').onclick=advTrainNow;$('advAutoTrain').onchange=()=>{adv.autoTrain=$('advAutoTrain').checked;if(adv.autoTrain)AE.train(adv,true);advSave()};$('advAutoSkill').onchange=()=>{adv.autoSkill=$('advAutoSkill').checked;if(adv.autoSkill)AE.autoPick(adv);advSave()};$('advAutoRound').onchange=()=>{adv.autoRound=$('advAutoRound').checked;advSave()};$('advReserve').onchange=()=>{adv.reserve=Math.max(0,Math.min(1000000,Math.floor(Number($('advReserve').value)||0)));advSave()};$('advNewRound').onclick=advNew;$('advUseCloud').onclick=()=>advResolve(false);$('advUseLocal').onclick=()=>advResolve(true);$('quizSyncNow').addEventListener('click',()=>void advSync(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(advOn&&advVisual&&!advFrame)advFrame=requestAnimationFrame(advDraw);void advSync(true)}else advPersist()});window.addEventListener('online',()=>void advSync(true));$('challengeDialog').addEventListener('close',()=>{if(!$('challengeDialog').open)advStop()});
+$('advHome').onclick=advLobbyOpen;$('advFocusHome').onclick=()=>{setLake(false);advModeUI(false)};$('advVisualHome').onclick=()=>{setLake(false);advLinked=true;advModeUI(true)};$('advView').onclick=e=>{advModeUI(!advVisual);if(e.detail&&quiz?.answered)$('quizNext').focus({preventScroll:true})};$('advLink').onclick=()=>{advLinked=!advLinked;advOn=advLinked;if(!advOn&&advFrame){cancelAnimationFrame(advFrame);advFrame=0}advModeUI(advVisual);if(!advOn)void advSync(true)};$('advPause').onclick=()=>{if(advWaiting())return;adv.paused=!adv.paused;advSave()};$('advTrain').onclick=advTrainNow;$('advMode').onclick=()=>adv.mode==='endless'&&adv.finished?advNew():advSwitch(adv.mode==='story'?'endless':'story');$('advLobbyClose').onclick=()=>$('advLobby').close();$('advLobbyStart').onclick=()=>{$('advLobby').close();setLake(false);advLinked=true;advModeUI(true);startQuiz('manual')};$('advSyncNow').onclick=()=>{if(authNeedsLogin){authPrompt();return}void advSync(true)};$('advReauth').onclick=authPrompt;$('reauthSettings').onclick=authPrompt;$('reauthCancel').onclick=()=>$('reauthDialog').close();$('reauthForm').onsubmit=async e=>{e.preventDefault();if(!session||$('reauthSubmit').disabled)return;const owner=session.user.id,email=session.user.email;const button=$('reauthSubmit');button.disabled=true;$('reauthMsg').textContent='正在验证…';try{const data=await request('/auth/v1/token?grant_type=password','POST',{email,password:$('reauthPassword').value});if(session?.user?.id!==owner||data.user?.id!==owner)throw Error('账号不一致，未改变存档');setSession(data);authNeedsLogin=false;authRejectedRefresh='';$('reauthPassword').value='';$('reauthDialog').close();cloudUI('重新验证成功 · 正在同步');advStatus='重新验证成功 · 正在同步';advUI();await sync(null,{create:true});void wordCloudSync(true)}catch(err){$('reauthMsg').textContent='验证失败：'+err.message}finally{button.disabled=false}};$('advLobbyStory').onclick=()=>advSwitch('story');$('advLobbyRun').onclick=()=>advSwitch('endless');$('advLobbyTrain').onclick=advTrainNow;$('advAutoTrain').onchange=()=>{adv.autoTrain=$('advAutoTrain').checked;if(adv.autoTrain)AE.train(adv,true);advSave()};$('advAutoSkill').onchange=()=>{adv.autoSkill=$('advAutoSkill').checked;if(adv.autoSkill)AE.autoPick(adv);advSave()};$('advAutoRound').onchange=()=>{adv.autoRound=$('advAutoRound').checked;advSave()};$('advReserve').onchange=()=>{adv.reserve=Math.max(0,Math.min(1000000,Math.floor(Number($('advReserve').value)||0)));advSave()};$('advNewRound').onclick=advNew;$('advUseCloud').onclick=()=>advResolve(false);$('advUseLocal').onclick=()=>advResolve(true);$('quizSyncNow').addEventListener('click',()=>void advSync(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(advOn&&advVisual&&!advFrame)advFrame=requestAnimationFrame(advDraw);void advSync(true)}else advPersist()});window.addEventListener('online',()=>void advSync(true));$('challengeDialog').addEventListener('close',()=>{if(!$('challengeDialog').open)advStop()});
 
-function advDraw(){if(!advOn||!advVisual||!$('challengeDialog').open||document.hidden){advFrame=0;return}const g=$('advCanvas').getContext('2d'),t=Date.now(),hit=t-advHit<430,travel=!adv.paused&&t<advTravel;const area=AE.region(adv),forest=area==='forest',walk=travel?Math.floor(t/100)%2:Math.floor(t/500)%2,offset=travel?Math.floor(t/18)%40:0;const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};rect(0,0,320,106,adv.mode==='endless'?({town:'#e3c590',forest:'#385d55',ridge:'#827d9d',lake:'#6bb5cc'})[area]:forest?['#416e72','#49637b','#385d55'][adv.stage%3]:['#a2c9c3','#d5b988','#9ab3c9'][adv.stage%3]);rect(0,70,320,36,'#547751');rect(0,85,320,21,'#a99c72');for(let i=0;i<9;i++){const x=i*43-offset;rect(x+9,23,7,57,'#46544b');rect(x-4,10+(i%3)*7,34,31,forest?'#234f45':'#658c62');rect(x+2,3+(i%3)*7,23,22,forest?'#315f50':'#80a675');rect(x+5,90,18,2,'#857a5c')}const x=hit?112:75,y=49+(adv.paused?0:walk);rect(x-6,79,35,4,'#354c43');rect(x+3,y+19,16,13,'#466e92');rect(x-1,y+16,6,16,'#b85448');rect(x+2,y,20,17,'#d3ddd7');rect(x+5,y+4,14,10,'#f0c28d');rect(x+15,y+6,3,3,'#293e3d');rect(x+3,y+30,7,7,'#304658');rect(x+14,y+30,7,7,'#304658');rect(x+20,y+14,5,13,'#d5ad5d');rect(x+24,y+13,hit?48:18,4,'#f2f4d6');const color=hit?'#f3dfae':['#6dccaa','#df9475','#a99de2','#a9b76c'][adv.enemy];const ex=travel?254:230,ey=adv.enemy===3?48:60;rect(ex-4,80,49,4,'#354c43');if(adv.enemy===0){rect(ex,ey,40,23,color);rect(ex+6,ey-7,28,10,color)}else if(adv.enemy===1){rect(ex+4,ey-6,32,29,color);for(let i=0;i<4;i++)rect(ex+i*10,ey-12+(i%2)*5,5,12,'#634c48')}else if(adv.enemy===2){rect(ex+8,ey-12,24,39,color);rect(ex,ey+3,40,12,'#8d9dc1');rect(ex+15,ey-16,10,8,'#dce8fa')}else{rect(ex,ey,40,33,color);rect(ex+6,ey-7,28,10,color)}rect(ex+8,ey+6,4,5,'#243b34');rect(ex+26,ey+6,4,5,'#243b34');if(adv.enemy===3){rect(ex+2,ey-16,7,13,'#ddd2a0');rect(ex+31,ey-16,7,13,'#ddd2a0')}g.font='10px sans-serif';g.fillStyle='#fff4d6';g.fillText(ADV_ENEMIES[adv.enemy],ex-3,ey-20);if(hit){g.font='bold 18px monospace';g.fillStyle='#ffe6a1';g.fillText('-'+advDamage,ex-12,26-Math.min(12,(t-advHit)/35));rect(179,58,35,3,'#fff0b2');rect(192,48,25,3,'#fff0b2')}if(adv.paused){rect(125,5,70,19,'#253f38');g.fillStyle='#fff';g.fillText('已暂停',144,18)}advFrame=requestAnimationFrame(advDraw)}
+let lastPaint=0;
+function advDraw(){if(!advOn||!advVisual||!$('challengeDialog').open||document.hidden){advFrame=0;return}if(Date.now()-lastPaint<100&&!matchMedia('(prefers-reduced-motion: reduce)').matches){advFrame=requestAnimationFrame(advDraw);return}
+lastPaint=Date.now();
+const g=$('advCanvas').getContext('2d'),t=Date.now(),hit=t-advHit<430,travel=!adv.paused&&t<advTravel;const area=AE.region(adv),forest=area==='forest',walk=travel?Math.floor(t/100)%2:Math.floor(t/500)%2,offset=travel?Math.floor(t/18)%40:0;const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h)};rect(0,0,320,106,adv.mode==='endless'?({town:'#e3c590',forest:'#385d55',ridge:'#827d9d',lake:'#6bb5cc'})[area]:forest?['#416e72','#49637b','#385d55'][adv.stage%3]:['#a2c9c3','#d5b988','#9ab3c9'][adv.stage%3]);rect(0,70,320,36,'#547751');rect(0,85,320,21,'#a99c72');for(let i=0;i<9;i++){const x=i*43-offset;rect(x+9,23,7,57,'#46544b');rect(x-4,10+(i%3)*7,34,31,forest?'#234f45':'#658c62');rect(x+2,3+(i%3)*7,23,22,forest?'#315f50':'#80a675');rect(x+5,90,18,2,'#857a5c')}const x=hit?112:75,y=49+(adv.paused?0:walk);rect(x-6,79,35,4,'#354c43');rect(x+3,y+19,16,13,'#466e92');rect(x-1,y+16,6,16,'#b85448');rect(x+2,y,20,17,'#d3ddd7');rect(x+5,y+4,14,10,'#f0c28d');rect(x+15,y+6,3,3,'#293e3d');rect(x+3,y+30,7,7,'#304658');rect(x+14,y+30,7,7,'#304658');rect(x+20,y+14,5,13,'#d5ad5d');rect(x+24,y+13,hit?48:18,4,'#f2f4d6');const boss=adv.wave===4,kind=adv.enemy%2;
+const ex=travel?254:230,ey=(boss?43:58)-(boss&&['town','lake'].includes(area)?walk*7:0);
+const color=hit?'#fff1bb':({town:['#85e2a9','#d0996e','#48c8ae'],forest:['#c47c59','#9db862','#75b664'],lake:['#82e6fc','#5c98de','#3f82b8'],ridge:['#a899bf','#bd9eff','#b592ea']})[area][boss?2:kind];
+if(area==='lake'||area==='ridge'){
+ rect(0,20,64,54,area==='lake'?'#65b4c9':'#736795');
+ for(let i=0;i<5;i++)rect(5+i*12,area==='lake'?57+i%3*5:30+i%3*6,9,area==='lake'?2:32,area==='lake'?'#bfeafa':'#bcb1d8');
+}
+rect(ex-4,80,49,4,'#354c43');
+rect(ex,ey,40,boss?36:22,color);rect(ex+6,ey-6,28,8,color);
+if(area==='town'&&kind&&!boss){
+ rect(ex-4,ey-8,12,13,color);rect(ex+29,ey-8,12,13,color);rect(ex+40,ey+12,12,3,'#fac19e');
+}else if(area==='forest'){
+ for(let i=0;i<5;i++)rect(ex+i*8,ey-9-i%2*5,6,14,kind||boss?'#538442':'#592f22');
+ if(boss)for(let i=0;i<8;i++)rect(ex-6*i,ey+23+Math.sin(i+walk)*5,7,5,'#acdc79');
+}else if(area==='ridge'){
+ rect(ex+14,ey-14,12,15,'#f2e5ff');rect(ex-7,ey+5,7,14,color);rect(ex+40,ey+5,7,14,color);
+ if(adv.phase)for(let j=0;j<6;j++)rect(ex+18+j%2*4,ey+j*5,5,6,'#4d4874');
+}else if(area==='lake'){
+ rect(ex+40,ey-3,9,26,color);rect(ex+10,ey+13,15,3,'#bce3fa');
+ for(let i=0;i<5;i++)rect(ex-6+i*12,79+walk*(i%2)*4,9,4,'#d7fcff');
+}
+for(const dx of [8,26])rect(ex+dx,ey+6,4,5,'#243b34');
+if(boss&&adv.phase){rect(ex-4,ey-8,46,2,'#ffcb5d');rect(ex-7,ey,3,9,'#ffcb5d')}
+if(adv.weak)rect(ex+15,ey+17,9,9,'#ffcb5d');
+const pet=AE.companion(adv);
+if(pet){
+ const c={fox:'#ed874b',owl:'#917abe',goat:'#c6c3a8',rabbit:'#fef2df'}[pet],px=x-28,py=y+18;
+ rect(px,py,17,15,c);for(const i of [2,11]){rect(px+i,py-(pet==='rabbit'?10:5),4,11,c);rect(px+i,py+4,3,3,'#242e33')}
+ rect(px+6,py+8,4,3,'#fcc46d');
+}
+g.font='bold 10px sans-serif';g.fillStyle='#fff4d6';g.fillText(AE.enemyName(adv),ex-3,ey-17);
+if(hit){
+ const fx=advFX;
+ if(fx.includes('箭')){rect(160,50,80,2,'#fbea94');rect(230,47,8,8,'#fff1bc')}
+ if(fx.includes('火')||adv.skills.fire&&adv.skills.sword)for(let j=0;j<7;j++)rect(170+j*6,70-j*5,10,5,'#ff9b48');
+ if(fx.includes('星')||fx.includes('碎晶'))for(let j=0;j<8;j++)rect(162+j*9,30+j%3*9,5,8,'#aef6ff');
+ if(fx.includes('协同')||fx.includes('冲撞'))rect(x-10,76,85,3,'#eece82');
+}
+if(hit){g.font='bold 18px monospace';g.fillStyle='#ffe6a1';g.fillText('-'+advDamage,ex-12,26-Math.min(12,(t-advHit)/35));rect(179,58,35,3,'#fff0b2');rect(192,48,25,3,'#fff0b2')}if(adv.paused){rect(125,5,70,19,'#253f38');g.fillStyle='#fff';g.fillText('已暂停',144,18)}advFrame=matchMedia('(prefers-reduced-motion: reduce)').matches?0:requestAnimationFrame(advDraw)}
 
 // Local display preference, per-account. The actual catch and rod always travel
 // with the farm. Preview pending events without touching its confirmed snapshot.
@@ -3134,7 +3699,11 @@ function regionalSummary(r){
  const root=$('receiptRegions');root.replaceChildren();
  for(const area of ['lake','forest']){
   if(!r.used.has(area))continue;
-  const {totals,pending}=regionTotals(r,area);
+  const totals={};let pending=0;
+  for(const x of r.parts||[r]){
+   const v=regionTotals(x,area);pending+=v.pending;
+   for(const [k,n] of Object.entries(v.totals))totals[k]=typeof n==='number'?(totals[k]||0)+n:n;
+  }
   const section=document.createElement('section'),head=document.createElement('b');
   head.textContent=(area==='lake'?'静水湖畔':'林间采集')+' · '+(pending?(continuousStatus?'等待重试':'待同步')+' '+pending+' 笔（预览）':r.unverified?.has(area)?'进度已确认，部分明细待核对':'已确认');
   section.append(head);

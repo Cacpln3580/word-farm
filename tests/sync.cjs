@@ -66,6 +66,7 @@ async function pageFor(browser,d,width=390,legacy=false){
   flags:(b,w)=>{wordPrefs.cloudBooks=b;wordPrefs.cloudWrong=w;wordConfigSave()},
   switchUser:id=>{session.user.id=id;wordAccountChanged()},
   sync,advSync,wordCloudSync,flushContinuous,advResolve,advSwitch,makeQuiz,loadWordData,
+  scene:()=>{AE.switchMode(adv,'endless');adv.route=['forest','ridge','town'];adv.wave=4;adv.enemy=3;adv.hp=AE.maxHP(adv);advUI()},
   finish:()=>{adv.wave=4;adv.hp=1;advResult(AE.hit(adv,1),1)},expire:()=>{session.expires_at=0},status:()=>({authNeedsLogin,busy,advSyncBusy,wordCloudBusy,continuousFlushing,adv,advMeta,s,count:continuousEntries().length})};
  wordInit();cloudUI();pendingUI();render();`);
  await p.route('**/*',route=>{
@@ -134,6 +135,8 @@ async function benchmark(browser,size){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
+  if(process.env.ROLE){await forgeSync(browser);for(const width of [320,390,1366])await roleUI(browser,width);return}
+  if(process.env.CHAIN){await chainEscape(browser);for(const width of [1366,320,390])await chain(browser,width);return}
   if(process.env.ONLY_FOREST){await forestSync(browser);await invitations(browser,'forest');return}
   if(process.env.ONLY_LAKE){await lakeSync(browser);await invitations(browser,true);return}
   if(!baseline)await reading(browser);
@@ -247,7 +250,7 @@ async function invitations(browser,lake=false){
   assert.equal(words.size,10);
   await p.waitForSelector('#challengeDialog[data-phase=result]');
   await idle(p);
-  await p.tap('#quizNext');await idle(p);
+  await p.tap('#quizExit');await idle(p);
  }
  await p.reload();await idle(p);
  const state=d.farm.state;
@@ -536,4 +539,125 @@ async function forestSync(browser){
  assert.equal(await a.locator('#forestHome.active').count(),0);
  await a.close();await b.close();
  console.log('PASS forest retry, concurrent clients, lost ACK, switch user. Conflicts',d.conflicts);
+}
+
+async function chain(browser,width){
+ const d=fixture(12),f=d.farm.state.frontier,pc=width===1366;
+ f.serial=5;f.loot=(pc?[4,2,5,1,3]:width===320?[2,1]:[1]).map(serial=>({id:'forest',serial,state:'invite'}));
+ if(pc)d.farm.state.challenge.randomSerial=d.farm.state.challenge.randomPending=1;
+ const p=await pageFor(browser,d,width);
+ const key=k=>p.keyboard.press(k);
+ await key('Enter');
+ const count=pc?6:width===320?2:1;
+ for(let i=1;i<=count;i++){
+  await p.waitForSelector('#challengeDialog[data-phase=question]',{timeout:6000});
+  for(let j=0;j<10;j++){
+   await key('1');if(i===1&&j===9&&width===320)d.offline=true;
+   await key('Enter');
+  }
+  if(pc&&i===1){await key('Enter');await key('Enter')}
+  else{
+   await p.waitForSelector('#challengeDialog[data-phase=result] #quizNext:enabled');
+   if(width===320&&i===1){
+    assert.match(await p.textContent('#quizNext'),/重试/);d.offline=false;
+    await p.tap('#quizNext');await idle(p);
+   }
+   if(i===count){
+    assert.match(await p.textContent('#quizFeedback'),/本轮奖励已完成/);
+    if(width===390)await key('Escape');else await key('Enter');
+   }else if(pc)await key('Enter');else await p.tap('#quizNext');
+  }
+  await idle(p);
+  assert.equal(d.farm.state.challenge.rounds,i);
+  assert(!d.farm.state.frontier.loot.some(x=>x.serial<=i));
+ }
+ await p.waitForSelector('#studyReceipt');
+ assert.equal(await p.locator('#segments details').count(),count);
+ if(pc)await p.locator('#studyReceipt').screenshot({path:'docs/screens/chain-1366.png'});
+ assert.match(await p.innerText('#receiptLearning'),new RegExp('已完成 '+count+' 段'));
+ assert.equal(d.farm.state.reviewWords,count*10);
+ await key('Enter');assert(await p.isVisible('#quizSyncRow'));
+ await p.close();console.log('PASS chain',width,count);
+}
+
+function metalFixture(){
+ const d=fixture(12),s=d.farm.state;
+ s.version=19;s.auto=false;s.inventory.plank=4;s.frontier.done=['survey','camp','tools'];s.frontier.pets.owned={fox:24,owl:24};
+ Object.assign(s.smith,{mine:1,forge:true,ore:8,target:'bow',auto:false,blue:['forest']});
+ return d;
+}
+async function forgeSync(browser){
+ const d=metalFixture(),a=await pageFor(browser,d,390),b=await pageFor(browser,d,1366);
+ for(const p of [a,b])await p.tap('nav.tabs:first-of-type [data-tab="industry"]');
+ d.drop='PATCH';await a.tap('#smithStart');await idle(a);
+ assert.equal(d.drop,null);
+ await b.tap('#smithStart');await idle(b);
+ await a.evaluate(()=>t.sync());await idle(a);
+ const v=d.farm.state.smith;
+ assert.equal(v.planks,2);assert.equal(v.ore,0);assert.equal(v.job.id,'bow');
+ d.farm.state.last-=4*3600000;d.farm.state.created-=4*3600000;d.farm.revision++;
+ await Promise.all([a,b].map(p=>p.evaluate(()=>t.sync())));
+ for(const p of [a,b]){await idle(p);await p.evaluate(()=>t.advSync(true));await idle(p)}
+ assert.equal(d.farm.state.smith.made.bow,1);
+ assert.equal(d.farm.state.adventure.state.kit.stacks.bow[0],1);
+ await a.close();await b.close();
+ console.log('PASS forge, lost PATCH, two clients, exactly one bow');
+}
+async function roleUI(browser,width){
+ const d=metalFixture(),s=d.farm.state;
+ s.smith.made.bow=1;
+ const p=await pageFor(browser,d,width);
+ await p.tap('#advHome');await idle(p);await p.tap('#role summary');
+ await p.selectOption('#schoolChoice','3');await idle(p);
+ await p.tap('[data-lock="0"]');await idle(p);
+ assert.equal(d.farm.state.adventure.state.kit.lock[0],true);
+ assert.equal(d.farm.state.adventure.state.kit.worn[0],'bow');
+ const fits=()=>p.evaluate(()=>['advLobby','role','loadout','smithy'].every(id=>{
+  const el=document.getElementById(id);return el.scrollWidth<=el.clientWidth+1;
+ }));
+ assert(await fits(),'role '+width);
+ await p.locator('#role').evaluate(el=>el.scrollIntoView());
+ await p.screenshot({path:'docs/screens/role-'+width+'.png'});
+ await p.tap('#toForge');assert(await fits(),'forge '+width);
+ await p.screenshot({path:'docs/screens/forge-'+width+'.png'});
+ await p.tap('nav.tabs:first-of-type [data-tab="home"]');
+ await p.tap('#homeChallengeStart');await idle(p);
+ await answer(p,8);await p.evaluate(()=>t.scene());await p.waitForTimeout(700);
+ await p.screenshot({path:'docs/screens/hero-'+width+'.png'});
+ if(width===1366){
+  const c=await p.context().newCDPSession(p);
+  const heap=async()=>{await c.send('HeapProfiler.collectGarbage');return (await c.send('Runtime.getHeapUsage')).usedSize};
+  const memory=[await heap()];
+  if(process.env.IDLE){
+   await p.waitForTimeout(60000);
+   console.log('idle 60s JS bytes',memory[0],await heap());
+  }
+  for(let i=0;i<3;i++){
+   await p.evaluate(()=>{for(let j=0;j<1200;j++)window.t.finish()});
+   await idle(p);memory.push(await heap());
+  }
+  console.log('simulated battles JS bytes',memory);
+ }
+ await p.close();console.log('PASS role, forge, battle',width);
+}
+
+async function chainEscape(browser){
+ const d=fixture(12),s=d.farm.state;
+ s.frontier.serial=2;s.frontier.loot=[2,1].map(serial=>({id:'forest',serial,state:'invite'}));
+ const p=await pageFor(browser,d,1366);
+ await p.keyboard.press('Enter');await idle(p);
+ await p.evaluate(()=>{
+  for(const flags of [{repeat:true},{isComposing:true},{ctrlKey:true}]){
+   document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true,...flags}));
+  }
+ });
+ assert.equal(await p.textContent('#quizFeedback'),'');
+ d.delay=140;
+ await answer(p,10);await p.keyboard.press('Enter');await p.keyboard.press('Escape');
+ await idle(p);
+ assert.equal(await p.isVisible('#challengeDialog'),false);
+ assert.equal(d.farm.state.challenge.rounds,1);
+ await p.focus('#receiptDismiss');await p.keyboard.press('Enter');
+ assert(!await p.isVisible('#studyReceipt'));assert(!await p.isVisible('#challengeDialog'));
+ await p.close();console.log('PASS escape while saving, repeat/IME and dismiss');
 }
