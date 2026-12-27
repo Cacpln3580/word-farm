@@ -1,5 +1,21 @@
 # 词野｜开发任务
 
+## WF-027
+
+**PC 连续奇遇 · P0 · 待开发**　[需求与验收](docs/WF-028-adventurers.md) · [需求提交 aca52cf](https://github.com/Cacpln3580/word-farm/commit/aca52cf3de04e93c57ac8ddbf6bd34ff1c238c05)
+
+- [ ] 结算页 Enter 直接接最早待办奇遇，其次接随机挑战。全部完成后返回总览。Esc、返回按钮和触控均可用，收获卡获得焦点后仍能按 Enter。
+- [ ] 不人工清除焦点，连续完成 5 段奇遇及 1 个随机挑战。验证单段入账、整轮汇总、长按、慢网、重试、退出和切号。
+
+## WF-028
+
+**冒险家时代 · v0.12.0 拟与 WF-027 同版 · 待开发**　[需求与验收](docs/WF-028-adventurers.md) · [需求提交 aca52cf](https://github.com/Cacpln3580/word-farm/commit/aca52cf3de04e93c57ac8ddbf6bd34ff1c238c05)
+
+- [ ] A · P0　六种流派偏好可轮换或固定，保留手选。四区首领、图鉴与掉落对应实际战斗地区。验证各技能可选性与强度。
+- [ ] B · P1　六槽装备、五档品质、旧强化保留、自动穿戴与锁定保护。四位伙伴按流派参战，原定时探索随行不受影响。
+- [ ] C · P1　矿场、铁匠铺、地区图纸与养殖种植记录联动。测试管家预留、离线六小时锻造、缺料提示和防重复扣料。
+- [ ] 交付　回归旧档与跨端冲突、键盘和窄屏、离线升级、原学习及经营收益，附三档学习量的 7、30、90 天模拟和回退说明。
+
 ## WF-026
 
 **丰收与发现 · v0.11.8 候选，待审核**　[完整需求](docs/WF-026-harvest-and-discovery.md) · [需求提交 590859b](https://github.com/Cacpln3580/word-farm/commit/590859b930d2e86e5bdac715c16cbb797066c269)。网页基线为已合并的[湖畔 #29](https://github.com/Cacpln3580/word-farm/pull/29)，插件候选 [Zotero #28](https://github.com/Cacpln3580/word-farm/pull/28) 单独核对。
