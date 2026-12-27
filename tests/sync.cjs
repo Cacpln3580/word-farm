@@ -134,6 +134,7 @@ async function benchmark(browser,size){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
+  if(process.env.ONLY_FOREST){await forestSync(browser);await invitations(browser,'forest');return}
   if(process.env.ONLY_LAKE){await lakeSync(browser);await invitations(browser,true);return}
   if(!baseline)await reading(browser);
   if(process.env.ONLY_READER)return;
@@ -231,7 +232,7 @@ async function invitations(browser,lake=false){
   if(mode==='expedition'){
    await p.tap('#homePending [data-frontier=invite]');await p.tap('#expeditionAccept');
   }else await p.tap('#homeRandomStart');
-  if(lake&&mode==='expedition')await p.tap('#lakeSwitch');
+  if(lake&&mode==='expedition')await p.tap(lake==='forest'?'#forestSwitch':'#lakeSwitch');
   const words=new Set();
   for(let i=0;i<10;i++){
    const en=await p.textContent('#quizWord');words.add(en);
@@ -257,7 +258,8 @@ async function invitations(browser,lake=false){
  assert.equal(state.reviewWords,20);assert.equal(state.newWords,0);
  if(lake){
   assert.equal(state.adventure?.state.words||0,0);
-  assert.equal(state.fishing.count,3);assert.equal(state.fishing.points,4);
+  if(lake==='forest'){assert.equal(state.garden.count,3);assert.equal(state.garden.steps,4);assert.equal(state.fishing.count,0)}
+  else {assert.equal(state.fishing.count,3);assert.equal(state.fishing.points,4)}
  }else assert.equal(state.adventure.state.words,20);
  assert.equal(await p.evaluate(key=>localStorage.getItem(key),prefix+'prefs'),before);
  await p.close();
@@ -511,4 +513,27 @@ async function lakeSync(browser){
  assert.equal(await b.locator('#lakeHome.active').count(),0);
  await a.close();await b.close();
  console.log('PASS offline fishing, recovery, second client, no replay, switch user');
+}
+
+async function forestSync(browser){
+ const d=fixture(12);d.farm.state.frontier.visits.forest=1;
+ const a=await pageFor(browser,d,390),b=await pageFor(browser,d,1366);
+ for(const p of [a,b]){await p.tap('#forestHome');await idle(p)}
+ d.offline=true;
+ for(const p of [a,b]){await answer(p,6);await p.tap('#quizExit');await idle(p)}
+ assert.equal(d.farm.state.garden.count,0);
+ const flush=async p=>{await p.evaluate(()=>t.flushContinuous(true));await idle(p)};
+ d.offline=false;
+ await Promise.all([flush(a),flush(b)]);
+ assert.equal(d.farm.state.garden.count,1);assert.equal(d.farm.state.reviewWords,12);
+ await a.tap('#forestHome');await idle(a);d.drop='PATCH';
+ await answer(a,12);await idle(a);await a.tap('#quizExit');await idle(a);
+ await flush(a);await flush(b);
+ assert.equal(d.drop,null);assert.equal(d.farm.state.reviewWords,24);
+ assert.match(await a.textContent('#receiptRegions'),/已确认/);assert.doesNotMatch(await a.textContent('#receiptRegions'),/待核对/);
+ assert.equal(d.farm.state.garden.count,2);assert.equal(d.farm.state.fishing.count,0);
+ await a.evaluate(()=>t.switchUser('second'));
+ assert.equal(await a.locator('#forestHome.active').count(),0);
+ await a.close();await b.close();
+ console.log('PASS forest retry, concurrent clients, lost ACK, switch user. Conflicts',d.conflicts);
 }

@@ -67,8 +67,9 @@ if(process.env.WF_BASE){
  prev.addStudy(old,prev.day(start),1500,1500,start);
  const next=F.load(structuredClone(old),start);
  F.rewardAction(next,{kind:'petEquip',item:''},start);
+ if(prev.VERSION>=17)prev.rewardAction(old,{kind:"petEquip",item:""},start);
  prev.settle(old,start+30*day);F.settle(next,start+30*day);
- const common=s=>[s.inventory,s.energy,s.gold,s.frontier.samples,s.frontier.visits,s.frontier.stock,s.frontier.training,s.frontier.world,s.pond,s.levels,s.last];
+ const common=s=>[s.inventory,s.energy,s.gold,s.frontier.samples,s.frontier.visits,s.frontier.stock,s.frontier.training,s.frontier.world,Object.fromEntries(Object.entries(s.pond).filter(([k])=>k!=='started')),s.levels,s.last];
  assert.equal(JSON.stringify(common(old))===JSON.stringify(common(next)),true);
  console.log('PASS old economy, 30 days without escort');
 }

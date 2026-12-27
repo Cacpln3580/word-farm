@@ -37,7 +37,7 @@ const html=fs.readFileSync('index.html','utf8').replace('wordInit();cloudUI();pe
   assert(await p.evaluate(()=>document.querySelector('#challengeDialog').scrollWidth<=document.querySelector('#challengeDialog').clientWidth+1));
   assert(await p.evaluate(()=>document.querySelector('#quizOptions button:last-child').getBoundingClientRect().bottom <= document.querySelector('.quiz-bottom').getBoundingClientRect().top));
   await p.screenshot({path:'docs/screens/lake-'+width+'.png'});
-  await p.tap('#rodGuide');
+  await p.tap('#rodGuide');await p.waitForSelector('#fishBook[open]');
   assert.equal((await status())[3],0);
   assert.equal(await p.locator('#fishGrid article').count(),12);
   if(width===1366)await p.screenshot({path:'docs/screens/lake-guide.png'});
@@ -46,7 +46,7 @@ const html=fs.readFileSync('index.html','utf8').replace('wordInit();cloudUI();pe
   assert.equal((await status())[3],0);
   await p.reload();await p.tap('#homeChallengeStart');
   assert.equal((await status())[2],true);
-  await p.tap('#rodGuide');
+  await p.tap('#rodGuide');await p.waitForSelector('#fishBook[open]');
   assert.match(await p.textContent('#fishTitle'),/2 尾/);
   console.log(width,'PASS mixed input, switch, collect, guide, stop and reload');
   await p.close();
