@@ -66,6 +66,7 @@ if(process.env.WF_BASE){
  prev.rewardAction(old,{kind:'steward',mode:'smart',goal:'growth',trail:'forest',reserve:20,wheat:100,herb:0,invites:true,trainingAuto:true},start);
  prev.addStudy(old,prev.day(start),1500,1500,start);
  const next=F.load(structuredClone(old),start);
+ next.smith.build=false;
  F.rewardAction(next,{kind:'petEquip',item:''},start);
  if(prev.VERSION>=17)prev.rewardAction(old,{kind:"petEquip",item:""},start);
  prev.settle(old,start+30*day);F.settle(next,start+30*day);

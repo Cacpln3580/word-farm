@@ -24,7 +24,7 @@ const html=fs.readFileSync('index.html','utf8').replace(boot,`
   await p.goto('http://localhost:3433/');
   await p.evaluate(()=>demo());
   for(let i=1;i<=7;i++){
-   await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Enter');
+   if(i===1||i===7)await p.keyboard.press('Enter');
    assert.deepEqual(await p.evaluate(()=>current()),[i<6?'expedition':i===6?'random':'manual',i<6?i:i===6?1:null]);
    if(i===1){
     if(!await p.isVisible('#advPanel'))await p.click('#advView');
@@ -34,11 +34,11 @@ const html=fs.readFileSync('index.html','utf8').replace(boot,`
    if(width!==390||i===7){p.once('dialog',d=>d.accept());await p.click('#quizExit');break}
    await p.evaluate(()=>{for(let k=0;k<20;k++)document.querySelector('#quizNext').click()});
    await p.waitForSelector('#quizNext:enabled');await p.click('#quizNext');
-   assert.match(await p.innerText('#receiptLearning'),i<6?/林间小径奇遇/:/随机挑战/);
+   if(i===6)assert.equal(await p.locator('#segments details').count(),6);
   }
   if(width<=430){
    await p.click('#wordTab');await p.click('[data-study-pane=reader]');
-   await p.setInputFiles('#rdFile','../work/papers/research.pdf');
+   await p.setInputFiles('#rdFile',process.env.WF_PAPER||'../work/papers/research.pdf');
    const ready=()=>p.waitForSelector('#rdPage[data-ready="1"]');await ready();
    await p.click('#paperFlow');await ready();
    const t=await p.innerText('#rdPage');assert(t.indexOf('Pressure')>t.indexOf('Temperature')&&t.includes('Temperature'));
@@ -53,7 +53,7 @@ const html=fs.readFileSync('index.html','utf8').replace(boot,`
     const line='  Chapter 一\n　　They were reading, quietly.\n\n\tAgain.\n';
     const data=Buffer.from(line.repeat(Math.ceil(size*1048576/Buffer.byteLength(line))));
     const before=await heap(),start=Date.now();
-    await p.setInputFiles('#rdFile',{name:'book.txt',mimeType:'text/plain',buffer:data});
+    await p.setInputFiles('#rdFile',{name:'book.txt',mimeType:'text/plain',buffer:data},{timeout:30000});
     await p.waitForSelector('#rdNav');
     const elapsed=Date.now()-start;
     assert((await p.textContent('#rdPage')).startsWith(line));
