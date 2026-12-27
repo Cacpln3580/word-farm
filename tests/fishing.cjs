@@ -1,10 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const engine=html=>vm.runInNewContext(html.split('<script>')[1].split('</script>')[0]+'\nWF',{structuredClone});
 const F=engine(fs.readFileSync('index.html','utf8')),t=Date.UTC(2026,0,1),day=86400000;
-const base=engine(require('child_process').execFileSync('git',['show',(process.env.WF_BASE||'3bccd45')+':index.html'],{encoding:'utf8'}));
+const base=engine(require('child_process').execFileSync('git',['show',(process.env.WF_BASE||'a69ad79')+':index.html'],{encoding:'utf8'}));
 const old=base.fresh(t);old.gold=5678;old.frontier.world.pearls=60;
 const s=F.load(old,t),plain=F.load(old,t);
-assert.equal(s.version,18);assert.equal(s.gold,5678);assert.equal(s.frontier.world.pearls,60);
+assert.equal(s.version,19);assert.equal(s.gold,5678);assert.equal(s.frontier.world.pearls,60);
 assert.equal(s.fishing.count,0);
 const stream='testing-01',date=F.day(t);
 const events=Array.from({length:9},(_,i)=>({stream,seq:i+1,correct:i<3,date,area:'lake',manual:true}));
