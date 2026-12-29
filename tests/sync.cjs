@@ -135,6 +135,7 @@ async function benchmark(browser,size){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
+  if(process.env.GREEN){await greenSync(browser);await forgeSync(browser);return}
   if(process.env.ROLE){await forgeSync(browser);for(const width of [320,390,1366])await roleUI(browser,width);return}
   if(process.env.CHAIN){await chainEscape(browser);for(const width of [1366,320,390])await chain(browser,width);return}
   if(process.env.ONLY_FOREST){await forestSync(browser);await invitations(browser,'forest');return}
@@ -660,4 +661,43 @@ async function chainEscape(browser){
  await p.focus('#receiptDismiss');await p.keyboard.press('Enter');
  assert(!await p.isVisible('#studyReceipt'));assert(!await p.isVisible('#challengeDialog'));
  await p.close();console.log('PASS escape while saving, repeat/IME and dismiss');
+}
+
+async function greenSync(browser){
+ const d=metalFixture(),s=d.farm.state;
+ s.version=21;s.smith.forge=false;s.smith.ore=48;s.processing.keep=2;
+ const v=s.village;v.done=[s.last,s.last,s.last];v.tasks={0:{town:2,bread:6}};v.track=0;
+ v.submit=v.take=v.trade=false;
+ const a=await pageFor(browser,d,390),b=await pageFor(browser,d,1366);
+ for(const p of [a,b])await p.click('#panorama [data-jump29=greenTown]');
+ d.drop='PATCH';await a.tap('[data-do29=swap]');await idle(a);assert.equal(d.drop,null);
+ await b.tap('[data-do29=swap]');await idle(b);await a.evaluate(()=>t.sync());await idle(a);
+ assert.equal(d.farm.state.smith.ore,40);assert.equal(d.farm.state.inventory.plank,6);
+ const before=d.farm.state.gold;
+ await Promise.all([a,b].map(p=>p.click('[data-do29=finish]')));
+ await Promise.all([a,b].map(idle));
+ assert.equal(d.farm.state.village.rep,1);assert.equal(d.farm.state.gold,before+100);
+ await a.evaluate(()=>t.sync());await idle(a);
+ await a.click('#back29');await a.click('#advHome');await idle(a);
+ await a.click('#role summary');await a.selectOption('#wishId','bow');await a.click('[data-wish=target]');await idle(a);
+ await b.evaluate(()=>t.sync());await idle(b);
+ assert.equal(d.farm.state.village.hero.wish.id,'bow');
+ assert.equal(d.farm.state.adventure.state.kit.path.wish.id,'bow');
+ await a.close();await b.close();
+ // A saved 79/80 bow with its sole missing copy payable in fragments.
+ const remote=d.farm.state.adventure,k=remote.state.kit;
+ k.stacks.bow=[1,1,3,4,0];k.path.shards=4;k.path.stage=3;
+ remote.rev++;remote.commit='fixture79';d.farm.revision++;
+ const c=await pageFor(browser,d,390);
+ await c.click('#advHome');await idle(c);await c.click('#role summary');
+ d.drop='PATCH';await c.click('[data-wish=fill]');await idle(c);
+ assert.equal(d.drop,null);
+ await c.evaluate(()=>t.advSync(true));await idle(c);
+ await c.close();
+ const other=await pageFor(browser,d,1366);
+ await other.evaluate(()=>t.advSync(true));await idle(other);
+ const saved=d.farm.state.adventure.state.kit;
+ assert.deepEqual(saved.stacks.bow,[0,0,0,0,1]);assert.equal(saved.path.shards,0);
+ assert.equal(saved.path.wish.complete,true);await other.close();
+ console.log('PASS lost PATCH (market, 79/80), concurrent guild payout, wish mirror');
 }
