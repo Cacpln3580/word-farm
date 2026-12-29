@@ -1,6 +1,6 @@
 # WF-029 · v0.12.1 重建青芽镇
 
-**2026-12-29 · 策划需求，待开发**　基线 [v0.12.0 · #33 已合入](https://github.com/Cacpln3580/word-farm/pull/33) ｜ [现版经营模拟](adventurers-report.md) ｜ [设计总表](../GAME_DESIGN.md)
+**2026-12-29 · 策划原稿，已有[候选实现与验收记录](greenbud-report.md)，尚未发布**　基线 [v0.12.0 · #33 已合入](https://github.com/Cacpln3580/word-farm/pull/33) ｜ [现版经营模拟](adventurers-report.md) ｜ [设计总表](../GAME_DESIGN.md)
 
 ## 这一版玩家能看到什么
 
