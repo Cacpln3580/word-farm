@@ -1,5 +1,11 @@
 # 词野｜更新记录
 
+## WF-030 · v0.12.2 候选待审核
+
+格式 22，PWA v0122-1。旧档、窄屏布局、矿洞回放、离线重开、模拟奇遇与经济回归通过。庆典未开启。 [测试与迁移](docs/atlas-report.md) · 分支 `codex/atlas-122`，含 #36。
+
+以下为历史记录。
+
 ## 2026-12-31 · WF-030 万物图鉴 · 需求提审
 
 [完整需求与验收](docs/WF-030-field-guide.md) · [需求提交 87a27fd](https://github.com/Cacpln3580/word-farm/commit/87a27fdb8c440daba078162405df46eef7622b88)。已核对 [v0.12.1 · #35](https://github.com/Cacpln3580/word-farm/pull/35) 的合入状态、源码和验收记录。下方历史状态按当时记录保留。

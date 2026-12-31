@@ -1,5 +1,11 @@
 # 词野｜开发任务
 
+## WF-030 · v0.12.2 候选待审核
+
+矿洞、伙伴成长和展馆已实现。待确定冬日开放日、真实双端和实体机复测。 [测试与迁移](docs/atlas-report.md) · 分支 `codex/atlas-122`，含 #36。
+
+以下为历史记录。
+
 ## WF-030
 
 **万物图鉴 · v0.12.2 需求提审，待开发**　[完整需求与验收](docs/WF-030-field-guide.md) · [需求提交 87a27fd](https://github.com/Cacpln3580/word-farm/commit/87a27fdb8c440daba078162405df46eef7622b88)
