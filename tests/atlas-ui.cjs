@@ -36,7 +36,7 @@ window.journey={open(){s.frontier.done=F.tech.map(x=>x.id);s.frontier.world.open
  console.log('20 visits heap',start,await mem());
  }
  await p.click('[data-hall="2"]');
- if(wet)await p.click('[data-openwet]');
+ if(wet){await p.click('[data-tab=home]');await p.click('#atlasHome [data-openwet]')}
  const target=wet?'#wetland':'#museum';await p.locator(target).scrollIntoViewIfNeeded();
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
  await p.locator(target).screenshot({path:'docs/screens/'+id+width+'.png'});
