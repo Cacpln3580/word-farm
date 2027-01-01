@@ -63,6 +63,7 @@ async function pageFor(browser,d,width=390,legacy=false){
  // Expose only in this isolated test copy. Time the browser's JSON serialization.
  const instrumented=html.replace('wordInit();cloudUI();pendingUI();render();',`
  window.t={
+  deal:()=>{AE.switchMode(adv,"endless");adv.round=10;adv.finished=false;adv.route=["town","forest","lake"];AE.road(adv).pending={id:30,type:1,item:1};AE.chooseRoad(adv,true);advSave();return advSync(true)},
   flags:(b,w)=>{wordPrefs.cloudBooks=b;wordPrefs.cloudWrong=w;wordConfigSave()},
   switchUser:id=>{session.user.id=id;wordAccountChanged()},
   sync,advSync,wordCloudSync,flushContinuous,advResolve,advSwitch,makeQuiz,loadWordData,
@@ -135,6 +136,7 @@ async function benchmark(browser,size){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)});
  try{
+  if(process.env.WETSYNC){await wetSync(browser);return}
   if(process.env.GREEN){await greenSync(browser);await forgeSync(browser);return}
   if(process.env.ROLE){await forgeSync(browser);for(const width of [320,390,1366])await roleUI(browser,width);return}
   if(process.env.CHAIN){await chainEscape(browser);for(const width of [1366,320,390])await chain(browser,width);return}
@@ -700,4 +702,28 @@ async function greenSync(browser){
  assert.deepEqual(saved.stacks.bow,[0,0,0,0,1]);assert.equal(saved.path.shards,0);
  assert.equal(saved.path.wish.complete,true);await other.close();
  console.log('PASS lost PATCH (market, 79/80), concurrent guild payout, wish mirror');
+}
+
+async function wetSync(browser){
+ const d=fixture(12),s=d.farm.state;
+ s.version=23;s.frontier.done=F.tech.map(x=>x.id);s.frontier.world.open=true;s.frontier.world.trips=12;s.frontier.pets.owned.fox=0;
+ s.auto=false;s.gold=1500;
+ const a=await pageFor(browser,d,390),b=await pageFor(browser,d,1366);
+ for(const p of [a,b]){await p.tap('#wetHome');await idle(p)}
+ d.offline=true;
+ for(const p of [a,b]){await answer(p,6);await p.tap('#quizExit');await idle(p)}
+ assert.equal(d.farm.state.wet.tiles[0],0);
+ const flush=async p=>{await p.evaluate(()=>t.flushContinuous(true));await idle(p)};
+ d.offline=false;
+ await Promise.all([flush(a),flush(b)]);
+ assert.equal(d.farm.state.reviewWords,12);assert.equal(d.farm.state.wet.tiles[0],1);
+ await a.close();await b.close();
+ const c=await pageFor(browser,d,390);const gold=d.farm.state.gold;
+ d.drop='PATCH';await c.evaluate(()=>t.deal());await idle(c);assert.equal(d.drop,null);
+ await c.evaluate(()=>t.advSync(true));await idle(c);
+ assert.equal(d.farm.state.wet.purchases[1],1);assert.equal(d.farm.state.gold,gold-500);
+ await c.close();
+ const e=await pageFor(browser,d,1366);await e.evaluate(()=>t.advSync(true));await idle(e);
+ assert.equal((await e.evaluate(()=>t.status())).adv.kit.path.road.bought[1],1);
+ await e.close();console.log('PASS wet offline, parallel sync, lost merchant PATCH and device change');
 }
