@@ -2,6 +2,8 @@
 
 ## WF-032 · 百业天赋 · 需求待开发
 
+- [ ] P0 前置　长期离线经营。复测零能量新档、低储备、成熟档、局部恢复、手动暂停、跨端重试与 365 天边界。修复 400 天补算与逐日结果不一致。见[PR #41](https://github.com/Cacpln3580/word-farm/pull/41) 的[离线验收](docs/WF-032-manor-talents.md)。
+
 [完整需求与对照数据](docs/WF-032-manor-talents.md) · [需求提交 4201d43](https://github.com/Cacpln3580/word-farm/commit/4201d4364a5d37423fe34d38305084d11ee2f6aa)。基线 [v0.12.3 · #40](https://github.com/Cacpln3580/word-farm/pull/40)。旧任务下方保留历史状态。
 
 - [ ] P0　复用心愿做首传说建议与可选逐槽续接。检查手选、锁定、暂停、在制、待入库、碎片和跨端重复领取。
