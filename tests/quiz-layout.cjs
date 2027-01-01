@@ -4,6 +4,11 @@ const boot='wordInit();cloudUI();pendingUI();render();';
 const html=fs.readFileSync('index.html','utf8').replace(boot,`
  window.quizTest={
   snapshot:()=>({quiz,study:s.study,rewards:s.rewards,queue:continuousEntries(),words:adv.words,linked:advLinked,choices:adv.choices}),
+  merchant:on=>{
+   if(on){AE.switchMode(adv,'endless');s.gold=1500;Object.assign(AE.road(adv),{pending:{id:30,type:1,item:1},log:'神秘商人 · 等待选择'})}
+   else{Object.assign(AE.road(adv),{pending:null,log:''});AE.switchMode(adv,'story')}
+   advUI()
+  },
   frame:()=>advFrame,
   choices:()=>{adv.autoSkill=false;adv.choices=['fire','ice','pet'];advUI()}
  };
@@ -40,6 +45,11 @@ const html=fs.readFileSync('index.html','utf8').replace(boot,`
   await p.goto('http://localhost:3333/');
   await p.tap('#homeChallengeStart');
   await p.tap('#advPause');
+  await p.evaluate(()=>quizTest.merchant(true));
+  const offer=await layout();
+  assert(await p.isVisible('#roadAlt'));
+  assert(offer.bottom<=offer.end&&!offer.overflow,JSON.stringify(offer));
+  await p.evaluate(()=>quizTest.merchant(false));
   const compact=await layout();
   await changeView();
   const focus=await layout();

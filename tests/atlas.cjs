@@ -13,7 +13,7 @@ const run=(s,n,c,a)=>F.applyContinuous(s,questions(s,n,c,a),t);
  F.applyContinuous(s,entries,t);F.applyContinuous(s,entries,t);
  assert.deepEqual([g.digs,g.points,g.minerals[2]>0],[8,4,true]);
  assert.equal(g.minerals.slice(3).reduce((x,y)=>x+y),0);
- assert(g.xp.every(n=>n===50));run(s,4);assert.equal(g.digs,9);assert.equal(g.minerals[3]+g.minerals[4],1);
+ assert(g.xp.slice(0,4).every(n=>n===50)&&g.xp.slice(4).every(n=>n===0));run(s,4);assert.equal(g.digs,9);assert.equal(g.minerals[3]+g.minerals[4],1);
  g.depth=0;run(s,6);assert.equal(g.minerals[3]+g.minerals[4],1);
  const h=open();run(h,12,false);assert.equal(h.atlas.minerals[2],1);
  h.atlas.points=11;run(h,1);assert.equal(h.atlas.points,1);
