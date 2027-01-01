@@ -1,5 +1,7 @@
 # 词野｜更新记录
 
+**离线补充 · [PR #41](https://github.com/Cacpln3580/word-farm/pull/41)**　Node 24.24.0 合成档验证新档与成熟庄园。成熟档零能量离开 7、30、90、365 天所查关键指标与逐日相同，400 天一次补算少 301 次派遣、105 次湖畔调查。已补充[长期经营要求与回归样例](docs/WF-032-manor-talents.md)，尚未修复代码，实机与真实同步待测。
+
 ## 2027-01-01 · WF-032 百业天赋 · 需求提审
 
 [完整需求与对照数据](docs/WF-032-manor-talents.md) · [需求提交 4201d43](https://github.com/Cacpln3580/word-farm/commit/4201d4364a5d37423fe34d38305084d11ee2f6aa)。已核对 [v0.12.3 · #40](https://github.com/Cacpln3580/word-farm/pull/40) 合入万物图鉴和迷雾湿地，未核实公开发布状态。
